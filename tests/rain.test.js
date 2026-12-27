@@ -4,14 +4,15 @@
  */
 
 import { readFileSync } from "node:fs";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readWallpaperArgs } from "../matrix/js/commands/wallpaper.js";
 import { wallpaper } from "../matrix/js/config/index.js";
 import { RainClock, TICK_MS } from "../matrix/js/rain/clock.js";
 import RainEngine from "../matrix/js/rain/engine.js";
 import { RainField } from "../matrix/js/rain/field.js";
+import { rainPalette } from "../matrix/js/rain/palette.js";
 import { Reaction, somewhere } from "../matrix/js/rain/reaction.js";
-import { shrinkToFit } from "../matrix/js/rain/sprites.js";
+import { GlyphSprites, shrinkToFit } from "../matrix/js/rain/sprites.js";
 import { composeField, seededRandom } from "../matrix/js/rain/wallpaper.js";
 
 const rainJson = JSON.parse(readFileSync("public/config/rain.json", "utf8"));
@@ -73,6 +74,37 @@ describe("the rain itself", () => {
     expect(lit().filter((c) => c.era === 0).length).toBeGreaterThan(lit().length * 0.9);
     for (let i = 2; i <= 6 * 60; i++) field.tick((start + i) * TICK_MS);
     expect(lit().every((c) => c.era === 1)).toBe(true);
+  });
+
+  it("never changes a letter of a phrase while it can be read", () => {
+    const phrase = "FOLLOW";
+    const config = { ...rainJson.defaultConfig, sentientChance: 1, mutationChance: 1, delChance: 0, multiStream: 0, density: 1 };
+    const field = new RainField({ config, glyphs: "ab", phrases: [phrase], random: seededRandom("phrase") });
+    field.resize(20, 40);
+    let read = 0;
+    for (let i = 1; i <= 600; i++) {
+      field.tick(i * TICK_MS);
+      for (const column of field.grid) {
+        const letters = column.filter((c) => c.sentient).map((c) => c.char).join("");
+        expect(letters).toMatch(/^[FOLW]*$/); // the rain itself only has a and b
+        if (letters === phrase) read++;
+      }
+    }
+    expect(read).toBeGreaterThan(100);
+  });
+
+  it("carries on when the window changes size, and fills what is new", () => {
+    const field = fall(3);
+    const [cell, kept] = [field.grid[5][5], field.streams.filter((s) => s.col < 30)];
+    field.resize(30, 20);
+    expect(field.streams).toEqual(kept);
+    expect([field.grid.length, field.grid[0].length]).toEqual([30, 20]);
+    field.resize(80, 70);
+    expect(field.grid[5][5]).toBe(cell);
+    expect(field.streams.slice(0, kept.length)).toEqual(kept);
+    expect(field.grid.every((column) => column.length === 70)).toBe(true);
+    expect(field.grid.slice(30).flat().filter((c) => c.brightness > 0.05).length).toBeGreaterThan(100);
+    for (let i = 1; i <= 120; i++) field.tick((180 + i) * TICK_MS);
   });
 });
 
@@ -141,6 +173,74 @@ describe("the engine", () => {
     expect([...engine.extras]).toEqual(["ripple"]);
     expect(engine.sound.follow).toHaveBeenCalledWith("default");
   });
+
+  /** An engine without a page, with only what `more` gives it. */
+  const engineWith = (more) => Object.assign(Object.create(RainEngine.prototype), more);
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("runs one rain, of the newest start, when two overlap", async () => {
+    vi.stubGlobal("document", { hidden: false });
+    const fonts = [];
+    const engine = engineWith({
+      _startGen: 0,
+      motion: true,
+      refreshColors: vi.fn(),
+      setup: () => new Promise((resolve) => fonts.push(resolve)),
+      _run: vi.fn(),
+    });
+    const [first, second] = [engine.start(), engine.start()];
+    fonts[1]();
+    await second;
+    expect(engine._run).toHaveBeenCalledTimes(1);
+    fonts[0]();
+    await first;
+    expect(engine._run).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers false, and doesn't throw, when it can't start", async () => {
+    vi.spyOn(console, "error").mockReturnValueOnce(undefined);
+    const engine = engineWith({ _startGen: 0, refreshColors() { throw new Error("no colours"); } });
+    expect(await engine.start()).toBe(false);
+  });
+
+  it("asks for the next frame before it draws, so a failed one isn't the last", () => {
+    const next = vi.fn(() => 7);
+    vi.stubGlobal("requestAnimationFrame", next);
+    const page = { innerWidth: 100, innerHeight: 100, addEventListener() {}, matchMedia: () => ({ addEventListener() {} }) };
+    vi.stubGlobal("window", page);
+    vi.stubGlobal("document", { getElementById: () => null, addEventListener() {} });
+    const timer = vi.spyOn(globalThis, "setInterval").mockReturnValue(/** @type {any} */ (0));
+    const engine = new RainEngine(rainJson);
+    timer.mockRestore();
+    engine.field = { tick() { throw new Error("one bad frame"); } };
+    engine.clock.resume(0);
+    expect(() => engine.loop(0)).toThrow("one bad frame");
+    expect(next).toHaveBeenCalledWith(engine.loop);
+  });
+
+  it("keeps the colours on screen when the theme changes twice before a frame", () => {
+    const [shown, unused] = [{ unused: false, clear: vi.fn() }, { unused: true, clear: vi.fn() }];
+    const engine = engineWith({ sprites: shown, before: null, field: { era: 0 } });
+    engine._keepBefore();
+    expect(engine.before).toBe(shown);
+    engine.sprites = unused;
+    engine._keepBefore();
+    expect(engine.before).toBe(shown);
+    expect(shown.clear).not.toHaveBeenCalled();
+    expect(engine.field.era).toBe(1);
+  });
+});
+
+describe("the rain's colours", () => {
+  it("go from the background to white, and read every way a theme writes them", () => {
+    const hex = rainPalette({ background: "#110022", primary: "#ff8800", glow: "#4080c0" });
+    expect([hex[0], hex[hex.length - 1]]).toEqual(["#110022", "#ffffff"]);
+    expect(rainPalette({ background: "#102", primary: " #f80", glow: "rgba(64, 128, 192, 0.5)" })).toEqual(hex);
+  });
+
+  it("are still colours when a theme's can't be read", () => {
+    for (const colour of rainPalette({ background: "", primary: "#12", glow: "#xyzxyz" })) expect(colour).toMatch(/^#[0-9a-f]{6}$/);
+  });
 });
 
 describe("the pictures of the glyphs", () => {
@@ -157,6 +257,18 @@ describe("the pictures of the glyphs", () => {
     for (const size of [60, 100, 170, 300]) {
       for (const { glyphs } of Object.values(rainJson.fontSets)) expect(megabytes(size, glyphs.length)).toBeLessThanOrEqual(151);
     }
+  });
+
+  it("are done without, once a phone refuses another canvas", () => {
+    let asked = 0;
+    vi.stubGlobal("document", { createElement: () => ({ getContext: () => (asked++, null) }) });
+    const sprites = new GlyphSprites();
+    sprites.prepare({ font: 16, fontFamily: "x", blur: 0, headCol: "#fff" }, ["#000", "#fff"], 1);
+    const copied = vi.fn();
+    for (const char of "abc") sprites.draw({ drawImage: copied }, char, 1, 0, 0);
+    vi.unstubAllGlobals();
+    expect(copied).not.toHaveBeenCalled();
+    expect(asked, "it doesn't ask again for every glyph").toBe(1);
   });
 });
 

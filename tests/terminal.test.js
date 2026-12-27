@@ -60,6 +60,7 @@ function element() {
     focus() {},
     blur() {},
     setSelectionRange() {},
+    get isConnected() { return Boolean(el.parent); },
     get firstElementChild() { return el.children[0]; },
     get childElementCount() { return el.children.length; },
     get textContent() { return el.children.length ? el.children.map((c) => c.textContent).join("") : text; },
@@ -278,6 +279,34 @@ describe("history and output", () => {
     press("ArrowDown").input();
     expect(input.value).toBe("rain pre");
     input.value = "";
+  });
+
+  it("shows a long answer from its command, and a short one at the end", () => {
+    enter("theme");
+    const echo = output.children.findLast((c) => c.textContent.includes("output-command"));
+    Object.assign(output, { scrollHeight: 2000, clientHeight: 300 });
+    echo.offsetTop = 900;
+    terminal.appendToTerminal("a long answer");
+    expect(output.scrollTop).toBe(900);
+    echo.offsetTop = 1900;
+    terminal.appendToTerminal("a short answer");
+    expect(output.scrollTop).toBe(1700);
+  });
+
+  it("escapes the line it repeats", () => {
+    enter("<img src=x>");
+    expect(lines()).toContain("&lt;img src=x&gt;");
+    expect(lines()).not.toContain("<img");
+  });
+
+  it("waits while a Chinese or Japanese keyboard is still composing", () => {
+    for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
+      input.value = "help";
+      press("Enter", composing).input();
+      expect(input.value).toBe("help");
+    }
+    press("Enter").input();
+    expect(input.value).toBe("");
   });
 
   it("keeps the newest 300 blocks", () => {

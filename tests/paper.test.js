@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderMarkdown, MarkdownError } from "../portfolio/markdown.js";
 import { parseLinearFlowchart } from "../portfolio/figures.js";
@@ -441,6 +441,15 @@ describe("a finished site (no drafts)", () => {
     expect(feed.match(/in review/g)).toHaveLength(1);
   });
 
+  it("a borrowed note's links lead to other borrowed notes, or to the file on GitHub", () => {
+    const note = (slug, source, body = "") => ({ slug, source, body, file: `${slug}.md`, title: slug, date: "2026-01-02", summary: "S" });
+    const first = note("one", "docs/primer/01-a.md", "[a](02-b.md#top) [b](../gotchas.md) [c](/x/) [d](https://a.example)");
+    const { result } = build("review");
+    const html = notePage(first, { mode: "review", site: result.site, notes: [first, note("two", "docs/primer/02-b.md")] });
+    const links = [...html.split('<div class="prose">')[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    expect(links.slice(0, 4)).toEqual(["/two/#top", "https://github.com/rvs-23/rv-portfolio-matrix/blob/main/docs/gotchas.md", "/x/", "https://a.example"]);
+  });
+
   it("feed, sitemap and the terminal's index list the same pages", () => {
     const { result } = build("production");
     const feed = feedXml(result.notes, { site: result.site });
@@ -535,6 +544,38 @@ describe("terminal commands for the paper site", async () => {
     const html = run(notes, paper);
     expect(html).toContain("&lt;b&gt;x&lt;/b&gt;");
     expect(html).not.toContain("<b>x</b>");
+  });
+});
+
+describe("the falling light", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  const { falling } = await import("../portfolio/client/light.js");
+  vi.unstubAllGlobals();
+
+  const light = () => {
+    const seen = { at: 0, passed: [] };
+    const marks = [{ at: 0, name: "top" }, { at: 0.5, name: "middle" }];
+    const step = falling({ marks, seconds: 1, rest: 1, move: (at) => (seen.at = at), pass: (m) => seen.passed.push(m.name) });
+    const run = (from, to) => { for (let t = from; t <= to; t += 20) step(t); };
+    return { seen, run };
+  };
+
+  it("passes each mark once on the way down, and again the next time", () => {
+    const { seen, run } = light();
+    run(0, 1900);
+    expect(seen.passed).toEqual(["top", "middle"]);
+    run(1920, 3900);
+    expect(seen.passed).toEqual(["top", "middle", "top", "middle"]);
+  });
+
+  it("goes on after a pause from where it was", () => {
+    const { seen, run } = light();
+    run(0, 300);
+    expect(seen).toEqual({ at: 0.3, passed: ["top"] });
+    run(60_000, 60_000);
+    expect(seen).toEqual({ at: 0.3, passed: ["top"] });
+    run(60_020, 60_240);
+    expect(seen.passed).toEqual(["top", "middle"]);
   });
 });
 

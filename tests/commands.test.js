@@ -13,6 +13,7 @@ import termCommand, { chosenOpacity, restoreTerm } from "../matrix/js/commands/t
 import themeCommand from "../matrix/js/commands/theme.js";
 import wallpaperCommand from "../matrix/js/commands/wallpaper.js";
 import * as config from "../matrix/js/config/index.js";
+import { loadAllData } from "../matrix/js/controller/dataLoader.js";
 import { forgetAll, load, save } from "../matrix/js/settings.js";
 
 const json = (path) => JSON.parse(readFileSync(new URL(`../public/config/${path}`, import.meta.url), "utf8"));
@@ -282,6 +283,32 @@ describe("settings", () => {
     vi.stubGlobal("localStorage", { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } });
     expect(() => save("theme", "amber")).not.toThrow();
     expect(load("theme")).toBeNull();
+  });
+});
+
+describe("loading the data", () => {
+  const reply = (body, { ok = true, type = "application/json" } = {}) => ({ ok, status: ok ? 200 : 404, statusText: "", headers: new Map([["content-type", type]]), json: async () => JSON.parse(body) });
+  const loadWith = (answer) => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", async (url) => answer(url));
+    for (const level of /** @type {const} */ (["warn", "error"])) vi.spyOn(console, level).mockReturnValue(undefined);
+    return loadAllData().finally(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+  };
+
+  it("goes on without a file that is missing, broken or out of reach", async () => {
+    const data = await loadWith((url) => {
+      if (url.includes("rain")) return reply("", { ok: false });
+      if (url.includes("skills")) return reply("{");
+      if (url.includes("hobbies")) throw new TypeError("offline");
+      return reply('{"help":{}}');
+    });
+    expect(data).toEqual({ config, rainConfig: {}, skillsData: {}, hobbiesData: {}, manPages: { help: {} }, paperIndex: null });
+  });
+
+  it("takes a page in place of the portfolio's index for no index", async () => {
+    const index = '{"about":"/","notes":[]}';
+    expect((await loadWith(() => reply(index))).paperIndex).toEqual({ about: "/", notes: [] });
+    expect((await loadWith(() => reply(index, { type: "text/html" }))).paperIndex).toBeNull();
   });
 });
 
