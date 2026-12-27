@@ -68,7 +68,7 @@ Every dated thing is one object in the `entries` array of [`content/timeline.jso
 }
 ```
 
-Save the file and the dev server reloads the page. A mistake (a missing field, a misspelt key, a logo that does not exist) stops the build, with a list of every wrong field. A mistake in a walkthrough's Markdown stops it at the first one, with the file and line.
+Save the file and the dev server reloads the page. A mistake (a missing field, a misspelt key, a logo that does not exist) stops the build, with a list of every wrong field. The dev server prints the same list in its terminal, and keeps showing the last good page.
 
 The header comes from the `site` object in the same file: `name`, `motto`, `intro`, `links`, `description` (for search engines) and `dek` (a line of titles, used by the RSS feed).
 
@@ -86,10 +86,10 @@ The header comes from the `site` object in the same file: `name`, `motto`, `intr
 | `summary` | yes | One line. |
 | `logo` | no | A file in `content/logos/` (`.svg` or `.png`). Shown beside the entry. |
 | `icon` | no | A file in `content/icons/`, named without `.svg`. Used when there is no logo. |
-| `skills` | no | A list of strings. Shown for jobs and degrees, and on the walkthrough page. |
+| `skills` | no | A list of strings. Shown for jobs and degrees, and on the walkthrough page. Some have an icon, from the list in [`icons.js`](../portfolio/icons.js). |
 | `walkthrough` | no | `/<slug>/` for a page in `content/projects/`, or an `https://` article. |
 | `repo` | no | An `https://` link, shown as "Code". The title links here when there is no walkthrough. |
-| `thumb` | no | A small figure: a file in `content/figures/`, or `{ "type": "pipeline", "steps": [...] }`. |
+| `thumb` | no | A small figure in the timeline: a file in `content/figures/`, or `{ "type": "pipeline", "steps": [...] }` with two steps or more. |
 | `tag` | no | A boxed word before the label, such as `"Explainer"`. |
 | `body` | no | Extra Markdown under the summary. Rarely needed. |
 | `draft` | no | `true` while the wording is not final. See [Drafts](#drafts). |
@@ -118,7 +118,7 @@ The build fails if an entry names a page that does not exist, or a page exists t
 
 ## The Markdown it accepts
 
-Standard Markdown with tables and footnotes, plus a small set of extras. What is not allowed is below the table: it fails the build with the file and line. Other marks from elsewhere, such as `==highlight==`, appear as you typed them.
+Standard Markdown with tables and footnotes, plus a small set of extras. What is not allowed is below the table: the build stops at the first one, with the file and line. Marks from other tools, such as `==highlight==`, appear as you typed them.
 
 | You write | You get |
 |---|---|
@@ -127,7 +127,7 @@ Standard Markdown with tables and footnotes, plus a small set of extras. What is
 | `:::epigraph` | A large italic quotation |
 | `[RAG]{.smallcaps}` | Small capitals |
 | `![Caption](figures/rain.svg)` alone in a paragraph | A numbered figure with the SVG inlined |
-| A `mermaid` block with a linear `flowchart` | A pipeline figure in the page's own style |
+| A `mermaid` block with a `flowchart` that doesn't branch | A pipeline figure in the page's own style. A line `%% caption: …` in it becomes the caption |
 
 Not allowed: raw HTML, unknown `:::` blocks, images that are not `figures/*.svg`, images inside a sentence, and links that are not `http(s)`, `mailto:`, `#anchor` or root-relative. On a walkthrough or a note with its own page, each heading can be linked to by its words: `## How it works` is `#how-it-works`.
 
@@ -140,11 +140,9 @@ Figures are hand-written SVG files in `content/figures/`, inlined into the page 
 - `class="soft"` draws a stroke in the hairline grey; `class="fill"` fills a shape with ink.
 - Text inside a figure uses `class="fig-label"` (mono) or `class="fig-note"` (italic).
 
-An entry's `thumb` shows the same figure small on the timeline.
-
 ## Notes
 
-A note is a dated piece of writing in `content/notes/YYYY-MM-DD-<slug>.md`, with `title`, `date` and `summary` in its front matter. It joins the entries as writing, gets a page at `/<slug>/`, and appears in the RSS feed at `/feed.xml`. Two options:
+A note is a dated piece of writing in `content/notes/YYYY-MM-DD-<slug>.md`, with `title`, `date` (the one in the file name) and `summary` in its front matter. It joins the entries as writing, gets a page at `/<slug>/`, and appears in the RSS feed at `/feed.xml`. Two options:
 
 - `inline: true` keeps a short note on the home page, in the timeline, with no page of its own.
 - `source: docs/primer/01-….md` borrows the body from another Markdown file in the repo, so a document is written once.
@@ -158,18 +156,18 @@ Mark anything unfinished with `"draft": true` (entries, and `site` for the heade
 - By default a draft is published with a dashed "in review" tag beside it.
 - With `PAPER_PUBLISH=production`, a draft entry, header or walkthrough fails the build and is named in the error. Draft notes are left out instead.
 
-When all the copy is final, remove every draft flag and set `PAPER_PUBLISH=production`, so nothing unfinished can ship by accident. [development.md](development.md#release-modes) has the full table.
+[development.md](development.md#release-modes) has all the release modes, and when to use each.
 
 ## How a page is generated
 
-[`portfolio/vite-plugin.js`](../portfolio/vite-plugin.js) runs these steps at the start of every dev and build run.
+[`portfolio/vite-plugin.js`](../portfolio/vite-plugin.js) runs the first three steps at the start of every dev and build run, and the last one during a build.
 
-1. **Load and validate.** [`content.js`](../portfolio/content.js) reads `timeline.json` and every Markdown file, checks each field, and collects all errors before throwing.
+1. **Load and validate.** [`content.js`](../portfolio/content.js) checks every field in `timeline.json`, then the front matter of every Markdown file. Each of the two lists all its mistakes at once.
 2. **Render.** [`home.js`](../portfolio/home.js), [`fretboard.js`](../portfolio/fretboard.js) and [`templates.js`](../portfolio/templates.js) build the pages as template strings, from the pieces in [`parts.js`](../portfolio/parts.js). [`timeview.js`](../portfolio/timeview.js) works out the chapters and year rows. [`markdown.js`](../portfolio/markdown.js) turns Markdown into HTML through unified, remark and rehype; [`figures.js`](../portfolio/figures.js) draws pipeline figures.
-3. **Write.** Pages go to `.generated/build/` at the repo root (`.generated/dev/` for the dev server, so a build never disturbs a running one). Both are gitignored and wiped on every run, so a deleted page cannot linger. A `404.html` is written alongside.
-4. **Bundle.** The pages are registered as Vite HTML entries, so Vite fingerprints the CSS, scripts, fonts and logos. In the bundle step the plugin moves each page from `.generated/build/` to the site root and writes `feed.xml`, `sitemap.xml` and `robots.txt` (not in preview), `_redirects`, and `config/content/paper.json` (the index the terminal's `about` and `notes` commands read).
+3. **Write.** The plugin writes the pages, and a `404.html`, to `.generated/build/` at the repo root (`.generated/dev/` for the dev server, so a build never disturbs a running one). Git ignores both folders. Each run wipes its own first, so a deleted page cannot linger.
+4. **Bundle.** The plugin hands the pages to Vite, which puts a fingerprint in the name of each CSS, script, font and logo file. Then the plugin moves each page to the site root and adds `feed.xml`, `_redirects`, `config/content/paper.json` (the index the terminal's `about` and `notes` commands read) and, except in preview, `sitemap.xml` and `robots.txt`.
 
-In dev, a middleware maps `/` and `/<slug>/` onto the files in `.generated/dev/` and regenerates them when anything in `content/` or `portfolio/` changes.
+In dev, the plugin answers `/` and `/<slug>/` with the files in `.generated/dev/`, and writes them again when anything in `content/` or `portfolio/` changes.
 
 ## Where to change what
 
@@ -180,6 +178,7 @@ In dev, a middleware maps `/` and `/<slug>/` onto the files in `.generated/dev/`
 | How chapters and years are worked out | `portfolio/timeview.js` |
 | The HTML of the home page, or of the fretboard | `portfolio/home.js`, `portfolio/fretboard.js` |
 | Links, dates, tags, tools | `portfolio/parts.js` |
+| Which skill has an icon | `portfolio/icons.js`, and the SVG in `content/icons/` |
 | Colours, fonts, walkthrough pages | `portfolio/paper.css`, and the font files in `portfolio/fonts/` |
 | How the home page or the fretboard looks | `portfolio/home.css`, `portfolio/fretboard.css` |
 | The field of characters, the falling light | `portfolio/client/signal.js`, `line.js`, `light.js` |
