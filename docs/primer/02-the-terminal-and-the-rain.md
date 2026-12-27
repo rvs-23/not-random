@@ -22,19 +22,22 @@ import { getAllCommands } from "./commands/0_index.js";
 ```
 matrix/js/
   main.js                     Entry point: boots everything (below)
-  config/index.js             Static config: user details, themes, terminal sizes
-  utils.js                    Small shared helpers (tree render, fuzzy match)
+  config/index.js             Static config: user details, help, themes, text sizes
+  utils.js                    Small shared helpers (escaping HTML, fuzzy match)
   print.js                    The shapes a command prints in: titles, lists, errors
   settings.js                 What is remembered for the next visit
   closest.js                  The name a typo was meant to be
+  themeColors.js              The theme's colors, read from the CSS for the rain
+  eggs.js                     The commands that `help` leaves out
   controller/
     dataLoader.js             Fetches the JSON files at startup
     terminalController.js     Input, output, history, autocomplete, theming
     loaderScreen.js           The "INITIALIZING..." screen
-    shortcuts.js              Ctrl+\ and the Konami code
+    shortcuts.js              Keys that work anywhere, such as Ctrl+\
   commands/
     0_index.js                Registry: every command name -> its module
     whoami.js, theme.js, ...  One file per command
+  effects/                    Text that decodes itself, and scenes that play out
   rain/
     engine.js                 The rain on screen: loop, presets, colors
     field.js                  The rain itself: the grid and the falling streams
@@ -65,19 +68,19 @@ state.elements.input.addEventListener("keydown", handleCommandInputKeydown);
 ```
 
 Inside `handleCommandInputKeydown`, the Enter branch reads what you typed, clears
-the box, and hands off:
+the box, and hands off (the code samples here are trimmed for clarity):
 
 ```js
 if (e.key === "Enter") {
   const fullCommandText = state.elements.input.value.trim();
-  state.elements.input.value = "";
+  setInput("");
   submitCommand(fullCommandText);
 }
 ```
 
 `submitCommand` echoes your line back into the terminal, then calls
 `processCommand`, which splits the text into a command name and arguments, looks
-the name up, and calls it (trimmed here for clarity):
+the name up, and calls it:
 
 ```js
 const commandName = parts[0].toLowerCase();
@@ -92,8 +95,8 @@ if (command) {
 `own()` rejects names like `constructor` that exist on every JavaScript object but
 were never registered as commands.
 
-Every command finally prints by calling `appendToTerminal`, which is the one
-function that touches the output DOM:
+Every command prints by calling `appendToTerminal`, the one function that adds to
+the output:
 
 ```js
 export function appendToTerminal(htmlContent, type = "output-text-wrapper") {
@@ -107,19 +110,21 @@ export function appendToTerminal(htmlContent, type = "output-text-wrapper") {
 
 `document.createElement` makes a new node; `appendChild` inserts it into the live
 tree; the browser repaints. That is the full round trip: **keydown → dispatch →
-appendToTerminal → visible output**. Nothing else in the app writes to the
-terminal.
+appendToTerminal → visible output**.
+
+`innerHTML` reads its text as HTML, so a tag that a visitor types would become part
+of the page. That is why every command passes typed text through `escapeHtml()`
+first.
 
 ## The command registry: adding a command touches one object
 
-Here is the design idea worth stealing from this repo. Every command is a plain
-function with the same shape:
+Every command is a plain function with the same shape:
 
 ```js
 export default function themeCommand(args, context) {
   const { appendToTerminal } = context;
   // ...do the work...
-  appendToTerminal("<div class='output-success'>Theme set to green.</div>");
+  appendToTerminal(done("Theme: green."));   // done() is one of the shapes in print.js
 }
 ```
 
@@ -131,46 +136,47 @@ All commands are collected in one place, `commands/0_index.js`:
 
 ```js
 export function getAllCommands() {
-  return {
+  const commands = {
     whoami: whoamiCommand,
     skills: skillsCommand,
     theme: themeCommand,
     rain: rainCommand,
     // ...every other command...
   };
+  // ...then the older names that still work...
+  return commands;
 }
 ```
 
-That returned object *is* the command table the terminal looks names up in. So
-adding a command is three mechanical edits and nothing else: write the module,
-`import` it at the top of `0_index.js`, add one line to this object. The input
-loop, autocomplete, and error handling need no changes, because they all read
-this one table. This is the **registry pattern**: a single lookup object that
-every part of the system consults, so new entries plug in without touching the
-machinery.
+That object *is* the command table the terminal looks names up in. So three edits
+make a command run: write the module, `import` it at the top of `0_index.js`, add
+one line to this object. The input loop, the completion of command names, and
+error handling need no changes, because they all read this one table. This is the
+**registry pattern**: a single lookup object that every part of the system
+consults. For visitors to find the command, it also needs a line in `help` and a
+manual page, and `npm test` fails without them.
 
 ## Data-driven behavior: JSON as a contract
 
-Notice how little the commands hard-code. Two kinds of data are fetched at
-startup by `dataLoader.js` and handed to the code as plain objects:
+Notice how little the commands hard-code. At startup, `dataLoader.js` fetches a
+few JSON files and hands them to the code as plain objects. Two of them:
 
 - `public/config/rain.json` defines the rain: its default numbers, the glyph
   characters, the named presets, and the valid range for each parameter.
 - `public/config/content/manPages.json` holds the text `help <command>` prints.
-  `man.js` just looks the name up in this object and formats whatever it
-  finds; it has no per-command knowledge baked in.
+  `man.js` looks the name up in this object and formats whatever it finds; it
+  knows nothing about any one command.
 
 This split is worth naming: **config is data, behavior is code**. The engine
 knows *how* to animate rain; `rain.json` decides *what* the rain looks like. You
-can add a preset or rewrite a manual page by editing JSON, with no code change and
-no rebuild of the logic. The engine even validates any live parameter change
-against the `validationRules` in that same JSON, so the data file also owns the
-safe bounds.
+can tune a preset or rewrite a manual page by editing JSON, with no code change.
+The same file holds the allowed range of every number (`validationRules`), and a
+test checks that all presets stay inside it.
 
 ## The rain engine
 
-Open `rain/field.js`. The header comment states the whole model; it is the best
-source on this, and the summary below just unpacks it.
+Open `rain/field.js`. The comment at the top states the whole model; the summary
+below unpacks it.
 
 ### The persistent grid
 
@@ -196,11 +202,10 @@ The characters are always there; only brightness changes.
 
 A `Stream` is not a column of characters. It is a **brightness cursor**: a
 position that moves down its column and lights up the cells it passes, brightest
-at the head and fading behind. Thirty times a second, `#decay()` dims all cells a little
-toward `dimFloor` (0 is true black). So a stream leaves a glowing trail that
-fades on its own, and the same grid cell is dark, then bright as a head crosses
-it, then fading, over and over. Brightness, not character position, is what you
-see moving.
+at the head and fading behind. Thirty times a second, `#decay()` dims all cells a
+little toward `dimFloor` (0 is true black). So the same grid cell is dark, then
+bright as a head crosses it, then fading, over and over. Brightness, not
+character position, is what you see moving.
 
 `drawField()` maps each cell's brightness to a color: near 1 is white (the
 head), the middle band is the theme's glow green, low is the dim trail, and near
@@ -234,8 +239,8 @@ many ticks are due: none means there is nothing new to draw, two means catch up.
 
 ```mermaid
 flowchart LR
-    %% caption: One tick of the rain, sixty times a second.
-    A[Tick begins] --> B[Decay grid brightness]
+    %% caption: One frame of the rain on a 60 Hz screen: a tick, then a picture.
+    A[Frame begins] --> B[Decay grid brightness]
     B --> C[Mutate some glyphs]
     C --> D[Step each stream, light its head]
     D --> E[Render cells by brightness]
@@ -254,7 +259,7 @@ its *whole* config, so applying one is a copy, not a merge:
 
 ```js
 this.activeConfig = { ...preset.config };  // self-contained: no inheritance
-this.start();                              // rebuild the grid with it
+void this.start();                         // rebuild the grid with it, without waiting
 ```
 
 Because a preset is a complete set of numbers, tuning the default can never leak
@@ -263,7 +268,7 @@ in `matrix/js/rain/sound/voices.js`, so that `rain sound` has something to play.
 
 ## The boot pipeline
 
-`main.js` runs once when the DOM is ready and wires everything together in order.
+`main.js` runs once when the DOM is ready and connects everything in this order.
 
 ```mermaid
 flowchart TD
@@ -274,17 +279,15 @@ flowchart TD
     D --> E[Fade loader out, reveal terminal]
 ```
 
-The reveal is deliberately sequenced: the code waits for the rain's
-font, starts the rain *behind* the still-visible loader so it is
-already mid-stream, then fades the loader out onto running rain. That avoids a
-startup "burst" where the rain visibly begins from nothing. Nothing slow can hold
-the page: a font gets 1.5 seconds, a data file 5.
+The order of the last two steps matters. The code waits for the rain's font,
+starts the rain *behind* the loader, then fades the loader out onto rain that is
+already falling. Otherwise you would see the rain begin from nothing. Nothing slow
+can hold the page: a font gets 1.5 seconds, a data file 5.
 
-One honest note on robustness: the rain is treated as non-essential. If
-`rain.json` fails to load, `main.js` catches it, disables the engine, and the
-terminal still works. With the OS "reduce motion" setting on, `start()` paints a
-single static frame and never begins the loop (the still frame from part 1),
-until the visitor asks for more with `rain motion on`.
+The page doesn't need the rain. If `rain.json` fails to load, `main.js` catches
+the error and leaves the engine out, and the terminal still works. With the OS
+"reduce motion" setting on, `start()` paints one frame and doesn't begin the loop
+(the still frame from part 1), until the visitor runs `rain motion on`.
 
 ## Exercises
 
@@ -300,9 +303,10 @@ Hints only.
    `npm test` without the help row or man page and read what fails.)
 
 2. **Add a rain preset in pure JSON.** In `public/config/rain.json`, copy one
-   entry under `presets`, rename it, and change some numbers in its `config`. No
-   JavaScript required. Reload and run `rain preset <yourname>`. Why does this
-   work with zero code changes? (Then run `npm test`, and read what it misses.)
+   entry under `presets` (not `default`, which has no `config`), rename it, and
+   change some numbers in its `config`. Reload and run `rain preset <yourname>`.
+   Why does this work with zero code changes? (Then run `npm test`, and read what
+   it misses.)
 
 3. **Flip one engine constant.** Near the top of `field.js`, `DECAY_INTERVAL_MS`
    sets how often trails dim. Predict what happens if you double it, then try it.
