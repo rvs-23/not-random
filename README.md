@@ -4,38 +4,84 @@ My personal site, [rvs23.dev](https://rvs23.dev/): work, study and projects, wit
 
 ![The home page: the name Rishav Sharma spelled in a field of katakana and digits, with work, study and projects listed by chapter below](docs/images/home.png)
 
-## How it reads
+The name is spelled by a field of random characters. None of them ever moves; each one only gets darker or paler as light falls down the columns. Point at anything on the page and the field spells that instead.
 
-The name is spelled by a field of random characters. None of them ever moves; each one only gets darker or paler, and light falls down the columns. Point at anything on the page and the field spells that instead.
+Below it, everything is grouped by chapter: each job or degree, with the pet projects from that time. Click a line to read more, or tick **Timeline** to see it all year by year. A project with more to say links to a walkthrough, a page of its own with hand-drawn figures.
 
-Below it, everything is grouped by chapter: each job or degree, with the pet projects from that time. Click a line to read more. Tick **Timeline** to see the same things year by year, work on the left, projects and learning on the right.
+Behind another door, at `/matrix/`, the same person is a command line over the digital rain.
 
-A project with more to say links to a walkthrough: a page of its own, written in Markdown, with hand-drawn SVG figures.
+## Architecture
 
-## How it is made
+Two halves share one repo, one build and one deploy, and no page code.
 
-The pages are static HTML, generated at build time from a handful of files:
+```mermaid
+flowchart TB
+    subgraph source["What gets edited"]
+        content["<b>content/</b><br/>timeline.json, walkthroughs, figures"]
+        matrix["<b>matrix/</b> and <b>public/config/</b><br/>the terminal: code, words, rain settings"]
+    end
 
+    subgraph build["npm run build"]
+        portfolio["<b>portfolio/</b><br/>checks the content, writes finished HTML"]
+        vite["<b>Vite</b><br/>bundles scripts, styles and fonts"]
+        check["<b>tests/check-dist.mjs</b><br/>stops a broken build"]
+    end
+
+    host["<b>Cloudflare Pages</b><br/>serves dist/ as plain files"]
+
+    subgraph browser["In the browser"]
+        pages["<b>The portfolio</b><br/>complete without JavaScript;<br/>portfolio/client/ adds what moves"]
+        terminal["<b>The terminal</b><br/>commands, and the rain on a canvas"]
+    end
+
+    content --> portfolio --> vite
+    matrix --> vite
+    vite --> check --> host
+    host --> pages
+    host --> terminal
+    portfolio -. "paper.json: which pages exist" .-> terminal
 ```
-content/
-  timeline.json         The header, the links, and every dated entry
-  projects/             One Markdown walkthrough per project page
-  notes/                Dated notes (none yet: the first one makes the folder)
-  figures/              SVG figures
-  logos/  icons/        Organisation logos, and icons for the rest
-portfolio/              The code that builds the pages, their styles and fonts
-  client/               The little that runs in the browser
+
+- **Only files.** No server and no database, so there is nothing to keep running.
+- **No framework, and no runtime dependencies.** Everything in `package.json` is for building and testing.
+- **The portfolio is finished at build time.** Its scripts only add to a page that already reads from top to bottom.
+- **Mistakes stop the build.** A wrong field, a dead internal link or a missing page is named, and nothing ships.
+- **Nothing is loaded from elsewhere,** except Cloudflare's visitor count. A security policy blocks the rest.
+- **The two halves meet in one file.** The build writes `paper.json`, so the terminal can link to the portfolio's pages.
+
+## Run it
+
+You need Node.js 22.13 or newer.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173/ and http://localhost:5173/matrix/
+npm test         # everything that needs no browser
+npm run build    # writes dist/, then checks it
 ```
 
-There is no framework and no backend. These pages load nothing from elsewhere except Cloudflare's visitor analytics. Everything can be read without JavaScript. The text is set in Alegreya Sans, the characters in M PLUS.
+Every change is a pull request. GitHub lints, tests and builds it, and Cloudflare gives it a preview of its own. Merging to `main` puts it live.
+
+## Folders
+
+| Folder | What is in it |
+|---|---|
+| `content/` | What the portfolio says |
+| `portfolio/` | The code that turns it into pages. `client/` is the little that runs in the browser |
+| `matrix/` | The terminal, whole: page, code, styles |
+| `public/` | Files served as they are: preview pictures, security headers, the terminal's settings |
+| `tests/` | Tests, and the check that ends every build |
+| `docs/` | The pages below |
 
 ## Docs
 
-- [docs/timeline.md](docs/timeline.md): add an entry, write a walkthrough, draw a figure, and how a page is generated.
-- [docs/development.md](docs/development.md): setup, commands, tests, release modes and deployment.
-- [docs/gotchas.md](docs/gotchas.md): what went wrong while building it, and how it was fixed.
-- [docs/manual-tests.md](docs/manual-tests.md): what to look at before a release.
+| Read | When you want to |
+|---|---|
+| [timeline.md](docs/timeline.md) | Add an entry, write a walkthrough, draw a figure, or see how a page is made |
+| [matrix.md](docs/matrix.md) | Use or change the terminal: commands, themes, the rain |
+| [development.md](docs/development.md) | Set up, test, release and deploy |
+| [gotchas.md](docs/gotchas.md) | Know what went wrong before, and how it was fixed |
+| [manual-tests.md](docs/manual-tests.md) | Look the site over before a release |
+| [The primer](docs/primer/01-the-page-and-its-skin.md) | Learn how the terminal works, from scratch |
 
 Licensed under the [MIT License](LICENSE). Fonts and icons keep their own licences, beside the files.
-
-<sub>There is [another door](docs/matrix.md).</sub>
