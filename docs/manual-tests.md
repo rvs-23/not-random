@@ -58,6 +58,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 |---|---|
 | `wallpaper`, then **Another** | A new picture each time, in the current theme and preset |
 | **Save PNG** on a computer, then open the file at full size | A sharp picture with no smudges, 3840 × 2160 |
+| `theme amber`, `rain preset storm`, `share`, then open the link in another browser | The same rain, in amber. After that the plain address shows the other browser's own rain again |
 
 ## Only on a phone
 

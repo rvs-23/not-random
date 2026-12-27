@@ -49,9 +49,12 @@ Type `help` for the list and `help <command>` for a command's manual. Those two 
 | `ask <question>` | Find the command, skill or hobby a question is about. Anything that is not a command is read as a question, so `ask` can be left out. |
 | `hide` | Leave only the rain. |
 | `wallpaper [size]` | Make a wallpaper of the rain, with a button to save it. Without a size it is 4K, or phone-sized on a phone. |
+| `share` | Copy a link that opens the terminal with this theme, preset and font. |
 | `reset` | Put every preference back to default. Rain that you started with `rain motion on` keeps falling. |
 
-`/matrix/?cmd=<name>` runs one command on load. Only a registered command with no arguments is accepted, so a shared link cannot inject anything, and `reset` and `hide` are refused. Old links to `/?cmd=…` lead here too.
+`/matrix/?cmd=<name>` runs one command on load. Only a registered command with no arguments is accepted, so a shared link cannot inject anything, and `reset`, `hide` and `share` are refused. Old links to `/?cmd=…` lead here too.
+
+`/matrix/?theme=amber&preset=storm&font=combined` opens with that look, and `share` makes such a link ([`share.js`](../matrix/js/commands/share.js)). A part that is left out is the default one. Names that don't exist are ignored, and nothing is saved until the visitor changes the rain or the theme.
 
 Theme, rain preset, rain font, rain size, rain motion, three [extras](#extras) (`themefall`, `focus`, `ripple`), opacity, text size and window size are remembered in `localStorage`, all through [`settings.js`](../matrix/js/settings.js). Gravity, glyph speed, the torch and the sound last until the page closes.
 

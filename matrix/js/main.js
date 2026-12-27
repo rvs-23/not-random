@@ -16,7 +16,9 @@ import { initializeShortcuts } from "./controller/shortcuts.js";
 
 import { getAllCommands } from "./commands/0_index.js";
 import { restoreRain, whyStill } from "./commands/rain.js";
+import { sharedLook } from "./commands/share.js";
 import { chosenOpacity, restoreTerm } from "./commands/term.js";
+import { runLink } from "./print.js";
 import { load, save } from "./settings.js";
 import { own, renderTree } from "./utils.js";
 import { loader, phrases } from "./config/index.js";
@@ -62,7 +64,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const allData = await loadAllData();
 
   // The theme first: the rain reads its colours when it starts.
-  terminalController.applyTheme(load("theme") ?? "");
+  // A shared link brings its own look, which isn't saved.
+  const shared = sharedLook(window.location.search);
+  terminalController.applyTheme(shared?.theme ?? load("theme") ?? "");
 
   let rainEngine = null;
   try {
@@ -71,7 +75,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error("Rain engine disabled:", err.message);
   }
 
-  if (rainEngine) restoreRain(rainEngine);
+  if (rainEngine) restoreRain(rainEngine, shared);
 
   const registeredCommands = getAllCommands();
   const commandContext = {
@@ -108,13 +112,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     terminalController.playWelcomeDecode();
 
     // ?cmd=<name> runs one known command, without arguments. A shared link must not
-    // inject anything, wipe someone's settings or hide the terminal.
+    // inject anything, wipe someone's settings, fill their clipboard or hide the terminal.
     const deepLinkCmd = (
       new URLSearchParams(window.location.search).get("cmd") || ""
     )
       .toLowerCase()
       .replace(/[^a-z]/g, "");
-    const notByLink = ["reset", "hide", "toggleterm"];
+    const notByLink = ["reset", "hide", "toggleterm", "share"];
     if (own(registeredCommands, deepLinkCmd) && !notByLink.includes(deepLinkCmd)) {
       setTimeout(() => terminalController.runCommand(deepLinkCmd), 500);
     }
@@ -137,6 +141,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   hideLoadingScreen();
   const still = rainEngine && rainStarted ? whyStill(rainEngine) : "";
   if (still) terminalController.appendToTerminal(still);
+  if (shared) {
+    terminalController.appendToTerminal(
+      `<div>Someone shared this rain with you. Change it with ${runLink("rain")} and ${runLink("theme")}, then ${runLink("share")} yours.</div>`,
+    );
+  }
   revealApp();
   if (!rainStarted) {
     terminalController.appendToTerminal(

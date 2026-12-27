@@ -108,6 +108,7 @@ export const help = {
         { command: "rain", note: "presets, glyphs, size, sound, extras" },
         { command: "theme", note: `${Object.keys(themes).length} colours` },
         { command: "wallpaper", note: "the rain as a 4K picture" },
+        { command: "share", note: "a link to your rain" },
       ],
     },
     {

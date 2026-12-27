@@ -159,6 +159,15 @@
     ],
     "notes": "A seed gives the same picture only with the same size, theme, preset and font. 'screenshot' does the same."
   },
+  "share": {
+    "name": "share - Copy a link to your rain.",
+    "synopsis": "share",
+    "description": "Copies a link that opens this terminal with your theme, preset and font. Send it to someone, and the same rain falls for them. It doesn't change what they had saved.",
+    "examples": [
+      "share              - Copies the link, and shows it."
+    ],
+    "notes": "The size, the extras and the motion stay out of the link."
+  },
   "reset": {
     "name": "reset - Forget every setting.",
     "synopsis": "reset",
