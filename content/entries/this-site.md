@@ -1,6 +1,18 @@
 ---
 title: Matrix terminal
-summary: A command line over falling-code rain, hidden at /matrix, and how the rain actually works.
+kind: project
+start: 2025-05
+label: Pet project
+icon: terminal
+skills: [JavaScript, Canvas 2D, CSS, Vite]
+thumb: rain.svg
+repo: https://github.com/rvs-23/rv-portfolio-matrix
+summary: >-
+  A command line over falling-code rain, in plain JavaScript. It is still here, at
+  /matrix.
+subtitle: >-
+  A command line over falling-code rain, hidden at /matrix, and how the rain actually
+  works.
 draft: true
 ---
 

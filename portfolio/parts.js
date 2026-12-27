@@ -83,15 +83,14 @@ export function whereHtml(e, ctx) {
   return `<p class="where">${e.tag ? `<span class="tag">${esc(e.tag)}</span>&ensp;` : ""}${esc(e.label)}, ${when(e)}${draftTag(e, ctx)}</p>`;
 }
 
-/** What an entry says beyond its line: a short note's text, or extra Markdown. */
+/** The text of a short note, which has no page of its own. */
 export function bodyHtml(e, ctx) {
-  if (e.note?.inline) return `<div class="prose">${md(e.note.body, ctx, `notes/${e.note.file}`)}</div>`;
-  return e.body ? `<div class="prose">${md(e.body, ctx, `entries.${e.id}`)}</div>` : "";
+  return e.note?.inline ? `<div class="prose">${md(e.note.body, ctx, e.note.file)}</div>` : "";
 }
 
 /** An entry's drawing, small. Decorative: the walkthrough has it with a caption. */
 export function thumbHtml(e, ctx) {
   if (!e.thumb) return "";
-  const svg = typeof e.thumb === "string" ? loadFigureSvg(ctx.figuresDir, e.thumb, `entries.${e.id}`) : dataFigureSvg(e.thumb);
+  const svg = typeof e.thumb === "string" ? loadFigureSvg(ctx.figuresDir, e.thumb, `entries/${e.id}.md`) : dataFigureSvg(e.thumb);
   return `<div class="thumb" aria-hidden="true">${svg.replace("<svg", '<svg focusable="false"')}</div>`;
 }

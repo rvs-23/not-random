@@ -12,7 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { renderMarkdown, MarkdownError } from "../portfolio/markdown.js";
 import { parseLinearFlowchart } from "../portfolio/figures.js";
-import { loadContent, validateTimeline, parseNote, parseProject, listDrafts } from "../portfolio/content.js";
+import { loadContent, parseEntry, parseNote, parseSite } from "../portfolio/content.js";
 import { homePage } from "../portfolio/home.js";
 import { fretboardPage } from "../portfolio/fretboard.js";
 import { SKILL_ICONS } from "../portfolio/icons.js";
@@ -117,51 +117,52 @@ describe("mermaid flowcharts", () => {
   });
 });
 
+/** A content file with these facts. JSON is YAML too, so odd values stay as they are. */
+const page = (facts, text = "") => `---\n${JSON.stringify(facts)}\n---\n${text}`;
+const facts = { title: "T", kind: "work", start: "2024-03", label: "L", summary: "S" };
+const entry = (change = {}, text = "", name = "a.md") => parseEntry(name, page({ ...facts, ...change }, text), contentDir);
+const site = (change = {}) => parseSite(page({ name: "N", ...change }, "Hello.\n"), contentDir);
+
 describe("content", () => {
   it("the repo's content validates", () => {
     expect(() => loadContent(contentDir)).not.toThrow();
   });
 
-  it("collects every timeline problem at once", () => {
-    const bad = { site: {}, entries: [{ id: "Bad Id", kind: "job", start: "May", walkthrough: "/x" }] };
-    let message = "";
-    try {
-      validateTimeline(bad);
-    } catch (err) {
-      message = err.message;
-    }
-    for (const part of ["site.name", "entries[0].id", "entries[0].kind", "entries[0].start", "entries[0].label", "entries[0].summary", "entries[0].walkthrough"]) {
-      expect(message).toContain(part);
-    }
+  it("an entry with text gets a page of its own, and one without doesn't", () => {
+    expect(entry()).toEqual({ entry: { id: "a", ...facts }, page: null });
+    const { entry: withPage, page: own } = entry({ subtitle: "Longer.", draft: true }, "\n## Why\n");
+    expect(withPage).toEqual({ id: "a", ...facts, draft: true, walkthrough: "/a/" });
+    expect(own).toMatchObject({ file: "entries/a.md", slug: "a", title: "T", summary: "Longer.", draft: true });
+    expect(entry({}, "Text.").page.summary).toBe("S");
+  });
+
+  it("a bare year needs no quotes", () => {
+    const raw = "---\ntitle: T\nkind: work\nstart: 2023\nend: 2024\nlabel: L\nsummary: S\n---\n";
+    expect(parseEntry("a.md", raw).entry).toMatchObject({ start: "2023", end: "2024" });
+  });
+
+  it("the text of me.md is the intro", () => {
+    expect(site({ motto: "M" })).toEqual({ name: "N", motto: "M", intro: "Hello." });
   });
 
   it("rejects a logo that isn't in content/logos", () => {
-    const data = JSON.parse(JSON.stringify(loadContent(contentDir).timeline));
-    data.entries[0].logo = "nope.svg";
-    expect(() => validateTimeline(data, contentDir)).toThrow(/logo 'nope\.svg'/);
+    expect(() => entry({ logo: "nope.svg" })).toThrow(/logo 'nope\.svg'/);
   });
 
   it("rejects an icon that isn't in content/icons", () => {
-    const data = JSON.parse(JSON.stringify(loadContent(contentDir).timeline));
-    data.entries[0].icon = "nope";
-    data.site.links[0].icon = "../logos/x";
-    expect(() => validateTimeline(data, contentDir)).toThrow(/links\[0\]\.icon[\s\S]*entries\[0\]\.icon 'nope'/);
+    expect(() => entry({ icon: "nope" })).toThrow(/icon 'nope'/);
+    expect(() => site({ links: [{ label: "x", href: "/x/", icon: "../logos/x" }] })).toThrow(/links\[0\]\.icon/);
   });
 
-  it("rejects an entry whose on-site walkthrough has no page", () => {
-    const data = JSON.parse(JSON.stringify(loadContent(contentDir).timeline));
-    const dir = mkdtempSync(join(tmpdir(), "content-"));
-    data.entries[0].walkthrough = "/missing/";
-    writeFileSync(join(dir, "timeline.json"), JSON.stringify(data));
-    symlinkSync(join(contentDir, "logos"), join(dir, "logos"));
-    symlinkSync(join(contentDir, "figures"), join(dir, "figures"));
-    symlinkSync(join(contentDir, "icons"), join(dir, "icons"));
-    expect(() => loadContent(dir)).toThrow(/no content\/projects page for \/missing\//);
+  it("rejects a walkthrough here and elsewhere at once, and a subtitle without one", () => {
+    expect(() => entry({ walkthrough: "https://a.example" }, "Text.")).toThrow(/keep one/);
+    expect(() => entry({ walkthrough: "/a/" })).toThrow(/must be an https URL/);
+    expect(() => entry({ subtitle: "Longer." })).toThrow(/subtitle is for/);
   });
 
   it("rejects a note whose date disagrees with its filename", () => {
     const raw = "---\ntitle: T\ndate: 2026-01-02\nsummary: S\n---\nBody";
-    expect(() => parseNote("2026-01-01-t.md", raw, root)).toThrow(/match the filename/);
+    expect(() => parseNote("2026-01-01-t.md", raw, root)).toThrow(/match the file name/);
   });
 
   it("borrows a note body from its source file, dropping the H1", () => {
@@ -178,41 +179,32 @@ describe("content", () => {
 });
 
 describe("the rules for content", () => {
-  const base = () => ({
-    site: { name: "N" },
-    entries: [{ id: "a", kind: "work", start: "2024-03", label: "L", title: "T", summary: "S" }],
-  });
-  const fails = (edit, re) => {
-    const data = base();
-    edit(data);
-    expect(() => validateTimeline(data, contentDir)).toThrow(re);
-  };
-
   it("rejects impossible months and an end before its start", () => {
-    fails((d) => (d.entries[0].start = "2024-13"), /start must be/);
-    fails((d) => (d.entries[0].end = "2023"), /end is before its start/);
-    const ok = base();
-    ok.entries[0].end = "2024"; // a bare year may end a start in that year
-    expect(() => validateTimeline(ok, contentDir)).not.toThrow();
+    expect(() => entry({ start: "2024-13" })).toThrow(/start must be/);
+    expect(() => entry({ end: "2023" })).toThrow(/end is before its start/);
+    expect(() => entry({ end: "2024" })).not.toThrow(); // a bare year may end a start in that year
   });
 
   it("rejects a key it doesn't know, wherever it is", () => {
-    fails((d) => (d.entries[0].draf = true), /entries\[0\]: unknown draf/);
-    fails((d) => (d.site.tagline = "x"), /site: unknown tagline/);
-    fails((d) => (d.site.links = [{ label: "x", href: "/x/", icn: "y" }]), /links\[0\]: unknown icn/);
-    const front = "title: T\nsummary: S\ndraf: true";
-    expect(() => parseProject("t.md", `---\n${front}\n---\nHi.\n`)).toThrow(/t\.md: unknown draf/);
-    expect(() => parseNote("2026-01-02-t.md", `---\n${front}\ndate: 2026-01-02\n---\nHi.\n`, root)).toThrow(/unknown draf/);
+    expect(() => entry({ draf: true })).toThrow(/entries\/a\.md:\n {2}- unknown draf/);
+    expect(() => entry({ thumb: { type: "pipeline", steps: ["a", "b"], lop: true } })).toThrow(/thumb: unknown lop/);
+    expect(() => site({ tagline: "x" })).toThrow(/me\.md:\n {2}- unknown tagline/);
+    expect(() => site({ links: [{ label: "x", href: "/x/", icn: "y" }] })).toThrow(/links\[0\]: unknown icn/);
+    const note = page({ title: "T", summary: "S", date: "2026-01-02", draf: true }, "Hi.\n");
+    expect(() => parseNote("2026-01-02-t.md", note, root)).toThrow(/unknown draf/);
   });
 
-  it("rejects ids the page uses, and protocol-relative links", () => {
-    fails((d) => (d.entries[0].id = "timeline"), /used by the page itself/);
-    fails((d) => (d.site.links = [{ label: "x", href: "//evil.example" }]), /href must be/);
+  it("rejects names and addresses the site uses, and protocol-relative links", () => {
+    expect(() => entry({}, "", "timeline.md")).toThrow(/used by the page itself/);
+    expect(() => entry({}, "Text.", "matrix.md")).toThrow(/the address \/matrix\/ is reserved/);
+    expect(() => entry({}, "", "matrix.md")).not.toThrow(); // no text, so no page
+    expect(() => entry({}, "", "Bad Name.md")).toThrow(/kebab-case/);
+    expect(() => site({ links: [{ label: "x", href: "//evil.example" }] })).toThrow(/href must be/);
   });
 
   it("rejects a note dated on a day that doesn't exist", () => {
     for (const day of ["2026-02-30", "2026-13-01", "2026-00-10"]) {
-      const raw = `---\ntitle: T\ndate: "${day}"\nsummary: S\n---\nHi.\n`;
+      const raw = `---\ntitle: T\ndate: ${day}\nsummary: S\n---\nHi.\n`;
       expect(() => parseNote(`${day}-t.md`, raw, root), day).toThrow(/real YYYY-MM-DD/);
     }
   });
@@ -224,10 +216,9 @@ describe("the rules for content", () => {
 });
 
 describe("wrong types and typos in content", () => {
-  const entry = { id: "a", kind: "work", start: "2024", label: "L", title: "T", summary: "S" };
-  const message = (data) => {
+  const message = (read) => {
     try {
-      validateTimeline(data, contentDir);
+      read();
     } catch (err) {
       expect(err.constructor.name).toBe("ContentError");
       return err.message;
@@ -236,52 +227,59 @@ describe("wrong types and typos in content", () => {
   };
 
   it("names the file and every field, all at once", () => {
-    const got = message({
-      site: { name: 1, dek: 2, links: [null, { label: 3, href: ["/x/"] }] },
-      entries: [
-        null,
-        { ...entry, id: 5, start: 2024, end: 2025, repo: ["https://a.example"] },
-        { ...entry, id: "b", thumb: { type: "pipeline", steps: [null, { label: "x", note: 4 }] } },
-      ],
-    });
-    expect(got).toMatch(/^timeline\.json:/);
-    const fields = ["site.name", "site.dek", "site.links[0]", "site.links[1].label", "site.links[1].href", "entries[0]", "entries[1].id", "entries[1].start", "entries[1].end", "entries[1].repo", "entries[2].thumb.steps[0]", "entries[2].thumb.steps[1].note"];
-    for (const field of fields) expect(got).toContain(`- ${field} must`);
+    const steps = [null, { label: "x", note: 4 }];
+    const got = message(() => entry({ title: 5, kind: "job", start: "May", label: undefined, repo: ["https://a.example"], thumb: { type: "pipeline", steps } }));
+    expect(got).toMatch(/^entries\/a\.md:/);
+    const fields = ["title must", "kind must", "start must", "label is", "repo must", "thumb.steps[0] must", "thumb.steps[1].note must"];
+    for (const field of fields) expect(got).toContain(`- ${field}`);
     expect(got.match(/\n {2}- /g)).toHaveLength(fields.length);
-    expect(got).toContain("entries[1].start must be text in quotes, not a number");
+    expect(got).toContain("title must be text in quotes, not a number");
   });
 
-  it("copes with lists that aren't lists", () => {
-    expect(message({ site: { name: "N", links: "x" }, entries: {} })).toMatch(/site\.links must be an array[\s\S]*entries must be an array/);
+  it("does the same for me.md", () => {
+    const got = message(() => site({ name: 1, dek: 2, links: [null, { label: 3, href: ["/x/"] }] }));
+    for (const field of ["name", "dek", "links[0]", "links[1].label", "links[1].href"]) expect(got).toContain(`- ${field} must`);
+    expect(message(() => site({ links: "x" }))).toContain("links must be a list, not a string");
   });
 
-  it("says which front matter field isn't text", () => {
-    expect(() => parseProject("t.md", "---\ntitle: 2024\nsummary: S\n---\nHi.\n")).toThrow("t.md: title must be text in quotes, not a number");
-    expect(() => parseNote("2026-01-02-t.md", "---\ntitle: T\nsummary: [a]\ndate: 2026-01-02\n---\nHi.\n", root)).toThrow("summary must be text in quotes, not a list");
+  it("says which field of a note isn't text", () => {
+    const note = page({ title: "T", summary: ["a"], date: "2026-01-02" }, "Hi.\n");
+    expect(() => parseNote("2026-01-02-t.md", note, root)).toThrow("summary must be text in quotes, not a list");
   });
 
-  const load = (json, project) => {
+  /** A content folder with these files. */
+  const folder = (files) => {
     const dir = mkdtempSync(join(tmpdir(), "content-"));
-    writeFileSync(join(dir, "timeline.json"), json);
-    if (project) {
-      mkdirSync(join(dir, "projects"));
-      writeFileSync(join(dir, "projects", "t.md"), project);
-    }
+    mkdirSync(join(dir, "entries"));
+    mkdirSync(join(dir, "notes"));
+    for (const [name, raw] of Object.entries(files)) writeFileSync(join(dir, name), raw);
     return () => loadContent(dir);
   };
+  const me = page({ name: "N" });
 
-  it.each([
-    ["a trailing comma", '{\n  "a": 1,\n}', 3],
-    ["a comma ending a list", '{\n  "a": [\n    1,\n  ]\n}', 4],
-    ["a bare word", '{\n  "a": tru\n}', 2],
-    ["a missing comma", '{\n  "a": 1\n  "b": 2\n}', 3],
-  ])("gives the file and line for %s", (_what, json, line) => {
-    expect(load(json)).toThrow(new RegExp(`^timeline\\.json:${line}: not valid JSON`));
+  it("lists the mistakes of all files in one run", () => {
+    const load = folder({ "me.md": page({}), "entries/a.md": page({ ...facts, kind: "job" }), "entries/b.md": page({ ...facts, start: "x" }) });
+    expect(message(load)).toMatch(/^me\.md:\n {2}- name[\s\S]*entries\/a\.md:\n {2}- kind[\s\S]*entries\/b\.md:\n {2}- start/);
+    expect(message(folder({}))).toBe("me.md is missing");
   });
 
-  it("names the file of front matter that isn't YAML", () => {
-    const json = JSON.stringify({ site: { name: "N" }, entries: [] });
-    expect(load(json, "---\ntitle: a: b\n---\nHi.\n")).toThrow(/^t\.md: /);
+  it("rejects two pages with one address", () => {
+    const note = page({ title: "T", summary: "S", date: "2026-01-02" }, "Hi.\n");
+    expect(folder({ "me.md": me, "entries/thing.md": page(facts, "Text."), "notes/2026-01-02-thing.md": note })).toThrow(/same address: thing/);
+  });
+
+  it.each([
+    ["a colon inside a plain sentence", "---\ntitle: T\nsummary: a: b\n---\n", /^entries\/a\.md:3: Nested mappings/],
+    ["a quote that never ends", '---\ntitle: "T\nkind: work\n---\n', /^entries\/a\.md:\d+: /],
+    ["no facts at all", "Hello.\n", /^entries\/a\.md: must start with its facts/],
+    ["facts that are only words", "---\nhello\n---\n", /^entries\/a\.md: its facts must be like/],
+  ])("names the file, and the line if there is one, for %s", (_what, raw, re) => {
+    expect(message(folder({ "me.md": me, "entries/a.md": raw }))).toMatch(re);
+  });
+
+  it("gives a mistake in the text its real line", () => {
+    const own = entry({}, "Fine.\n\n<b>no</b>\n").page; // three lines of facts, then the text
+    expect(() => renderMarkdown(own.body, { file: own.file, figuresDir })).toThrow(/entries\/a\.md:6/);
   });
 });
 
@@ -367,30 +365,22 @@ describe("release mode", () => {
 
 describe("a finished site (no drafts)", () => {
   // A small site of its own, because the real one still has drafts.
-  const site = mkdtempSync(join(tmpdir(), "paper-site-"));
-  mkdirSync(join(site, "content", "notes"), { recursive: true });
-  mkdirSync(join(site, "content", "projects"));
-  symlinkSync(join(contentDir, "icons"), join(site, "content", "icons"));
-  writeFileSync(
-    join(site, "content", "timeline.json"),
-    JSON.stringify({
-      site: { name: "Test <Person>", dek: "Builder" },
-      entries: [
-        { id: "job", kind: "work", start: "2024-03", end: "present", label: "Org", title: "Role", summary: "Did things." },
-        { id: "thing", kind: "project", start: "2025-01", label: "Pet project", title: "Thing", summary: "A thing.", walkthrough: "/thing/" },
-      ],
-    }),
-  );
-  writeFileSync(join(site, "content", "projects", "thing.md"), "---\ntitle: Thing\nsummary: A thing.\n---\nBody.\n");
-  writeFileSync(join(site, "content", "notes", "2026-01-02-hello.md"), "---\ntitle: Hello & co\ndate: 2026-01-02\nsummary: First.\n---\nHi.\n");
-  writeFileSync(join(site, "content", "notes", "2026-01-03-wip.md"), "---\ntitle: Wip\ndate: 2026-01-03\nsummary: Not yet.\ndraft: true\n---\nHi.\n");
-
-  writeFileSync(join(site, "content", "notes", "2026-01-04-short.md"), "---\ntitle: Short\ndate: 2026-01-04\nsummary: Brief.\ninline: true\n---\nAll of it.\n");
+  const dir = mkdtempSync(join(tmpdir(), "paper-site-"));
+  mkdirSync(join(dir, "content", "notes"), { recursive: true });
+  mkdirSync(join(dir, "content", "entries"));
+  symlinkSync(join(contentDir, "icons"), join(dir, "content", "icons"));
+  const write = (name, raw) => writeFileSync(join(dir, "content", name), raw);
+  write("me.md", page({ name: "Test <Person>", dek: "Builder" }));
+  write("entries/job.md", page({ title: "Role", kind: "work", start: "2024-03", end: "present", label: "Org", summary: "Did things." }));
+  write("entries/thing.md", page({ title: "Thing", kind: "project", start: "2025-01", label: "Pet project", summary: "A thing." }, "Body.\n"));
+  write("notes/2026-01-02-hello.md", page({ title: "Hello & co", date: "2026-01-02", summary: "First." }, "Hi.\n"));
+  write("notes/2026-01-03-wip.md", page({ title: "Wip", date: "2026-01-03", summary: "Not yet.", draft: true }, "Hi.\n"));
+  write("notes/2026-01-04-short.md", page({ title: "Short", date: "2026-01-04", summary: "Brief.", inline: true }, "All of it.\n"));
 
   const build = (mode) => {
-    const dir = mkdtempSync(join(tmpdir(), "paper-out-"));
-    const result = generate({ root: site, mode, outDir: dir });
-    return { dir, result, home: readFileSync(join(dir, "index.html"), "utf8") };
+    const outDir = mkdtempSync(join(tmpdir(), "paper-out-"));
+    const result = generate({ root: dir, mode, outDir });
+    return { dir: outDir, result, home: readFileSync(join(outDir, "index.html"), "utf8") };
   };
 
   it("production ships clean pages and leaves draft notes out", () => {
@@ -415,25 +405,23 @@ describe("a finished site (no drafts)", () => {
 
   /** A copy of this site's words, to break. */
   const copy = () => {
-    const dir = mkdtempSync(join(tmpdir(), "paper-copy-"));
-    cpSync(join(site, "content"), join(dir, "content"), { recursive: true });
-    return { dir, outDir: join(dir, "out"), timeline: join(dir, "content", "timeline.json") };
+    const copied = mkdtempSync(join(tmpdir(), "paper-copy-"));
+    cpSync(join(dir, "content"), join(copied, "content"), { recursive: true });
+    return { dir: copied, outDir: join(copied, "out"), entries: join(copied, "content", "entries") };
   };
 
   it("production refuses an unfinished entry, and leaves the last pages alone", () => {
-    const { dir, outDir, timeline } = copy();
+    const { dir, outDir, entries } = copy();
     generate({ root: dir, mode: "production", outDir });
-    const data = JSON.parse(readFileSync(timeline, "utf8"));
-    data.entries[0].draft = true;
-    writeFileSync(timeline, JSON.stringify(data));
-    expect(() => generate({ root: dir, mode: "production", outDir })).toThrow(/drafts remain/);
+    writeFileSync(join(entries, "job.md"), page({ ...facts, draft: true }));
+    expect(() => generate({ root: dir, mode: "production", outDir })).toThrow(/drafts remain: entry 'job'/);
     expect(readdirSync(outDir)).toContain("index.html");
   });
 
   it("a typo in a walkthrough leaves the last pages alone", () => {
-    const { dir, outDir } = copy();
+    const { dir, outDir, entries } = copy();
     generate({ root: dir, mode: "review", outDir });
-    writeFileSync(join(dir, "content", "projects", "thing.md"), "---\ntitle: Thing\nsummary: A thing.\n---\n<b>no</b>\n");
+    writeFileSync(join(entries, "thing.md"), page(facts, "<b>no</b>\n"));
     expect(() => generate({ root: dir, mode: "review", outDir })).toThrow(/thing\.md/);
     expect(readdirSync(outDir).sort()).toEqual(["404.html", "fretboard", "hello", "index.html", "thing", "wip"]);
   });

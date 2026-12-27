@@ -1,6 +1,19 @@
 ---
 title: rv-markdown-paper
-summary: A command that turns a Markdown file into a PDF that looks like a page from a well-made book.
+kind: project
+start: 2026-04
+label: Pet project
+icon: markdown
+skills: [TypeScript, unified / remark, Typst]
+thumb:
+  type: pipeline
+  steps: [input.md, syntax tree, Typst, PDF]
+repo: https://github.com/rvs-23/rv-markdown-paper
+summary: >-
+  Markdown in, a print-quality PDF out, with a fixed editorial design.
+subtitle: >-
+  A command that turns a Markdown file into a PDF that looks like a page from a
+  well-made book.
 draft: true
 ---
 

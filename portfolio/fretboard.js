@@ -117,7 +117,7 @@ export function fretboardPage(ctx) {
 ${boardHtml(items, ctx)}
       </div>
       <div class="says" tabindex="-1">
-        <div class="hello">${site.intro ? md(site.intro, ctx, "site.intro") : ""}</div>
+        <div class="hello">${site.intro ? md(site.intro, ctx, "me.md") : ""}</div>
 ${items.map((e) => detailHtml(e, ctx)).join("\n")}
       </div>`;
   return shell({
