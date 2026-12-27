@@ -5,7 +5,7 @@
 
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import bluepill from "../matrix/js/commands/bluepill.js";
-import { getAllCommands } from "../matrix/js/commands/0_index.js";
+import { getAllCommands, HIDDEN_COMMANDS } from "../matrix/js/commands/0_index.js";
 import nospoon from "../matrix/js/commands/nospoon.js";
 import redpill from "../matrix/js/commands/redpill.js";
 import wake from "../matrix/js/commands/wake.js";
@@ -25,6 +25,8 @@ function element() {
     attributes,
     value: "",
     disabled: false,
+    scrollWidth: 0,
+    clientWidth: 0,
     style: { setProperty() {} },
     classList: {
       add: (...names) => names.forEach((n) => classes.add(n)),
@@ -73,7 +75,7 @@ function element() {
   return el;
 }
 
-const nodes = { "terminal-output": element(), "command-input": element(), contentContainer: element() };
+const nodes = { "terminal-output": element(), "command-input": element(), "command-ghost": element(), contentContainer: element() };
 const page = Object.assign(element(), {
   body: element(),
   documentElement: element(),
@@ -85,6 +87,7 @@ const page = Object.assign(element(), {
 const win = element();
 const output = nodes["terminal-output"];
 const input = nodes["command-input"];
+const ghost = nodes["command-ghost"];
 const lines = () => output.children.map((c) => c.textContent).join("\n");
 const press = (key, more = {}) => {
   const event = { key, preventDefault: vi.fn(), stopPropagation: vi.fn(), ...more };
@@ -241,6 +244,41 @@ describe("Tab", () => {
     expect(tab()).toBe("rain");
     type("rain");
     expect(tab()).toBe("rain");
+  });
+
+  it("shows what it would add, and → takes it at the end of the line only", () => {
+    const type = (line) => {
+      input.value = line;
+      input.selectionStart = line.length;
+      input.fire("input");
+      return ghost.textContent;
+    };
+    expect([type(""), type("he"), type("TH"), type("theme am"), type("theme "), type("help")]).toEqual(["", "lp", "eme", "ber", "", ""]);
+
+    type("he");
+    input.selectionStart = 1;
+    press("ArrowRight").input();
+    expect(input.value).toBe("he");
+    input.selectionStart = 2;
+    const { event, input: send } = press("ArrowRight");
+    send();
+    expect([input.value, ghost.textContent]).toEqual(["help", ""]);
+    expect(event.preventDefault).toHaveBeenCalled();
+
+    type("he");
+    ghost.fire("click");
+    expect(input.value).toBe("help");
+    type("");
+  });
+
+  it("gives no hidden command away", () => {
+    for (const secret of HIDDEN_COMMANDS) {
+      for (let n = 1; n < secret.length; n++) {
+        input.value = secret.slice(0, n);
+        input.fire("input");
+        expect(input.value + ghost.textContent).not.toBe(secret);
+      }
+    }
   });
 
   it("moves on through the page when there is nothing to complete", () => {

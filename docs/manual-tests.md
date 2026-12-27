@@ -30,7 +30,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 |---|---|
 | Load the page | The loading screen fades into rain that is already falling. The browser doesn't offer to translate |
 | Type `help`, then click a few underlined names | Each one runs, and its answer starts in view |
-| Type `them`, then press Tab | It becomes `theme` |
+| Type `them` | A faint `e` right after it, on the same line. Tab or → takes it |
 | Type `tell me about your projects` | The answer of `about`, not of `whoami` |
 | Try every colour in `theme` | A short brightening, then rain, text and buttons all in the new colour, and easy to read |
 | Click the three dots, one by one | The terminal hides; turns see-through; goes back to its usual size |
@@ -65,6 +65,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 | Do this | You should see |
 |---|---|
 | Tap the text in the terminal | The keyboard stays closed |
+| Type `th`, then tap the faint letters | `theme`, and the keyboard stays open |
 | Tap the input line | The keyboard opens, and you can see what you type |
 | Drag a finger with `rain torch` on | The light follows it |
 | `wallpaper phone`, then **Save PNG** | The share sheet. The saved picture fills the lock screen |

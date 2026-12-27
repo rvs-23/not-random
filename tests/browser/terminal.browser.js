@@ -37,6 +37,14 @@ const light = (page, x, y) =>
     [x, y],
   );
 
+test("a screen reader finds the heading, the terminal and the input", async ({ page }) => {
+  await open(page);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(main.getByRole("log", { name: "Terminal output" })).toBeVisible();
+  await expect(main.getByRole("textbox", { name: "Terminal command input" })).toBeVisible();
+});
+
 test("the rain falls, and a command answers", async ({ page }) => {
   await open(page);
   const before = await rain(page);
@@ -153,6 +161,16 @@ test("with less motion the rain stands still, until asked", async ({ page }) => 
 test.describe("on a phone", () => {
   const { viewport, userAgent, hasTouch, deviceScaleFactor } = devices["iPhone SE"];
   test.use({ viewport, userAgent, hasTouch, deviceScaleFactor });
+
+  test("a tap on the faint letters finishes the word", async ({ page }) => {
+    await open(page);
+    await page.locator("#command-input").tap();
+    await page.keyboard.type("hob");
+    await page.locator("#command-ghost").tap();
+    await expect(page.locator("#command-input")).toHaveValue("hobbies");
+    await expect(page.locator("#command-input")).toBeFocused();
+    await expect(page.locator("#command-ghost")).toBeHidden();
+  });
 
   test("the terminal fits, and the keyboard stays closed", async ({ page }) => {
     await open(page);

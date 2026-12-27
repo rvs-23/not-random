@@ -53,7 +53,8 @@
       </div>
     </noscript>
 
-    <div id="contentContainer" class="content-container">
+    <main id="contentContainer" class="content-container">
+      <h1 class="sr-only">Rv's Matrix Terminal Portfolio</h1>
       <div class="terminal-titlebar">
         <button type="button" class="terminal-dot" aria-label="Hide terminal"></button>
         <button type="button" class="terminal-dot" aria-label="Toggle terminal dimming"></button>
@@ -64,15 +65,19 @@
       <div class="prompt-line">
         <span class="prompt-arrow">$</span>
         <label for="command-input" class="sr-only">Terminal command input</label>
-        <input
-          type="text"
-          id="command-input"
-          autocomplete="off"
-          spellcheck="false"
-          aria-label="Terminal command input"
-        />
+        <div class="prompt-input">
+          <input
+            type="text"
+            id="command-input"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Terminal command input"
+          />
+          <!-- The rest of a word, to tap. Keys and screen readers have Tab. -->
+          <button type="button" id="command-ghost" tabindex="-1" aria-hidden="true"></button>
+        </div>
       </div>
-    </div>
+    </main>
 
     <nav class="minimal-nav">
       <a

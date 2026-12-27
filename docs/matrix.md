@@ -66,7 +66,7 @@ A few commands are hidden: they work when typed in full but are left out of `hel
 
 1. `main.js` fetches `rain.json` and `manPages.json`. It goes on without a file that fails or takes more than 5 seconds. The words from `content/` need no fetching, because the build puts them in the script.
 2. It puts back the remembered theme and rain, and builds one **context** object (the data, the config, the terminal's output functions, the rain engine) that every command receives.
-3. The terminal controller takes over the input line: history, Tab completion, and running commands.
+3. The terminal controller takes over the input line: history, completion, and running commands. Once a word has begun, what would complete it stands faintly after the cursor. Tab or → takes it, and so does a tap on it.
 4. `main.js` waits for the rain's font (1.5 seconds at most), starts the rain behind the loader, then fades the loader out onto rain that is already falling.
 
 ## Add a command
