@@ -4,7 +4,7 @@ import tseslint from "typescript-eslint";
 export default [
   js.configs.recommended,
   {
-    files: ["matrix/js/**/*.js", "portfolio/**/*.js", "tests/check-dist.mjs", "tests/check-links.mjs"],
+    files: ["matrix/js/**/*.js", "portfolio/**/*.js", "tests/browser/*.js", "tests/check-dist.mjs", "tests/check-links.mjs"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
