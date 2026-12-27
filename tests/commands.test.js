@@ -59,7 +59,7 @@ function fakeRain() {
       this.activeFontSet = "classic";
       this.torch = false;
       this.extras.clear();
-      this.motion = null;
+      this.motion ||= null;
     },
     setFontSet(name) { this.activeFontSet = name; },
     setTorch(on) { this.torch = on; },
@@ -153,9 +153,10 @@ describe("rain", () => {
     expect(back.falling).toBe(true);
     expect(whyStill(back)).toBe("");
 
-    expect(run(rainCommand, "reset", { rainEngine })).toMatch(/data-run="rain motion on"/);
-    expect(rainEngine.falling).toBe(false);
-    expect(load("motion")).toBeNull();
+    expect(run(rainCommand, "reset", { rainEngine })).not.toMatch(/standing still/);
+    expect(rainEngine.falling).toBe(true);
+    expect(load("motion")).toBe("on");
+    expect(run(rainCommand, "reset", { rainEngine: calmRain() })).toMatch(/data-run="rain motion on"/);
   });
 
   it("can be held still by anyone, who is then not told why", () => {
@@ -164,6 +165,8 @@ describe("rain", () => {
     expect(rainEngine.falling).toBe(false);
     expect(load("motion")).toBe("off");
     expect(whyStill(rainEngine)).toBe("");
+    run(rainCommand, "reset", { rainEngine });
+    expect(rainEngine.falling).toBe(true);
   });
 
   it("size reset goes back to the preset's own size", () => {
