@@ -16,8 +16,9 @@ The portfolio and the terminal share one repo, one build and one deploy, but no 
 
 ```mermaid
 flowchart LR
-    content["<b>content/</b><br/>timeline and<br/>walkthroughs"] --> portfolio["<b>portfolio/</b><br/>writes the pages"]
-    matrix["<b>matrix/</b><br/>the terminal"] --> vite
+    content["<b>content/</b><br/>the words"] --> portfolio["<b>portfolio/</b><br/>writes the pages"]
+    content --> matrix["<b>matrix/</b><br/>the terminal"]
+    matrix --> vite
     portfolio --> vite["<b>Vite</b><br/>bundles both,<br/>then a last check"]
     vite --> host["<b>Cloudflare</b><br/>serves the files<br/>at rvs23.dev"]
 ```
@@ -48,7 +49,7 @@ Every change is a pull request. GitHub lints, type-checks, tests and builds it, 
 
 | Folder | What is in it |
 |---|---|
-| `content/` | What the portfolio says |
+| `content/` | What the site says |
 | `portfolio/` | The code that turns it into pages. `client/` is the little that runs in the browser |
 | `matrix/` | The terminal, whole: page, code, styles |
 | `public/` | Files served as they are: preview pictures, security headers, the terminal's settings |
@@ -64,6 +65,6 @@ Every change is a pull request. GitHub lints, type-checks, tests and builds it, 
 | [development.md](docs/development.md) | Set up, test, release and deploy |
 | [gotchas.md](docs/gotchas.md) | Know what went wrong before, and how it was fixed |
 | [manual-tests.md](docs/manual-tests.md) | Look the site over before a release |
-| [The primer](docs/primer/01-the-page-and-its-skin.md) | Learn how the terminal works, from scratch |
+| [How this site works](docs/primer/README.md) | Understand it from scratch: a short book, with a quiz |
 
 Licensed under the [MIT License](LICENSE). Fonts and icons keep their own licences, beside the files.

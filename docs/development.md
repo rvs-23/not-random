@@ -76,7 +76,7 @@ Any other value fails the build. `npm run dev` follows the same variable. After 
 | [`tests/rain.test.js`](../tests/rain.test.js) | The rain: its clock, the extras that change how it is drawn, the memory its pictures take, and wallpapers |
 | [`tests/sound.test.js`](../tests/sound.test.js) | The sound of the rain: which streams sing, when, and that every preset has a voice |
 | [`tests/terminal.test.js`](../tests/terminal.test.js) | The terminal's hidden scenes, keys, Tab and history |
-| [`tests/docs.test.js`](../tests/docs.test.js) | That every link in these docs leads somewhere |
+| [`tests/docs.test.js`](../tests/docs.test.js) | That every link in these docs leads somewhere, and that the code quoted in the book is the site's |
 | [`tests/commands.test.js`](../tests/commands.test.js) | What the commands answer to good and bad input, and what they keep for the next visit |
 
 The tests render the real `content/` folder, so an invalid entry fails `npm test` as well as the build.

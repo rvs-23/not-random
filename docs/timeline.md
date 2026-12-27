@@ -1,6 +1,6 @@
 # The portfolio
 
-The pages at `/`, `/<slug>/` and `/fretboard/`: what they show, how to change what they say, and how they are generated. For setup and deployment see [development.md](development.md), and for what went wrong along the way, [gotchas.md](gotchas.md).
+The pages at `/`, `/<slug>/` and `/fretboard/`: what they show, how to change what they say, and how they are generated. To understand it from scratch, read [the book](primer/README.md). For setup and deployment see [development.md](development.md), and for what went wrong along the way, [gotchas.md](gotchas.md).
 
 ## Contents
 
@@ -145,7 +145,7 @@ Figures are hand-written SVG files in `content/figures/`, inlined into the page 
 A note is a dated piece of writing in `content/notes/YYYY-MM-DD-<slug>.md`, with `title`, `date` (the one in the file name) and `summary` as its facts. It joins the entries as writing, gets a page at `/<slug>/`, and appears in the RSS feed at `/feed.xml`. Two options:
 
 - `inline: true` keeps a short note on the home page, in the timeline, with no page of its own.
-- `source: docs/primer/01-….md` borrows the body from another Markdown file in the repo, so a document is written once.
+- `source: docs/<file>.md` borrows the body from another Markdown file in the repo, so a document is written once. The [rules above](#the-markdown-it-accepts) hold for that file too, so it can't have PNG pictures or links to other files.
 
 There are no notes yet; the first one makes the folder.
 
