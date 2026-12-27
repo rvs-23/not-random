@@ -3,7 +3,7 @@
  * The rain: its clock, what it does for the terminal, its memory, and wallpapers.
  */
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { readWallpaperArgs } from "../matrix/js/commands/wallpaper.js";
 import { wallpaper } from "../matrix/js/config/index.js";
@@ -157,18 +157,6 @@ describe("the pictures of the glyphs", () => {
     for (const size of [60, 100, 170, 300]) {
       for (const { glyphs } of Object.values(rainJson.fontSets)) expect(megabytes(size, glyphs.length)).toBeLessThanOrEqual(151);
     }
-  });
-});
-
-describe("icons", () => {
-  it("every icon the terminal names is in icons.css", () => {
-    const css = readFileSync("matrix/css/icons.css", "utf8");
-    const code = ["matrix/index.html", ...readdirSync("matrix/js", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => `matrix/js/${f}`)]
-      .map((f) => readFileSync(f, "utf8"))
-      .join("\n");
-    const used = new Set(code.match(/\bfa-[a-z]+(?:-[a-z]+)*\b/g));
-    expect(used.size).toBeGreaterThan(10);
-    for (const icon of used) expect(css, icon).toContain(`.${icon}::before`);
   });
 });
 

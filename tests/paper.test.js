@@ -167,7 +167,7 @@ describe("content", () => {
   });
 });
 
-describe("content rules added after review", () => {
+describe("the rules for content", () => {
   const base = () => ({
     site: { name: "N" },
     entries: [{ id: "a", kind: "work", start: "2024-03", label: "L", title: "T", summary: "S" }],
