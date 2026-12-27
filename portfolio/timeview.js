@@ -1,8 +1,7 @@
 /**
  * @file portfolio/timeview.js
- * The two shapes of the home page, worked out from the dates alone: chapters
- * (a job or a degree, with what else began in that time) and year rows (work
- * on one side of the line, everything else on the other). No HTML here.
+ * The two shapes of the home page, worked out from the dates: chapters (a job or
+ * a degree, and what else began in that time) and rows of years. No HTML here.
  */
 
 /** The newest year on show is never earlier than this. */
@@ -41,9 +40,8 @@ export function timelineItems(entries, notes = []) {
 }
 
 /**
- * One chapter per organisation that has a job or a degree, latest end first.
- * `own` is what belongs to it. `pets` is what else began in its time, except
- * in a chapter that ran wholly inside another, which stands alone.
+ * One per organisation with a job or a degree, latest end first. `pets` is what else began
+ * in its time: always empty for a chapter that ran wholly inside another.
  * @returns {{ org: string, start: string, end: string, own: object[], pets: object[] }[]}
  */
 export function chapters(items) {

@@ -1,28 +1,25 @@
 /**
  * @file matrix/js/commands/redpill.js
- * Hidden easter egg — the red pill experience.
+ * Hidden: the red pill, and the real world.
  */
 
 import { playScene } from "../effects/scene.js";
 
 export default async function redpillCommand(args, context) {
   const { appendToTerminal, terminalController, rainEngine, config } = context;
-  // Plain text: decodeReveal writes textContent, so no HTML escaping.
+  // Not escaped: decodeReveal writes plain text.
   const name = config.user.name?.split(" ")[0] || "Neo";
 
   await playScene(terminalController, async ({ reveal, pause }) => {
-    // Red flash overlay
     document.body.classList.add("redpill-flash");
     try {
       const line1 = appendToTerminal("");
       await reveal(line1, "You take the red pill...", { duration: 800 });
       await pause(600);
 
-      // Switch to crimson + intense rain
       terminalController.applyTheme("crimson");
       if (rainEngine?.refreshColors) rainEngine.refreshColors();
       if (rainEngine?.applyPreset) rainEngine.applyPreset("storm");
-      // Reality tears red — bleed the rain crimson for a few seconds.
       rainEngine?.swell({ ms: 3000, tint: "#ff2a2a" });
 
       await pause(400);

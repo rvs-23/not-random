@@ -1,10 +1,7 @@
-/*
- * portfolio/home.css — the home page. Signal: the name in a field of characters,
- * then the entries by chapter in two columns. The Timeline box swaps the lists
- * for the timeline, in CSS alone, so it works before any script has run.
- */
+/* portfolio/home.css: the home page. The Timeline box swaps the lists for the
+ * timeline in CSS alone, so it works before any script has run. */
 
-/* The field's characters. Katakana and digits only, so the files are tiny. */
+/* These files hold katakana and digits only. */
 @font-face { font-family: "M PLUS 1 Code"; font-weight: 700; font-display: swap; src: url("./fonts/MPLUS1Code-Digits-SemiBold.woff2") format("woff2"); unicode-range: U+30-39; }
 @font-face { font-family: "M PLUS 1p"; font-weight: 400; font-display: swap; src: url("./fonts/MPLUS1p-Kana-Regular.woff2") format("woff2"); unicode-range: U+FF71-FF9D; }
 @font-face { font-family: "M PLUS 1p"; font-weight: 700; font-display: swap; src: url("./fonts/MPLUS1p-Kana-Bold.woff2") format("woff2"); unicode-range: U+FF71-FF9D; }
@@ -68,8 +65,6 @@ body.home {
   .field:not(.is-drawn) h1 { animation: stand-in 0.3s 1.5s backwards; }
   @keyframes stand-in { from { opacity: 0; } }
 }
-
-/* What it says */
 
 /* Tall enough for any entry, so the lists stay put while pointing. */
 .says {
@@ -381,8 +376,6 @@ body.home {
 @media (max-width: 23rem) {
   .says { min-height: 14.4rem; }
 }
-
-/* Print, and forced colours */
 
 /* On paper: the name, the words, and the whole timeline. */
 @media print {

@@ -1,7 +1,6 @@
 /**
  * @file portfolio/client/pause.js
- * The button that pauses the moving light. The choice is kept, and holds for
- * every page that has one.
+ * The button that pauses the moving light. The choice holds for every page.
  */
 
 let paused = false;

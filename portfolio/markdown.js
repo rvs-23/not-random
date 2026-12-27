@@ -1,9 +1,7 @@
 /**
  * @file portfolio/markdown.js
- * Markdown → HTML for the paper site. GFM plus a few `:::` blocks, borrowed
- * loosely from rv-markdown-paper. Strict on purpose: anything that would
- * silently degrade on a public page (raw HTML, unknown blocks, remote images)
- * throws with the file and line instead.
+ * Markdown to HTML, with a few `:::` blocks of its own. Whatever would quietly
+ * go wrong on a page (raw HTML, an unknown block, a remote image) throws.
  */
 
 import { readFileSync } from "node:fs";
@@ -17,7 +15,6 @@ import rehypeStringify from "rehype-stringify";
 import { visit, SKIP } from "unist-util-visit";
 import { figureStyle, parseLinearFlowchart, pipelineSvg } from "./figures.js";
 
-/** `:::name` blocks and the element + class each becomes. */
 const BLOCKS = {
   margin: { tag: "aside", className: "margin-note" },
   note: { tag: "div", className: "callout callout-note" },
@@ -28,12 +25,13 @@ const BLOCKS = {
 
 export class MarkdownError extends Error {}
 
+/** Throws, with the file and line. */
 function fail(file, node, message) {
   const line = node?.position?.start?.line;
   throw new MarkdownError(`${file}${line ? `:${line}` : ""} — ${message}`);
 }
 
-/** Read and inline an SVG from the figures dir; rejects paths that escape it. */
+/** An SVG from the figures folder, ready to sit in HTML. `node` is only there to name a line in the error. */
 export function loadFigureSvg(figuresDir, src, file, node) {
   const path = resolve(figuresDir, src.replace(/^figures\//, ""));
   if (relative(figuresDir, path).startsWith("..")) {
@@ -46,8 +44,10 @@ export function loadFigureSvg(figuresDir, src, file, node) {
   } catch {
     fail(file, node, `figure '${src}' not found`);
   }
-  // Strip the XML prolog/comments so the SVG can sit inline in HTML.
-  return svg.replace(/<\?xml[^>]*>\s*/, "").replace(/<!--[\s\S]*?-->/g, "").trim();
+  // What drawing programs write above the picture (an XML line, a comment) doesn't belong in HTML.
+  const start = svg.indexOf("<svg");
+  if (start < 0) fail(file, node, `figure '${src}' has no <svg> in it`);
+  return svg.slice(start).trim();
 }
 
 /** Turns `[x][1]` into the link or image it stands for, so the same rules apply. */
@@ -63,7 +63,7 @@ function inlineReferences(tree) {
   });
 }
 
-/** Remark plugin: validate and map the dialect onto plain mdast/hast. */
+/** Remark plugin: applies the rules, and turns the extras into what remark knows. */
 function paperDialect({ file, figuresDir, figureCounter, resolveLink }) {
   return (tree, source) => {
     inlineReferences(tree);
@@ -77,7 +77,6 @@ function paperDialect({ file, figuresDir, figureCounter, resolveLink }) {
         }
       }
 
-      // A linear ```mermaid flowchart becomes one of our own drawn figures.
       if (node.type === "code" && node.lang === "mermaid") {
         let chart;
         try {
@@ -105,7 +104,6 @@ function paperDialect({ file, figuresDir, figureCounter, resolveLink }) {
           hName: block.tag,
           hProperties: { className: block.className.split(" ") },
         };
-        // `:::margin{label="RAG"}` → a bold lead-in term.
         if (label) {
           node.children.unshift({
             type: "paragraph",
@@ -116,9 +114,8 @@ function paperDialect({ file, figuresDir, figureCounter, resolveLink }) {
         return;
       }
 
-      // `:name` / `::name` outside a real block are almost always prose that
-      // happens to contain a colon ("a:b[1]"); put back exactly what was typed,
-      // keeping what is between the brackets as Markdown.
+      // Prose with a colon in it ("a:b[1]") looks like a directive: put back what was typed.
+      // What is between the brackets stays Markdown.
       if (node.type === "textDirective" || node.type === "leafDirective") {
         const { start, end } = node.position;
         const typed = (from, to) => ({ type: "text", value: String(source).slice(from, to) });
@@ -134,7 +131,6 @@ function paperDialect({ file, figuresDir, figureCounter, resolveLink }) {
         return [SKIP, index];
       }
 
-      // A paragraph holding only an image is a numbered, inlined figure.
       if (
         node.type === "paragraph" &&
         node.children.length === 1 &&
@@ -153,7 +149,7 @@ function paperDialect({ file, figuresDir, figureCounter, resolveLink }) {
         fail(file, node, "images must stand alone in their own paragraph");
       }
 
-      // `[text]{.smallcaps}` → <span class="sc">. Parsed as literal text.
+      // remark leaves this one as plain text.
       if (node.type === "text" && node.value.includes("]{.smallcaps}")) {
         const parts = node.value.split(/\[([^\]]+)\]\{\.smallcaps\}/);
         const out = parts.map((value, i) =>
@@ -187,7 +183,6 @@ function headingIds() {
   };
 }
 
-/** mdast node that renders as <figure> with the inline SVG and a caption. */
 function figureNode(svg, n, caption) {
   return {
     type: "figure",
@@ -207,15 +202,13 @@ function figureNode(svg, n, caption) {
 }
 
 /**
- * Render Markdown to an HTML string.
  * @param {string} source
- * @param {{ file: string, figuresDir: string, figureStart?: number, ownPage?: boolean,
- *   resolveLink?: (url: string) => string }} opts `ownPage` gives headings ids;
- *   on a page shared with other entries they could clash.
- * @returns {{ html: string, figures: number }}
+ * @param {{ file: string, figuresDir: string, ownPage?: boolean, resolveLink?: (url: string) => string }} opts
+ *   `ownPage` gives headings ids, which could clash on a page shared with other entries.
+ * @returns {{ html: string }}
  */
-export function renderMarkdown(source, { file, figuresDir, figureStart = 0, ownPage = false, resolveLink }) {
-  const figureCounter = { n: figureStart };
+export function renderMarkdown(source, { file, figuresDir, ownPage = false, resolveLink }) {
+  const figureCounter = { n: 0 };
   const svgs = [];
   const processor = unified()
     .use(remarkParse)
@@ -224,8 +217,7 @@ export function renderMarkdown(source, { file, figuresDir, figureStart = 0, ownP
     .use(paperDialect, { file, figuresDir, figureCounter, resolveLink })
     .use(ownPage ? [headingIds] : [])
     .use(remarkRehype, {
-      // The one sanctioned raw-HTML path: our own inlined SVG figures, swapped
-      // in after stringify via a placeholder comment.
+      // rehype would escape an SVG, so a comment holds its place until the end.
       handlers: {
         "html-svg": (_state, node) => {
           svgs.push(node.svg);
@@ -243,5 +235,5 @@ export function renderMarkdown(source, { file, figuresDir, figureStart = 0, ownP
     /<!--svg:(\d+)-->/g,
     (_, i) => svgs[Number(i)],
   );
-  return { html, figures: figureCounter.n - figureStart };
+  return { html };
 }

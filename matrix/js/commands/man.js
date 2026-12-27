@@ -10,11 +10,8 @@ import { escapeHtml, own } from "../utils.js";
 import { ALIASES, HIDDEN_COMMANDS } from "./0_index.js";
 
 /**
- * Man page names safe to advertise: hidden eggs (decode, sudo) keep their
- * pages for `help decode` typed in full, but never appear in lists,
- * suggestions or completion.
+ * Page names in order, for lists, suggestions and Tab. Some hidden commands have a page too: it is left out here.
  * @param {object | null | undefined} manPages
- * @returns {string[]} Sorted page names.
  */
 export function listedManPages(manPages) {
   return Object.keys(manPages || {})
@@ -30,7 +27,7 @@ function example(/** @type {string} */ line) {
 
 const SECTIONS = ["name", "synopsis", "description", "arguments", "examples", "notes"];
 
-/** @param {string} name @param {any} context */
+/** `name` may be an older one, and is what the visitor typed. @param {string} name @param {any} context */
 export function showManual(name, { appendToTerminal, manPages }) {
   const page = own(manPages, own(ALIASES, name) ?? name);
   if (!page) {

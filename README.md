@@ -33,7 +33,7 @@ Each half has a diagram of its own: [how a page is made](docs/timeline.md#at-a-g
 
 ## Run it
 
-You need Node.js 22.13 or newer.
+You need Node.js 22.13 or newer, in an even version (22, 24, 26).
 
 ```bash
 npm install
@@ -42,7 +42,7 @@ npm test         # everything that needs no browser
 npm run build    # writes dist/, then checks it
 ```
 
-Every change is a pull request. GitHub lints, tests and builds it, and Cloudflare gives it a preview of its own. Merging to `main` puts it live.
+Every change is a pull request. GitHub lints, type-checks, tests and builds it, and Cloudflare gives it a preview of its own. Merging to `main` puts it live.
 
 ## Folders
 

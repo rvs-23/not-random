@@ -49,9 +49,8 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **Wallpapers had smudges.** Some characters were caught halfway into another one. `field.settle()` finishes every change before a picture is taken.
 
-**Wallpapers had odd sizes in Brave.** Brave tells every site a made-up screen size. `wallpaper` doesn't ask: it makes 4K unless you name a size.
+**Wallpapers had odd sizes in Brave.** Brave tells every site a made-up screen size. `wallpaper` doesn't ask: it has a list of sizes, and takes any you type.
 
-**A preset must carry every key,** and needs a voice in [`voices.js`](../matrix/js/rain/sound/voices.js). Nothing is inherited, and a test fails if one is missing.
 
 ## The terminal
 
@@ -63,13 +62,13 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **Taps on the rain did nothing.** The canvas has `pointer-events: none`, so clicks reach the terminal. Listen on `document` instead.
 
-**An effect disappeared without an error.** Code called `rainEngine?.pulse?.()` after `pulse` had been removed, and an optional call to nothing is silent. Search for a name on its own, not for `.name(`.
+**An effect disappeared without an error.** Code called `rainEngine?.pulse?.()` after `pulse` had been removed, and an optional call to nothing is silent. Before you remove something, search for its name on its own, not for `.name(`. A test in [`contract.test.js`](../tests/contract.test.js) reads the commands and fails if they call something that is gone.
 
 **Tab completion got stuck on one word.** Setting `input.value` from code doesn't fire `input`, so the completed word was read as newly typed. The controller remembers what it filled in.
 
 **Long answers opened at their end.** The output scrolls so that the command stays in view.
 
-**100% opacity could come back as 1%.** The saved value is a share, 0 to 1. What a visitor types is a percentage. Read each its own way.
+**100% opacity could come back as 1%.** The saved value is a share, 0 to 1. A visitor types a percentage, so `1` means 1%. Read each its own way.
 
 **Hidden commands gave themselves away** in Tab completion, in "did you mean" and in the manuals. They are listed once, in `EGGS`, and whatever suggests a command leaves those out.
 
@@ -103,15 +102,15 @@ What went wrong while building this site, why, and what the code does about it. 
 
 ## Build and hosting
 
-**Unknown addresses showed the home page.** Cloudflare Pages does that when there is no `404.html`. For the same reason, a missing JSON file can come back as a page with status 200, so the loader checks the content type.
+**Unknown addresses showed the home page.** Cloudflare Pages does that when there is no `404.html`, so the build writes one. Even a missing JSON file came back as a page with status 200, which is why [`dataLoader.js`](../matrix/js/controller/dataLoader.js) checks that `paper.json` is JSON.
 
 **A dead link reached the live site.** Cloudflare only runs the build, not the tests. What must never ship is checked in [`check-dist.mjs`](../tests/check-dist.mjs), which is part of the build.
 
 **The browser console shows one blocked script on every page.** Cloudflare adds its bot check to each page, and the security policy in [`_headers`](../public/_headers) allows no inline scripts. It is harmless.
 
-**Pressing a link leaves a 503 in the console.** Cloudflare's Speed Brain asks the browser to fetch the next page early, then refuses, because the page isn't in its cache. The page itself still opens. It is harmless, and it is turned off in Cloudflare's dashboard.
+**Pressing a link left a 503 in the console.** Cloudflare's Speed Brain asked the browser to fetch the next page early, then refused, because the page wasn't in its cache. The page itself still opened. Speed Brain is turned off in Cloudflare's dashboard.
 
-**A script or picture from another site doesn't load.** The same policy blocks it. Keep files on this site, or add the address to `_headers`.
+**A script or picture from another site doesn't load.** The security policy blocks it. Keep files on this site, or add the address to `_headers`.
 
 **`_headers` and `_redirects` do nothing on your own computer.** Only Cloudflare reads them. Test them on a pull request's preview.
 
@@ -119,7 +118,7 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **`www.rvs23.dev` is a redirect rule in Cloudflare's dashboard,** not in this repo.
 
-**Small files end up inside the page.** Vite turns files under 4 KB into `data:` addresses, which is why the policy allows those for pictures and fonts.
+**Small files end up inside the page or its CSS.** Vite turns most pictures and fonts under 4 KB into `data:` addresses, which is why the policy allows those.
 
 ## Tests
 

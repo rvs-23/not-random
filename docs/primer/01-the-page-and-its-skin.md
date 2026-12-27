@@ -95,8 +95,8 @@ At the very bottom, find:
 ```
 
 That one line loads the JavaScript. `type="module"` means the file may `import`
-other files (part 2 explains modules). It sits last so the DOM above it already
-exists when the script runs.
+other files (part 2 explains modules). It also makes the browser run the script
+only after it has read the whole page, so every element already exists.
 
 You have now read the entire structure. Everything else is appearance (CSS) and
 behavior (JS).
@@ -134,6 +134,7 @@ The lines inside that start with `--` are **custom properties** (CSS variables):
   --primary-color: #0f0;
   --terminal-opacity: 0.55;
   --terminal-font-size: 12.5px;
+  /* ...and more... */
 }
 ```
 
@@ -143,8 +144,8 @@ system turns on, as the next file shows.
 
 ### The glass terminal
 
-Find the `.content-container` rule (around line 187). Two declarations give the
-terminal its frosted-glass look:
+Find the `.content-container` rule. Two declarations give the terminal its
+frosted-glass look:
 
 ```css
 background-color: rgba(var(--terminal-base-r), ..., var(--terminal-opacity));
@@ -153,12 +154,11 @@ backdrop-filter: blur(18px) saturate(1.4);
 
 `background-color` with an alpha below 1 makes the panel semi-transparent.
 `backdrop-filter: blur(...)` then blurs *whatever is behind* the panel, which is
-the rain. Together they turn a flat translucent box into glass with light bending
-through it.
+the rain. Together they make the panel look like frosted glass.
 
 ### Positioning: the full-screen canvas
 
-Find `#matrix-canvas` (around line 150):
+Find `#matrix-canvas` (shortened here):
 
 ```css
 #matrix-canvas {
@@ -194,13 +194,14 @@ without any manual math.
 
 Near the bottom, find `@media (max-width: 767px) { ... }`. A **media query** is a
 block of CSS that only applies when a condition holds, here "screen is 767px wide
-or less" (a phone). Inside, `.content-container` is given a wider `90vw` and a
-shorter height so the terminal fits a narrow portrait screen. The rest of the
-file is the shared baseline; this block is the phone-only override.
+or less" (a phone). Inside, `.content-container` gets more of the screen:
+`90vw` wide instead of 69%, and `65dvh` high instead of 55%. Below it are a block
+for tablets and one that gives fingers more room around each button. The rest of
+the file applies everywhere.
 
 ## themes.css: the entire theming system
 
-Open `matrix/css/themes.css`. This is where the payoff of custom properties lands.
+Open `matrix/css/themes.css`. Here the custom properties pay off.
 
 At the top, one rule targets *any* body whose class contains `theme-`:
 
@@ -212,7 +213,7 @@ body[class*="theme-"] {
 }
 ```
 
-It derives shadows and backgrounds from one base color, so a theme only
+It derives shadows, scrollbars and more from one base color, so a theme only
 has to declare a handful of core colors. Each theme is then one small block:
 
 ```css
@@ -220,6 +221,7 @@ body.theme-green {
   --primary-color: #0f0;
   --primary-color-rgb: 0, 255, 0;
   --secondary-color: #00ffff;
+  --hover-color: #33ff33;
   --matrix-rain-glow-color: #9fff9f;
   --background-color: #000;
   --terminal-base-r: 17;
@@ -228,14 +230,16 @@ body.theme-green {
 }
 ```
 
-That is the whole theming engine: switching themes just swaps which
-`body.theme-*` class is on `<body>`, which swaps this variable set, and every
-`var(--...)` across both stylesheets re-reads the new values. The `theme` command
-(part 2) does exactly one thing to repaint the page: change that class.
+That is the whole theming engine: switching themes swaps which `body.theme-*`
+class is on `<body>`, which swaps this variable set, and every
+`var(--...)` across both stylesheets re-reads the new values. To repaint the page,
+the `theme` command (part 2) only changes that class. The rain is drawn on a
+canvas, which CSS can't recolor, so the command also tells the rain to read the
+new colors.
 
-## Two war stories from this repo
+## Two details that are easy to miss
 
-Real code carries the scars of bugs that got fixed. Two live in the CSS above.
+Both are in the CSS above.
 
 ### 100vh vs 100dvh on a phone
 
@@ -253,24 +257,22 @@ than what you can see, so its last row is cut off. `dvh` (dynamic viewport heigh
 tracks the *currently visible* area instead, as the address bar comes and goes.
 Setting `100vh` first and `100dvh` second is graceful fallback: browsers that do
 not understand `dvh` keep the first line; the rest use the second. The canvas rule
-does the same thing for the same reason.
+does the same with `100%` and `100dvh`.
 
 What `dvh` does *not* follow is the on-screen keyboard. That slides over the page,
 and the browser scrolls the input into view by itself.
 
-### Reduced motion: from black page to a still frame
+### Reduced motion: a still frame, not a black page
 
 Some people set an operating-system preference to reduce motion, because
 animation can cause nausea or distraction. The browser exposes it to CSS as
 `@media (prefers-reduced-motion: reduce)`. Find that block near the bottom of
-`style.css`: it switches off the blinking prompt, the CRT flicker, the hover
+`style.css`: among other things, it switches off the blinking prompt, the hover
 glitch, and the loading spinner.
 
-The rain is the interesting part. An earlier version simply hid the canvas for
-these users, which left a stark black page. The current design instead paints
-*one* static frame of rain and leaves it still until the visitor says otherwise
-(the switch lives in the rain engine, covered in part 2). Same respect for the
-setting, far less jarring result: a frozen Matrix still, not a void.
+The rain needs more than CSS. Hiding the canvas would leave a black page. Instead,
+the rain engine (part 2) paints *one* frame and leaves it still until the visitor
+asks for motion.
 
 ## Exercises
 
@@ -278,9 +280,9 @@ Hints only. Each is small and lives in the files above.
 
 1. **Add a 12th theme.** Copy one `body.theme-*` block in `themes.css`, rename the
    class, and pick new colors. For the `theme` command to accept the name, it
-   must also be listed where the command validates themes (`themes` in
-   `matrix/js/config/index.js`, revisited in part 2). Which variables must a theme set
-   for the rain color to change too?
+   must also be in the `themes` list in `matrix/js/config/index.js`, in
+   alphabetical order. Which variables must a theme set for the rain color to
+   change too? (Look in `matrix/js/themeColors.js`.)
 
 2. **Change the terminal's default size.** The panel's width and height are
    set on `.content-container` in `matrix/css/style.css`, with other values for phones
@@ -288,9 +290,8 @@ Hints only. Each is small and lives in the files above.
    does the command win over the stylesheet, and what does `term size reset` do?
 
 3. **Make the nav labels always visible.** Right now each `.nav-label` is hidden
-   (`opacity: 0`) until you hover its icon (`.nav-icon:hover .nav-label`). Change
-   the default so labels always show. What happens to the spacing of the nav row,
-   and which rule would you touch to fix it?
+   (`opacity: 0` and `visibility: hidden`) until you hover its icon
+   (`.nav-icon:hover .nav-label`). Change the default so labels always show. Why
+   does the row not make room for them, and which rule would you touch to fix it?
 
-Next: [Part 2: the terminal and the rain](02-the-terminal-and-the-rain.md),
-where the JavaScript brings all of this to life.
+Next: [Part 2: the terminal and the rain](02-the-terminal-and-the-rain.md).

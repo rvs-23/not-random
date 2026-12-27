@@ -1,8 +1,7 @@
 /**
  * @file matrix/js/commands/ask.js
- * Answers a question in plain words by finding the command, skill or hobby it
- * is about. Anything typed that isn't a command also lands here. No LLM: only
- * the words are compared.
+ * Finds the command, skill or hobby a question is about, by its words alone.
+ * Anything typed that isn't a command also lands here.
  */
 
 import { closestName } from "../closest.js";
@@ -19,13 +18,13 @@ const FILLER = new Set(
     "will with would you your").split(" "),
 );
 
+/** Without short endings, so "what's docker" is asked as "what docker", and "don't" as "do". */
 const wordsOf = (/** @type {string} */ text) =>
-  text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  text.toLowerCase().replace(/n?['’](?:s|t|re|m|ll|d|ve)\b/g, "").split(/[^a-z0-9]+/).filter(Boolean);
 
 /**
- * Best route for a question: most keywords matched as whole words (a plain
- * plural "-s"/"-es" also counts), so "fun" never hits "function" nor "ml"
- * hit "html". Pure, so the contract test can call it.
+ * The route with the most keywords in the question. Only whole words count, or
+ * their plural, so that "fun" doesn't find "function".
  * @param {string} question
  * @param {Array<{ keywords: string[], command: string }>} routes
  * @returns {{ keywords: string[], command: string } | null}

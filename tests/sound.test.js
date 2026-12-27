@@ -1,4 +1,7 @@
-/** The sound of the rain, without a browser: who sings, when, and how much. */
+/**
+ * @file tests/sound.test.js
+ * The sound of the rain, without a sound: who sings, when, and how much.
+ */
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

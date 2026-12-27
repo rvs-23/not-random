@@ -1,18 +1,14 @@
 // @ts-check
 /**
- * @file palette.js
+ * @file matrix/js/rain/palette.js
  * From a theme's few colours to the colour of a glyph at any brightness.
  */
 
-/** Size of the brightness→colour lookup table (one entry per ~1.5% of range). */
+/** How many steps of brightness have a colour of their own. */
 const LUT_SIZE = 64;
 const LUT_LAST = LUT_SIZE - 1;
 
-/**
- * Parse a CSS colour string (#rgb, #rrggbb, or rgb()/rgba()) to {r,g,b}.
- * Falls back to the supplied colour if it can't be parsed. Used only when the
- * palette LUT is (re)built, never on the per-frame render path.
- */
+/** Reads `#rgb`, `#rrggbb` and `rgb(1, 2, 3)`, with or without an alpha. Anything else gives `fallback`. */
 export function parseColorRGB(str, fallback) {
   if (typeof str === "string") {
     const s = str.trim();
@@ -37,8 +33,8 @@ export function parseColorRGB(str, fallback) {
   return fallback;
 }
 
-/** Format 0..255 channels as a "#rrggbb" string. */
-export function rgbToHex(r, g, b) {
+/** Channels are 0 to 255, and are rounded and clamped. */
+function rgbToHex(r, g, b) {
   const h = (n) => {
     const v = n < 0 ? 0 : n > 255 ? 255 : Math.round(n);
     return v < 16 ? "0" + v.toString(16) : v.toString(16);
@@ -47,19 +43,15 @@ export function rgbToHex(r, g, b) {
 }
 
 /**
- * Build a 64-entry brightness→colour lookup table by linearly interpolating an
- * ordered list of palette stops. Colours below the first stop and above the
- * last clamp to those endpoints (so the head stays a flat cursor colour). Runs
- * only on palette change — the render loop just indexes the result.
- * @param {{at:number, c:{r:number,g:number,b:number}}[]} stops ascending `at`
- * @returns {string[]} LUT_SIZE "#rrggbb" strings
+ * One "#rrggbb" per step of brightness, blended between the stops.
+ * @param {{at:number, c:{r:number,g:number,b:number}}[]} stops ascending by `at`
+ * @returns {string[]}
  */
 function buildLUT(stops) {
   const lut = new Array(LUT_SIZE);
   const last = stops.length - 1;
   for (let i = 0; i < LUT_SIZE; i++) {
-    const pos = i / LUT_LAST; // 0..1 across the table
-    // Advance to the segment [stops[s], stops[s+1]] that contains `pos`.
+    const pos = i / LUT_LAST;
     let s = 0;
     while (s < last && pos > stops[s + 1].at) s++;
     const a = stops[s];
@@ -76,11 +68,7 @@ function buildLUT(stops) {
   return lut;
 }
 
-/**
- * The rain's colours for a theme: from the background, through the trail colour
- * and the glow, to a white cursor at the head (flat from 0.85 up). Built only
- * when the palette changes, never per frame.
- */
+/** A theme's colours by brightness: the background, the trail, the glow, and white from 0.85 up. */
 export function rainPalette(themeColors) {
   return buildLUT([
     { at: 0.0, c: parseColorRGB(themeColors.background, { r: 0, g: 0, b: 0 }) },

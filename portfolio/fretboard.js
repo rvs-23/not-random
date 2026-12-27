@@ -1,9 +1,7 @@
 /**
  * @file portfolio/fretboard.js
  * /fretboard/, linked from nowhere: the same entries on a guitar neck. Strings
- * are kinds of thing, frets are years, newest at the nut. The neck lies flat on
- * a wide screen and stands upright below that; one set of HTML serves both, and
- * fretboard.css lays it out.
+ * are kinds of thing, frets are years, with the newest at the nut.
  */
 
 import { isMain, monthIndex, newestYear, orgOf, shownYear, timelineItems } from "./timeview.js";

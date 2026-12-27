@@ -8,7 +8,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 
 | Do this | You should see |
 |---|---|
-| Load the page | The name, spelled by a field of moving characters. The text below stays where it is while the page loads |
+| Load the page | The name, spelled by a field of characters, with light falling through them. The text below stays where it is while the page loads |
 | Click an entry | Its row turns black, the field spells its name, and its words show under the field |
 | Click **Close** | The name and the introduction come back |
 | Tick **Timeline** | Entries along a line, with a light falling down it. Each year shuffles its digits once, as the light first passes. Untick it: the lists come back |
@@ -57,7 +57,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 | Do this | You should see |
 |---|---|
 | `wallpaper`, then **Another** | A new picture each time, in the current theme and preset |
-| **Save PNG**, then open the file at full size | A sharp picture with no smudges, 3840 × 2160 |
+| **Save PNG** on a computer, then open the file at full size | A sharp picture with no smudges, 3840 × 2160 |
 
 ## Only on a phone
 

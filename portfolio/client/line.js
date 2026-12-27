@@ -21,14 +21,13 @@ function settle(el, year) {
 }
 
 /**
- * Call once, when the timeline is first shown. It rests while out of sight.
- * Returns a function that pauses it, or lets it run again.
+ * Call once, when the timeline is first shown. Returns a function that pauses it
+ * (true), or lets it run again (false).
  */
 export function startLine(timeline, paused) {
   if (calm) return () => {};
   const spine = timeline.querySelector(".spine");
-  // Only as tall as the trail, and moved along with it: the line itself can
-  // be taller than a phone allows a canvas to be.
+  // Only as tall as the trail, and moved along: a phone allows no canvas as tall as the line.
   const canvas = document.createElement("canvas");
   canvas.style.height = `${(TRAIL + 2) * STEP}px`;
   const c = canvas.getContext("2d");

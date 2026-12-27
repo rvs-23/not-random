@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * @file terminalController.js
- * Manages terminal DOM elements, input, output, history, and related functionalities.
+ * @file matrix/js/controller/terminalController.js
+ * The terminal window: its input line, output, history, Tab, look, and running commands.
  */
 
 import { escapeHtml, isTouch, own } from "../utils.js";
 import { recordEgg } from "../eggs.js";
-import { decodeReveal } from "../effects/decode.js";
+import { decodeReveal, prefersReducedMotion } from "../effects/decode.js";
 import { ALIASES, HIDDEN_COMMANDS } from "../commands/0_index.js";
 import { themes } from "../config/index.js";
 import { problem } from "../print.js";
@@ -22,12 +22,12 @@ const state = {
   elements: { output: null, input: null, container: null },
   // `draft` is the unsent line, kept while the arrows walk through old ones.
   history: { entries: [], index: 0, draft: "" },
-  terminal: { visible: true, opacity: 0.8 },
+  // `opacity` is the default, which a reset goes back to.
+  terminal: { visible: true, opacity: 0 },
   lastCommand: null, // the echoed line of the last command run
-  // Tab: the command names it offers, the matches for what was typed, which
-  // comes next, and the line it last wrote.
+  // Tab: the names it offers, the matches for what was typed, which comes next, and the line it last wrote.
   completion: { names: [], matches: [], next: 0, wrote: null },
-  config: { user: { userName: "User" }, welcomeMsg: "Welcome!" },
+  welcomeMsg: "",
   commands: {},
   getContext: () => ({}),
 };
@@ -37,6 +37,7 @@ export function focusInput() {
   if (!isTouch()) state.elements.input?.focus();
 }
 
+/** Call once. `commandContextFunc` returns what every command receives. */
 export function initializeTerminalController(
   config,
   commands,
@@ -47,27 +48,24 @@ export function initializeTerminalController(
   state.elements.container = document.getElementById("contentContainer");
 
   const termConfig = config.config.terminal;
-  state.terminal.opacity =
-    termConfig.initialOpacity ?? state.terminal.opacity;
-  state.config.user = config.config.user || state.config.user;
+  state.terminal.opacity = termConfig.initialOpacity;
 
   state.commands = commands;
   state.getContext = commandContextFunc;
 
-  // Tab offers neither the hidden easter eggs nor the older names.
+  // Hidden commands and older names are not offered.
   state.completion.names = Object.keys(state.commands)
     .filter((cmd) => !HIDDEN_COMMANDS.has(cmd) && !own(ALIASES, cmd))
     .sort();
 
-  // Setup initial styles and welcome message
   document.documentElement.style.setProperty(
     "--terminal-opacity",
     String(state.terminal.opacity),
   );
 
-  const plainNameArt = `<span class="ascii-name">${(state.config.user.name || "USER").toUpperCase()}</span>`;
+  const plainNameArt = `<span class="ascii-name">${config.config.user.name.toUpperCase()}</span>`;
   const welcomeText = `Type 'help' for commands. Toggle terminal: Ctrl + \\ or nav bar icon.`;
-  state.config.welcomeMsg = `${plainNameArt}\n${welcomeText}`;
+  state.welcomeMsg = `${plainNameArt}\n${welcomeText}`;
 
   if (state.elements.input) {
     state.elements.input.addEventListener("keydown", handleCommandInputKeydown);
@@ -95,10 +93,7 @@ export function initializeTerminalController(
     });
   }
 
-  // Tapping the rain (outside the terminal) blurs the input — the touch
-  // equivalent of Esc/Ctrl+\ for dismissing the mobile keyboard. Listen on
-  // document, not the canvas: #matrix-canvas is pointer-events:none, so taps
-  // pass straight through it and a canvas listener never fires.
+  // A tap on the rain closes a phone's keyboard. The canvas takes no pointer events, so listen on document.
   document.addEventListener("pointerdown", (e) => {
     if (document.activeElement !== state.elements.input) return;
     if (state.elements.container?.contains(e.target)) return;
@@ -132,7 +127,7 @@ export function appendToTerminal(htmlContent, type = "output-text-wrapper") {
   return lineDiv;
 }
 
-/** Echo + record + dispatch a command line. Shared by Enter and runCommand. */
+/** Prints the line, remembers it, and runs it. */
 function submitCommand(fullCommandText, remember = true) {
   if (!fullCommandText) return;
   if (
@@ -158,7 +153,7 @@ function submitCommand(fullCommandText, remember = true) {
 }
 
 /**
- * Run a command programmatically — used by click-to-run chips and deep links.
+ * Runs a line as if it was typed.
  * @param {string} text
  * @param {{ remember?: boolean }} [opts] - `false` when the visitor typed something else to get here.
  */
@@ -171,8 +166,7 @@ export function runCommand(text, { remember = true } = {}) {
 }
 
 /**
- * Lock or unlock command entry — the input and the click-to-run chips — for
- * cinematic sequences (`wake`). Unlocking also refocuses the input.
+ * For a scene, during which nothing else may run. Unlocking puts the focus back.
  * @param {boolean} locked
  */
 export function setInputLocked(locked) {
@@ -185,7 +179,6 @@ export function setInputLocked(locked) {
   if (!locked) focusInput();
 }
 
-/** Render clickable command chips above the input for quick discovery. */
 function renderCommandChips(paperPublished = false) {
   const host = document.getElementById("command-chips");
   if (!host) return;
@@ -280,22 +273,19 @@ function complete() {
   return true;
 }
 
-// Exported for the contract smoke test — pure function of (command, context, input).
+/** Everything the word being typed could be, before what is typed of it counts. */
 export function getArgumentSuggestions(commandName, context, currentInput) {
   const inputParts = currentInput.trim().split(/\s+/);
-  // Words the user has finished typing: a trailing space commits the last word,
-  // otherwise it's still being typed. Fixes "rain preset " + Tab suggesting
-  // subcommands (the old trim-then-split dropped the trailing space, so a
-  // committed 2-word input was indistinguishable from a mid-word one).
+  // A space at the end means that the last word is finished.
   const completedParts = currentInput.endsWith(" ")
     ? inputParts.length
     : inputParts.length - 1;
   switch (own(ALIASES, commandName) ?? commandName) {
     case "theme":
-      // Single-argument commands: nothing to complete after the first arg.
       return completedParts >= 2 ? [] : [...themes];
     case "rain": {
       if (completedParts <= 1) return [...RAIN_SUBCOMMANDS];
+      if (completedParts >= 3) return [];
       const { presets = {}, fontSets = {} } = context.rainEngine ?? {};
       const values = {
         preset: Object.keys(presets).sort(),
@@ -310,6 +300,7 @@ export function getArgumentSuggestions(commandName, context, currentInput) {
     }
     case "term": {
       if (completedParts <= 1) return [...TERM_SUBCOMMANDS];
+      if (completedParts >= 3) return [];
       const values = {
         opacity: ["reset"],
         fontsize: ["small", "default", "large"],
@@ -353,7 +344,7 @@ async function processCommand(fullCommandText) {
   try {
     if (command) {
       await command(parts.slice(1), context);
-      recordEgg(commandName); // no-op unless it's a tracked easter egg
+      recordEgg(commandName);
     } else {
       // Anything that isn't a command is read as a question.
       await state.commands.ask(parts, context);
@@ -364,15 +355,13 @@ async function processCommand(fullCommandText) {
   }
 }
 
-// Holds the deferred decode-on-load tagline animation until the loader fades.
 let pendingWelcomeDecode = null;
 
 function displayInitialWelcomeMessage(animate = false) {
-  if (!state.elements.output || !state.config.welcomeMsg) return;
+  if (!state.elements.output) return;
 
-  // welcomeMsg is "<name banner>\n<tagline>". Show the banner instantly; the
-  // tagline can decode-reveal on first load only (not on every `clear`).
-  const [nameHtml, ...taglineParts] = state.config.welcomeMsg.split("\n");
+  // Its first line is the name, the rest the tagline.
+  const [nameHtml, ...taglineParts] = state.welcomeMsg.split("\n");
   const tagline = taglineParts.join(" ");
   const wrapper = appendToTerminal(
     `${nameHtml}<br/><span class="welcome-tagline"></span>`,
@@ -384,14 +373,8 @@ function displayInitialWelcomeMessage(animate = false) {
   if (!taglineEl) return;
   taglineEl.textContent = tagline;
 
-  const reduce = window.matchMedia?.(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  if (animate && !reduce) {
-    // Stash the decode rather than running it now: init happens behind the
-    // still-visible loader, so playing it here would finish unseen. main.js
-    // calls playWelcomeDecode() once the loader fades and the terminal shows.
-    // Until then the line keeps its place, so nothing below it moves later.
+  if (animate && !prefersReducedMotion()) {
+    // The loading screen still hides it: playWelcomeDecode() runs this later. The line keeps its place until then.
     taglineEl.style.visibility = "hidden";
     pendingWelcomeDecode = async () => {
       taglineEl.style.visibility = "";
@@ -403,14 +386,15 @@ function displayInitialWelcomeMessage(animate = false) {
   }
 }
 
-/** Play the deferred decode-on-load tagline (once, after the loader hides). */
+/** Decodes the tagline, the first time only. Call it once the loading screen is gone. */
 export function playWelcomeDecode() {
   if (!pendingWelcomeDecode) return;
   const run = pendingWelcomeDecode;
   pendingWelcomeDecode = null;
-  run(); // fire-and-forget: decoration, never blocks input
+  run();
 }
 
+/** Leaves the welcome message. */
 export function clearTerminalOutput() {
   if (state.elements.output) {
     state.elements.output.innerHTML = "";
@@ -457,9 +441,7 @@ export function getTerminalFontSize() {
 const TERMINAL_HIDDEN_MSG = "Terminal hidden. Restore: Ctrl + \\ or nav icon.";
 const TERMINAL_RESTORED_MSG = "Terminal restored. Hide: Ctrl + \\ or nav icon.";
 
-// The in-flight show/hide animationend handler. Every toggle drops it first,
-// so a hide handler can't outlive a fast re-show and fire on the show
-// animation's animationend (which stranded a "visible" terminal as .hidden).
+// Each toggle drops the last one's handler. Else a quick hide and show would end hidden.
 let pendingToggleEnd = null;
 
 /** Run `finish` when the container's own toggle animation ends. */
@@ -468,9 +450,8 @@ function onToggleAnimationEnd(container, finish) {
     container.removeEventListener("animationend", pendingToggleEnd);
     pendingToggleEnd = null;
   }
-  // Reduced motion sets `animation: none`, so animationend never fires —
-  // apply the end state now instead of leaking a listener that never runs.
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+  // With reduced motion there is no animation, so its end never comes.
+  if (prefersReducedMotion()) {
     finish();
     return;
   }
@@ -490,7 +471,7 @@ export function toggleTerminalVisibility() {
   container.classList.remove("is-appearing", "is-hiding");
 
   if (!state.terminal.visible) {
-    // Drop focus so the mobile on-screen keyboard dismisses with the terminal.
+    // Closes a phone's keyboard too.
     state.elements.input?.blur();
     container.classList.add("is-hiding");
     document.body.classList.add("terminal-hidden");
@@ -544,6 +525,7 @@ export function applyTheme(name) {
   return true;
 }
 
+/** "default" if the page has no theme. */
 export function getCurrentThemeName() {
   const themeClass = Array.from(document.body.classList).find((cls) =>
     cls.startsWith("theme-"),

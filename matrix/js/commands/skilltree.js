@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/skilltree.js
- * Handles the 'skilltree' command for interactively exploring skills.
+ * Draws the tree of skills, or the branch at a path like `ai > genai`.
  */
 
 import { escapeHtml } from "../utils.js";
@@ -17,8 +17,8 @@ export default function skillTreeCommand(args, context) {
   }
 
   const pathArg = args.join(" ").trim();
-  let targetNode = skillsData; // Start with the root of the loaded skills data
-  let displayPath = skillsData.name || "Skills Root"; // Use the name from JSON if available
+  let targetNode = skillsData;
+  let displayPath = skillsData.name || "Skills Root";
 
   if (pathArg) {
     const pathParts = pathArg
@@ -31,7 +31,6 @@ export default function skillTreeCommand(args, context) {
     let pathFound = true;
 
     for (const part of pathParts) {
-      if (!part) continue;
       let foundNodeInChildren = null;
       if (currentNode.children) {
         foundNodeInChildren = currentNode.children.find((child) => {
@@ -71,7 +70,7 @@ export default function skillTreeCommand(args, context) {
           ? " > " + currentPathForDisplayArray.join(" > ")
           : "");
     } else {
-      return; // Exit if path not found
+      return;
     }
   }
 

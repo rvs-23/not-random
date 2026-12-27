@@ -22,6 +22,7 @@ export const EGGS = [
 ];
 const isEgg = (id) => EGGS.some((egg) => egg.id === id);
 
+/** The ids found so far. Whatever else is in storage is left out. */
 export function getUnlockedEggs() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -32,7 +33,7 @@ export function getUnlockedEggs() {
   }
 }
 
-/** Record an egg as discovered. No-op for unknown ids or already-found ones. */
+/** Safe to call with any command's name: only an egg is kept, and only once. */
 export function recordEgg(id) {
   if (!isEgg(id)) return;
   const unlocked = getUnlockedEggs();
@@ -41,7 +42,7 @@ export function recordEgg(id) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(unlocked));
   } catch {
-    /* storage unavailable */
+    // Storage is blocked: nothing to remember.
   }
 }
 
@@ -49,6 +50,6 @@ export function clearEggs() {
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
-    /* storage unavailable */
+    // As above.
   }
 }

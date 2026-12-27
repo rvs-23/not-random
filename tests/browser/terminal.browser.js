@@ -1,3 +1,8 @@
+/**
+ * @file tests/browser/terminal.browser.js
+ * The terminal: its rain, a few commands, a wallpaper, and a phone.
+ */
+
 import { readFileSync } from "node:fs";
 import { devices } from "@playwright/test";
 import { expect, test } from "./page.js";
@@ -53,6 +58,30 @@ test("the rain carries on when the page comes back, announced or not", async ({ 
   await expect.poll(() => rain(page)).not.toBe(still);
 });
 
+test("a link can run a harmless command, and nothing else", async ({ page }) => {
+  const last = output(page).locator("> :last-child");
+  await page.goto("/?cmd=skills"); // the old address, still shared
+  await expect(page).toHaveURL("/matrix/?cmd=skills");
+  await expect(output(page)).toContainText("Software Engineering");
+  for (const refused of ["reset", "hide", "toggleterm", "constructor", "<img src=x>"]) {
+    await page.goto(`/matrix/?cmd=${encodeURIComponent(refused)}`);
+    await expect(page.locator("#loading-screen")).toHaveClass(/hidden/);
+    await page.waitForTimeout(700); // a command would have run by now
+    await expect(last, refused).toContainText("Type 'help' for commands.");
+    await expect(page.locator(".content-container"), refused).toBeVisible();
+  }
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the page says so, and shows no empty terminal", async ({ page }) => {
+    await page.goto("/matrix/");
+    await expect(page.locator(".noscript-fallback")).toBeVisible();
+    for (const part of ["#loading-screen", "#contentContainer", ".minimal-nav"]) await expect(page.locator(part), part).toBeHidden();
+  });
+});
+
 test("text can be selected and copied", async ({ page }) => {
   await open(page);
   await type(page, "whoami");
@@ -77,6 +106,19 @@ test("a wallpaper is saved at the size that was asked for", async ({ page }) => 
   await page.getByRole("button", { name: "Save PNG" }).click();
   const png = readFileSync(await (await download).path());
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1280, 720]);
+});
+
+test("a wallpaper can be made while a new font is still loading", async ({ page }) => {
+  await page.route("**/matrix-resurrection*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue().catch(() => {}); // the test may be over by then
+  });
+  await open(page);
+  for (const line of ["rain font combined", "rain preset comet", "wallpaper 1280x720"]) await type(page, line);
+  const brightest = await page.locator(".wallpaper canvas").evaluate((canvas) =>
+    canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.reduce((most, value, i) => (i % 4 === 1 ? Math.max(most, value) : most), 0),
+  );
+  expect(brightest).toBeGreaterThan(100);
 });
 
 test("with less motion the rain stands still, until asked", async ({ page }) => {

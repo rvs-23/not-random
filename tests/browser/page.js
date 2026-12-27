@@ -1,4 +1,7 @@
-/** What every browser test starts from: a silent page, on which any error fails the test. */
+/**
+ * @file tests/browser/page.js
+ * What every browser test starts from: a silent page, on which any error fails the test.
+ */
 
 import { readFileSync } from "node:fs";
 import { test as base, expect } from "@playwright/test";

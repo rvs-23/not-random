@@ -1,9 +1,7 @@
 /**
  * @file tests/contract.test.js
- * Contract smoke test: boots the real command registry and config files and
- * asserts the cross-file contracts that have historically drifted (missing
- * man pages, help entries, preset shape, completion lists). Pure Node — no
- * DOM, no rendering; the visual side is covered by preview verification.
+ * What has to agree across files: commands, help, manual pages, presets, themes
+ * and Tab. It reads the real files, without a page.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -118,18 +116,26 @@ describe("command registry ↔ help", () => {
 
 describe("rain.json shape", () => {
   const { defaultConfig, presets, fontSets, validationRules } = rainJson;
-  // Colours and font family are engine/theme-owned at runtime; presets and
-  // validation rules must not carry them (the v1.1.0 preset-desync bug class).
-  const engineOwned = ["headCol", "fontFamily"];
-  const knownKeys = new Set([...Object.keys(defaultConfig), "gravityAccel"]);
+  const check = (parts) => RainEngine.prototype._validateConfig.call({ defaultConfig, fontSets, presets, ...parts });
 
-  it("every preset's layerOp length matches its layers", () => {
-    for (const [name, preset] of Object.entries(presets)) {
-      const cfg = preset.config ?? {};
-      if (typeof cfg.layers === "number" && Array.isArray(cfg.layerOp)) {
-        expect(cfg.layerOp.length, `preset ${name}`).toBe(cfg.layers);
-      }
-    }
+  it("the engine accepts the real file", () => {
+    expect(() => check({})).not.toThrow();
+  });
+
+  const storm = (change) => ({ presets: { ...presets, storm: { config: { ...presets.storm.config, ...change } } } });
+  const { speed: _dropped, ...slow } = presets.storm.config;
+  it.each([
+    ["a preset without a key", { presets: { ...presets, storm: { config: slow } } }, /missing key 'speed'/],
+    ["a preset with a key it doesn't know", storm({ sped: 30 }), /unknown key 'sped'/],
+    ["a preset that sets the theme's colour", storm({ headCol: "#fff" }), /'headCol'/],
+    ["a preset that sets the font", storm({ fontFamily: "Arial" }), /'fontFamily'/],
+    ["a preset with fewer opacities than layers", storm({ layerOp: [1] }), /layerOp has 1 entries/],
+    ["a preset with nothing in it", { presets: { storm: {} } }, /'storm' has no config/],
+    ["a font without glyphs", { fontSets: { ...fontSets, combined: { glyphs: "", fontFamily: "x" } } }, /'combined' has empty/],
+    ["a file without the classic font", { fontSets: { combined: fontSets.combined } }, /no 'classic'/],
+    ["a default without a size", { defaultConfig: { ...defaultConfig, font: undefined } }, /font must be/],
+  ])("the engine refuses %s", (_what, parts, message) => {
+    expect(() => check(parts)).toThrow(message);
   });
 
   it("every value is inside the range its rule allows", () => {
@@ -142,66 +148,46 @@ describe("rain.json shape", () => {
     expect(outside).toEqual([]);
   });
 
-  it("presets only use known keys and never engine-owned ones", () => {
-    for (const [name, preset] of Object.entries(presets)) {
-      const keys = Object.keys(preset.config ?? {});
-      const unknown = keys.filter((k) => !knownKeys.has(k));
-      expect(unknown, `preset ${name} unknown keys`).toEqual([]);
-      const owned = keys.filter((k) => engineOwned.includes(k));
-      expect(owned, `preset ${name} engine-owned keys`).toEqual([]);
-    }
-  });
-
-  it("every non-reset preset carries every tunable defaultConfig key", () => {
-    // Presets are self-contained — no inheritance — so a missing key would
-    // reach the render path as undefined (the stale-cache NaN family).
-    const tunable = Object.keys(defaultConfig).filter(
-      (k) => !engineOwned.includes(k),
-    );
-    for (const [name, preset] of Object.entries(presets)) {
-      if (preset.isReset) continue;
-      const cfg = preset.config ?? {};
-      const missing = tunable.filter((k) => !(k in cfg));
-      expect(missing, `preset ${name} missing keys`).toEqual([]);
-    }
-  });
-
-  it("the engine's boot validation rejects a preset missing a key", () => {
-    const [name, preset] = Object.entries(presets).find(([, p]) => !p.isReset);
-    const { speed: _dropped, ...partial } = preset.config;
-    const validate = (cfgPresets) =>
-      RainEngine.prototype._validateConfig.call({
-        defaultConfig,
-        fontSets,
-        presets: cfgPresets,
-      });
-    expect(() => validate(presets)).not.toThrow();
-    expect(() => validate({ ...presets, [name]: { ...preset, config: partial } })).toThrow(
-      /missing key 'speed'/,
-    );
-  });
-
   it("every tunable defaultConfig key has a validation rule", () => {
-    const tunable = Object.keys(defaultConfig).filter(
-      (k) => !engineOwned.includes(k),
-    );
+    const tunable = Object.keys(defaultConfig).filter((k) => k !== "headCol"); // the theme sets that one
     const uncovered = tunable.filter((k) => !(k in validationRules));
     expect(uncovered).toEqual([]);
   });
 
-  it("every font set has glyphs and a font family", () => {
-    for (const [name, set] of Object.entries(fontSets)) {
-      expect(set.glyphs?.length, `fontSet ${name} glyphs`).toBeGreaterThan(0);
-      expect(set.fontFamily?.length, `fontSet ${name} fontFamily`).toBeGreaterThan(0);
-    }
-  });
-
   it("the font sets the code references exist", () => {
-    // classic = engine default (constructor + resetToDefaults);
-    // combined/resurrections = documented `rain font` options.
+    // The engine starts with classic. The manual names the other two.
     for (const name of ["classic", "combined", "resurrections"]) {
       expect(fontSets).toHaveProperty(name);
     }
+  });
+});
+
+describe("icons.css", () => {
+  it("has every icon the terminal shows, and no other", () => {
+    const code = ["matrix/index.html", ...readdirSync("matrix/js", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => `matrix/js/${f}`)]
+      .map((f) => readFileSync(f, "utf8"))
+      .join("\n");
+    const shown = new Set(code.match(/\bfa-[a-z]+(?:-[a-z]+)*\b/g));
+    const drawn = [...read("../matrix/css/icons.css").matchAll(/\.(fa-[a-z-]+)::before/g)].map(([, icon]) => icon);
+    expect(drawn.length).toBeGreaterThan(10);
+    expect(drawn.sort()).toEqual([...shown].sort());
+  });
+});
+
+describe("old browsers", () => {
+  it("are asked for nothing that came after iOS 14", () => {
+    const files = ["matrix/js", "portfolio/client"].flatMap((dir) =>
+      readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => `${dir}/${f}`),
+    );
+    const tooNew = /\.at\(|\.(?:findLast|toSorted|toReversed|toSpliced)\w*\(|Object\.(?:hasOwn|groupBy)\b|AbortSignal\.(?:timeout|any)|structuredClone|\(\?<[=!]/;
+    const found = files.flatMap((file) =>
+      readFileSync(file, "utf8")
+        .split("\n")
+        .filter((line) => tooNew.test(line.replace(/\/\/.*/, "")))
+        .map((line) => `${file}: ${line.trim()}`),
+    );
+    expect(files.length).toBeGreaterThan(40);
+    expect(found).toEqual([]);
   });
 });
 
@@ -263,8 +249,8 @@ describe("tab-completion contracts", () => {
     ]);
   });
 
-  it("single-argument commands stop completing after their argument", () => {
-    for (const input of ["theme green ", "help rain ", "download cv "]) {
+  it("nothing is left to complete once every argument is there", () => {
+    for (const input of ["theme green ", "help rain ", "download cv ", "rain preset storm ", "rain sound on ", "term fontsize large "]) {
       expect(getArgumentSuggestions(input.split(" ")[0], context, input), input).toEqual([]);
     }
   });
@@ -285,7 +271,6 @@ describe("tab-completion contracts", () => {
 describe("typed keys never resolve through the prototype chain", () => {
   const HOSTILE = ["constructor", "__proto__", "toString", "hasOwnProperty"];
 
-  // Runs a command with a fake context and returns everything it printed.
   const run = (cmd, args, extra = {}) => {
     const out = [];
     const context = {
@@ -358,8 +343,8 @@ describe("typed keys never resolve through the prototype chain", () => {
   it("engine setFontSet/applyPreset reject hostile keys", () => {
     const fake = { presets: rainJson.presets, fontSets: rainJson.fontSets };
     for (const key of HOSTILE) {
-      expect(RainEngine.prototype.setFontSet.call(fake, key).success).toBe(false);
-      expect(RainEngine.prototype.applyPreset.call(fake, key).success).toBe(false);
+      expect(RainEngine.prototype.setFontSet.call(fake, key)).toBe(false);
+      expect(RainEngine.prototype.applyPreset.call(fake, key)).toBe(false);
     }
   });
 });

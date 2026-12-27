@@ -25,9 +25,8 @@ function station(x, y, w, label, note) {
 }
 
 /**
- * A pipeline of labelled stations joined by arrows. Up to four steps run left
- * to right; longer ones stack top to bottom so labels stay readable in a
- * ~35rem column. `loop` draws a return arrow from the last step to the first.
+ * Labelled boxes joined by arrows: up to four side by side, more of them one
+ * under the other, so the labels stay readable. `loop` leads back to the first.
  * @param {{ steps: (string | {label: string, note?: string})[], loop?: boolean }} spec
  */
 export function pipelineSvg({ steps, loop = false }) {
@@ -72,7 +71,6 @@ export function pipelineSvg({ steps, loop = false }) {
       if (i < items.length - 1) {
         parts.push(`<path ${LINE} d="M${x + w / 2} ${y + H + 5}V${y + H + gap - 5}"/>`, arrowHead(x + w / 2, y + H + gap - 5, "down"));
       }
-      // Vertical layout puts notes to the right of their station.
       if (s.note) {
         parts.push(`<text class="fig-note" x="${x + w + 14}" y="${y + H / 2 + 5}">${esc(s.note)}</text>`);
       }
@@ -98,9 +96,8 @@ export function pipelineSvg({ steps, loop = false }) {
 }
 
 /**
- * Parse a *linear* Mermaid flowchart (`A[x] --> B[y] --> …`, optionally
- * looping back to its first node) into pipeline steps. Anything with branches
- * throws: the site draws its own figures rather than shipping Mermaid.
+ * Reads a Mermaid flowchart that is one chain, and may lead back to its start.
+ * Anything else throws.
  * @returns {{ steps: {label: string}[], loop: boolean, caption: string }}
  */
 export function parseLinearFlowchart(source) {
@@ -127,7 +124,7 @@ export function parseLinearFlowchart(source) {
   }
   if (!edges.length) throw new Error("mermaid flowchart has no edges");
 
-  // Walk the chain from the node nothing points at (or the first, if looped).
+  // Start where no arrow leads, or at the first box if the chain is a loop.
   const next = new Map();
   for (const [a, b] of edges) {
     if (next.has(a)) throw new Error(`mermaid flowchart branches at '${a}'; only linear charts are supported`);
@@ -151,15 +148,15 @@ export function parseLinearFlowchart(source) {
 }
 
 /**
- * `style` for a figure wrapper: its drawn width, so narrow screens can scroll
- * a figure sideways instead of shrinking its labels past legibility.
+ * A `style` with the width a figure is drawn at. A narrow screen scrolls it
+ * sideways, because its labels would shrink too far.
  */
 export function figureStyle(svg) {
   const w = Number(/viewBox="[\d.]+ [\d.]+ ([\d.]+)/.exec(svg)?.[1]);
   return w ? `--fig-w:${Math.round(w)}px` : "";
 }
 
-/** Build the SVG for a data-driven figure spec, by `type`. */
+/** The SVG for a `thumb` that is described in data, not drawn in a file. */
 export function dataFigureSvg(spec) {
   if (spec.type === "pipeline") return pipelineSvg(spec);
   throw new Error(`unknown figure type '${spec.type}'`);

@@ -1,4 +1,7 @@
-/** What the terminal's commands print and change, without a browser. */
+/**
+ * @file tests/commands.test.js
+ * What the terminal's commands print and change, without a browser.
+ */
 
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,7 +11,9 @@ import { getAllCommands } from "../matrix/js/commands/0_index.js";
 import rainCommand, { restoreRain, whyStill } from "../matrix/js/commands/rain.js";
 import termCommand, { chosenOpacity, restoreTerm } from "../matrix/js/commands/term.js";
 import themeCommand from "../matrix/js/commands/theme.js";
+import wallpaperCommand from "../matrix/js/commands/wallpaper.js";
 import * as config from "../matrix/js/config/index.js";
+import { loadAllData } from "../matrix/js/controller/dataLoader.js";
 import { forgetAll, load, save } from "../matrix/js/settings.js";
 
 const json = (path) => JSON.parse(readFileSync(new URL(`../public/config/${path}`, import.meta.url), "utf8"));
@@ -281,6 +286,32 @@ describe("settings", () => {
   });
 });
 
+describe("loading the data", () => {
+  const reply = (body, { ok = true, type = "application/json" } = {}) => ({ ok, status: ok ? 200 : 404, statusText: "", headers: new Map([["content-type", type]]), json: async () => JSON.parse(body) });
+  const loadWith = (answer) => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", async (url) => answer(url));
+    for (const level of /** @type {const} */ (["warn", "error"])) vi.spyOn(console, level).mockReturnValue(undefined);
+    return loadAllData().finally(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+  };
+
+  it("goes on without a file that is missing, broken or out of reach", async () => {
+    const data = await loadWith((url) => {
+      if (url.includes("rain")) return reply("", { ok: false });
+      if (url.includes("skills")) return reply("{");
+      if (url.includes("hobbies")) throw new TypeError("offline");
+      return reply('{"help":{}}');
+    });
+    expect(data).toEqual({ config, rainConfig: {}, skillsData: {}, hobbiesData: {}, manPages: { help: {} }, paperIndex: null });
+  });
+
+  it("takes a page in place of the portfolio's index for no index", async () => {
+    const index = '{"about":"/","notes":[]}';
+    expect((await loadWith(() => reply(index))).paperIndex).toEqual({ about: "/", notes: [] });
+    expect((await loadWith(() => reply(index, { type: "text/html" }))).paperIndex).toBeNull();
+  });
+});
+
 describe("ask", () => {
   const ask = (line) => {
     const ran = [];
@@ -310,6 +341,12 @@ describe("ask", () => {
     expect(ask("machine learning")).toMatch(/Machine Learning/);
     expect(ask("machine learning")).not.toMatch(/Online Course/);
     expect(ask("guitar")).toMatch(/data-run="hobbies"/);
+  });
+
+  it("reads a short form like the long one", () => {
+    for (const line of ["what's docker", "what’s docker", "don't you know docker"]) expect(ask(line), line).toBe(ask("docker"));
+    expect(ask("what's python")).toMatch(/Python.*skill, in Languages/);
+    expect(ask("who're you")).toBe("whoami");
   });
 
   it("every skill it points to can be opened", () => {
@@ -342,6 +379,31 @@ describe("ask", () => {
 
   it("escapes what was typed", () => {
     expect(ask("<img src=x>")).not.toContain("<img");
+  });
+});
+
+describe("wallpaper", () => {
+  it("saves a picture under its own name, even if another is asked for meanwhile", async () => {
+    const parts = {};
+    const part = (selector) =>
+      (parts[selector] ??= { addEventListener(_type, fn) { this.click = fn; }, getContext: () => ({ drawImage() {} }) });
+    const pictures = [];
+    const saved = [];
+    vi.stubGlobal("document", { createElement: () => ({ click() { saved.push([this.download, this.href]); } }) });
+    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => blob.of);
+    vi.spyOn(URL, "revokeObjectURL").mockReturnValue(undefined);
+    await wallpaperCommand(["#first"], {
+      config,
+      getCurrentTheme: () => "green",
+      appendToTerminal: () => ({ querySelector: part }),
+      rainEngine: { activePresetName: "default", wallpaper: ({ seed }) => ({ toBlob: (done) => pictures.push(() => done({ of: seed, type: "image/png" })) }) },
+    });
+    const saving = parts['[data-do="save"]'].click();
+    await parts['[data-do="another"]'].click();
+    for (const encoded of pictures) encoded();
+    await saving;
+    expect(saved).toEqual([["rv-rain-green-3840x2160-first.png", "first"]]);
+    expect(parts['[data-do="save"]'].textContent, "the new picture isn't saved yet").toBe("Save PNG");
   });
 });
 

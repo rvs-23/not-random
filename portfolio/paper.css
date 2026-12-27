@@ -1,9 +1,5 @@
-/*
- * portfolio/paper.css — what every page of the portfolio shares, and the
- * walkthrough and note pages. The home page adds home.css. One typeface, one
- * ink on white. A walkthrough is three columns (date, text, rail) that fold to
- * one below 62rem. Nothing here is shared with the terminal's style.css.
- */
+/* portfolio/paper.css: what every page of the portfolio shares, and the walkthrough and note pages.
+ * The terminal takes nothing from here. */
 
 /* Fonts */
 
@@ -450,7 +446,7 @@ html:not(.js) .runhead {
   margin-right: calc(-1 * (var(--rail) + var(--gap)));
 }
 
-/* scroll.js marks the ones too wide for the page: they fade out where there is more. A mask would hide the focus ring. */
+/* Marked by client/scroll.js: they fade out where there is more. Not with the focus, whose ring a mask would hide. */
 @media screen {
   :is(.fig-art, .prose pre)[tabindex]:not(:focus-visible) {
     --left: clamp(0px, var(--before, 0px), 3rem);

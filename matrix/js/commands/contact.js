@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/contact.js
- * Handles the 'contact' command, and holds the addresses for whatever else shows them.
+ * Lists the ways to get in touch, and holds the addresses for whatever else shows them.
  */
 import { escapeHtml } from "../utils.js";
 
@@ -15,6 +15,7 @@ export const contactLinks = (user, { channels }) =>
       text: isHandle ? `@${user[userKey]}` : user[userKey],
     }));
 
+/** The channels as lines of HTML. */
 export const contactLines = ({ userConfig, config }) =>
   contactLinks(userConfig, config.contact)
     .map(({ label, href, text }) => `<div class="output-line"><span class="output-line-label">${label}:</span> <a href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a></div>`)

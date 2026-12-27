@@ -1,7 +1,6 @@
 /**
  * @file portfolio/client/paper.js
- * Small touches for every page of the portfolio. Each page is complete without
- * them.
+ * Small touches for every page of the portfolio. Each is complete without them.
  */
 
 import { markEdges, markScroller } from "./scroll.js";
@@ -9,7 +8,7 @@ import { markEdges, markScroller } from "./scroll.js";
 const root = document.documentElement;
 root.classList.add("js");
 
-// The terminal used to live at /, and its ?cmd= deep links still point here.
+// Old links to a command of the terminal point here.
 if (location.pathname === "/" && new URLSearchParams(location.search).has("cmd")) {
   location.replace(`/matrix/${location.search}${location.hash}`);
 }
@@ -38,7 +37,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   document.querySelectorAll(".fig, .thumb").forEach((f) => drawer.observe(f));
 }
 
-// Wide drawings and code can be scrolled by keyboard and show where there is more, for as long as they are wide.
+// Again on every change of size: a box may stop being too wide.
 const wide = document.querySelectorAll(".fig-art, .prose pre");
 const mark = (el) => {
   markScroller(el);

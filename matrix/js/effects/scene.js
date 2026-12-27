@@ -1,6 +1,7 @@
 /**
  * @file matrix/js/effects/scene.js
- * A scripted scene: typing waits until it ends, and Esc, Enter or a tap anywhere finishes it at once.
+ * A scripted scene: typing waits until it ends, and Esc, Enter or a tap
+ * anywhere finishes it at once.
  */
 
 import { decodeReveal, sleep } from "./decode.js";
@@ -8,6 +9,7 @@ import { decodeReveal, sleep } from "./decode.js";
 let playing = false;
 
 /**
+ * Does nothing while another scene plays.
  * @param {{ setInputLocked: (locked: boolean) => void }} terminalController
  * @param {(scene: { reveal: typeof decodeReveal, pause: (ms: number) => Promise<void> }) => Promise<void>} script
  *   Waiting through `reveal` and `pause` is what makes it skippable.

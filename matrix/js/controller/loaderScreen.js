@@ -1,6 +1,6 @@
 /**
- * @file loaderScreen.js
- * Manages the loading screen animation and logic.
+ * @file matrix/js/controller/loaderScreen.js
+ * The loading screen: random characters, and a line of status that changes.
  */
 
 let matrixLoaderCharsEl, decryptStatusEl, loadingScreenEl;
@@ -14,9 +14,8 @@ export function initializeLoaderScreen(loaderConfig) {
   matrixLoaderCharsEl = document.getElementById("matrix-loader-chars");
   decryptStatusEl = document.getElementById("decrypt-status");
 
-  // It now reads 'matrixChars' from the passed 'loaderConfig' object.
-  allMatrixChars = loaderConfig.matrixChars || "01"; // Fallback chars
-  loadingMessages = loaderConfig.messages || ["LOADING..."]; // Fallback messages
+  allMatrixChars = loaderConfig.matrixChars || "01";
+  loadingMessages = loaderConfig.messages || ["LOADING..."];
 
   if (loadingScreenEl && !loadingScreenEl.classList.contains("hidden")) {
     loaderCharInterval = setInterval(animateLoaderMatrixChars, 120);

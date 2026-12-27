@@ -6,9 +6,8 @@
 const ATTRIBUTES = ["tabindex", "role", "aria-label"];
 
 /**
- * Safari won't take the keyboard into a box that scrolls sideways unless the
- * box can take focus. Only one that does scroll gets it, so there is no empty
- * stop on the way through a page.
+ * Lets a box that scrolls take the focus, or Safari's keyboard can't scroll it.
+ * The others don't, or they would be empty stops on the way through a page.
  */
 export function markScroller(el) {
   if (el.scrollWidth <= el.clientWidth) return ATTRIBUTES.forEach((a) => el.removeAttribute(a));

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file glass.js
+ * @file matrix/js/rain/sound/glass.js
  * The two notes the rain plays, worked out as short buffers: no audio files.
  * A swell is glass played backwards: it grows from nothing, then stops dead.
  */

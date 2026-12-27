@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file conductor.js
+ * @file matrix/js/rain/sound/conductor.js
  * Lets a few of the falling streams sing. A song starts as a stream enters at
  * the top, plays a note every few rows, and ends when the stream lands.
  */
@@ -36,6 +36,7 @@
 /** A song this quiet, in seconds, belongs to a stream that is gone. */
 const GONE = 2;
 
+/** Decides who sings and when; the singer it is given makes the sound. */
 export class Conductor {
   /** @param {Voice} voice @param {Singer} singer */
   constructor(voice, singer) {

@@ -1,15 +1,14 @@
 /**
  * @file tests/paper.test.js
- * The paper site's build contract: the Markdown dialect fails loudly, content
- * validates, and the release modes hold. Links are checked on the built site,
- * by tests/check-dist.mjs.
+ * The portfolio: its Markdown, the rules for content, the release modes and the
+ * shape of the home page. check-dist.mjs checks the links on the built site.
  */
 
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderMarkdown, MarkdownError } from "../portfolio/markdown.js";
 import { parseLinearFlowchart } from "../portfolio/figures.js";
@@ -28,6 +27,16 @@ const figuresDir = join(contentDir, "figures");
 const md = (src) => renderMarkdown(src, { file: "t.md", figuresDir }).html;
 
 describe("markdown dialect", () => {
+  it("takes a drawing from its <svg> on, and refuses a file without one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "figures-"));
+    writeFileSync(join(dir, "exported.svg"), '<?xml version="1.0"?>\n<!-- by a drawing program -->\n<svg><path /></svg>\n');
+    writeFileSync(join(dir, "empty.svg"), "<!-- nothing drawn yet -->");
+    const draw = (name) => renderMarkdown(`![A drawing](figures/${name})`, { file: "t.md", figuresDir: dir }).html;
+    expect(draw("exported.svg")).toContain("<svg><path /></svg>");
+    expect(draw("exported.svg")).not.toMatch(/<\?xml|drawing program/);
+    expect(() => draw("empty.svg")).toThrow(/has no <svg>/);
+  });
+
   it("renders margin notes, callouts and small caps", () => {
     const html = md(':::margin{label="RAG"}\nLooks things up.\n:::\n\n:::tip\nHi.\n:::\n\nA [b]{.smallcaps} c.');
     expect(html).toContain('<aside class="margin-note"><p class="margin-term">RAG</p>');
@@ -168,7 +177,7 @@ describe("content", () => {
   });
 });
 
-describe("content rules added after review", () => {
+describe("the rules for content", () => {
   const base = () => ({
     site: { name: "N" },
     entries: [{ id: "a", kind: "work", start: "2024-03", label: "L", title: "T", summary: "S" }],
@@ -202,8 +211,10 @@ describe("content rules added after review", () => {
   });
 
   it("rejects a note dated on a day that doesn't exist", () => {
-    const raw = "---\ntitle: T\ndate: \"2026-02-30\"\nsummary: S\n---\nHi.\n";
-    expect(() => parseNote("2026-02-30-t.md", raw, root)).toThrow(/real YYYY-MM-DD/);
+    for (const day of ["2026-02-30", "2026-13-01", "2026-00-10"]) {
+      const raw = `---\ntitle: T\ndate: "${day}"\nsummary: S\n---\nHi.\n`;
+      expect(() => parseNote(`${day}-t.md`, raw, root), day).toThrow(/real YYYY-MM-DD/);
+    }
   });
 
   it("rejects a Markdown link with a script scheme", () => {
@@ -342,7 +353,7 @@ describe("release mode", () => {
     expect(() => resolveMode("yes")).toThrow(/PAPER_PUBLISH/);
   });
 
-  // A throwaway output dir, so tests never touch a dev server's pages.
+  // A folder of its own, so a running dev server keeps its pages.
   const outDir = () => mkdtempSync(join(tmpdir(), "paper-"));
 
   it("writes the home page and each walkthrough in preview", () => {
@@ -355,7 +366,7 @@ describe("release mode", () => {
 });
 
 describe("a finished site (no drafts)", () => {
-  // A small site of its own, so the strict path is tested before launch too.
+  // A small site of its own, because the real one still has drafts.
   const site = mkdtempSync(join(tmpdir(), "paper-site-"));
   mkdirSync(join(site, "content", "notes"), { recursive: true });
   mkdirSync(join(site, "content", "projects"));
@@ -438,6 +449,15 @@ describe("a finished site (no drafts)", () => {
     const feed = feedXml(result.notes, { site: result.site });
     expect(feed).toContain("<title>Wip (in review)</title>");
     expect(feed.match(/in review/g)).toHaveLength(1);
+  });
+
+  it("a borrowed note's links lead to other borrowed notes, or to the file on GitHub", () => {
+    const note = (slug, source, body = "") => ({ slug, source, body, file: `${slug}.md`, title: slug, date: "2026-01-02", summary: "S" });
+    const first = note("one", "docs/primer/01-a.md", "[a](02-b.md#top) [b](../gotchas.md) [c](/x/) [d](https://a.example)");
+    const { result } = build("review");
+    const html = notePage(first, { mode: "review", site: result.site, notes: [first, note("two", "docs/primer/02-b.md")] });
+    const links = [...html.split('<div class="prose">')[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    expect(links.slice(0, 4)).toEqual(["/two/#top", "https://github.com/rvs-23/rv-portfolio-matrix/blob/main/docs/gotchas.md", "/x/", "https://a.example"]);
   });
 
   it("feed, sitemap and the terminal's index list the same pages", () => {
@@ -534,6 +554,38 @@ describe("terminal commands for the paper site", async () => {
     const html = run(notes, paper);
     expect(html).toContain("&lt;b&gt;x&lt;/b&gt;");
     expect(html).not.toContain("<b>x</b>");
+  });
+});
+
+describe("the falling light", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  const { falling } = await import("../portfolio/client/light.js");
+  vi.unstubAllGlobals();
+
+  const light = () => {
+    const seen = { at: 0, passed: [] };
+    const marks = [{ at: 0, name: "top" }, { at: 0.5, name: "middle" }];
+    const step = falling({ marks, seconds: 1, rest: 1, move: (at) => (seen.at = at), pass: (m) => seen.passed.push(m.name) });
+    const run = (from, to) => { for (let t = from; t <= to; t += 20) step(t); };
+    return { seen, run };
+  };
+
+  it("passes each mark once on the way down, and again the next time", () => {
+    const { seen, run } = light();
+    run(0, 1900);
+    expect(seen.passed).toEqual(["top", "middle"]);
+    run(1920, 3900);
+    expect(seen.passed).toEqual(["top", "middle", "top", "middle"]);
+  });
+
+  it("goes on after a pause from where it was", () => {
+    const { seen, run } = light();
+    run(0, 300);
+    expect(seen).toEqual({ at: 0.3, passed: ["top"] });
+    run(60_000, 60_000);
+    expect(seen).toEqual({ at: 0.3, passed: ["top"] });
+    run(60_020, 60_240);
+    expect(seen.passed).toEqual(["top", "middle"]);
   });
 });
 

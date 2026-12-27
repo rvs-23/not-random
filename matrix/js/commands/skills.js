@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/skills.js
- * Handles the 'skills' command, displaying a summary of key skill areas.
+ * Lists the areas of skill, with the first three of each. `skilltree` has the rest.
  */
 
 import { escapeHtml } from "../utils.js";
@@ -33,7 +33,6 @@ export default function skillsCommand(args, context) {
         htmlOutput += `<li>${subCategoryName}</li>`;
       });
       if (category.children.length > 3) {
-        // Suggest using the first alias, or derive from name for the skilltree hint
         const aliasToSuggest =
           category.aliases && category.aliases.length > 0
             ? category.aliases[0]

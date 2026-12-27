@@ -21,14 +21,14 @@ const SIZE = { min: 8, max: 40 };
 const TORCH = { min: 40, max: 600 };
 const GLYPH_SPEED = { min: 1, max: 30 };
 
-/** Small touches the rain draws, and keeps for the next visit. All off until someone asks. */
+/** Kept for the next visit, unlike the torch and the sound. All off until someone asks. */
 const EXTRAS = {
   themefall: "A new theme comes down with the rain.",
   focus: "The rain dims around the terminal while you type.",
   ripple: "Enter lets a drop fall somewhere in the rain.",
 };
 
-/** Everything that is only on or off. */
+/** What can be turned on and off, as `rain` lists it. */
 const SWITCHES = {
   torch: "A warm light follows the pointer in the dark.",
   sound: "Hear the streams fall.",

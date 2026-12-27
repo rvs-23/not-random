@@ -1,8 +1,7 @@
 /**
  * @file portfolio/client/home.js
- * What the home page does beyond its HTML: draws the name as a field of
- * characters, opens an entry in place, keeps the address and the Timeline box
- * in step, and lets the moving light be paused.
+ * What the home page does beyond its HTML: draws the name, opens an entry in
+ * place, and keeps the address and the Timeline box in step.
  */
 
 import { calm, glyphsReady } from "./light.js";
@@ -18,8 +17,6 @@ const lists = $(".lists");
 const timeline = $("#timeline");
 const box = $(".swap input");
 const name = field.textContent;
-
-// The field.
 
 let phrase = name;
 let drawn = null;
@@ -37,8 +34,6 @@ async function drawField() {
   drawn = signal(canvas, phrase, isPaused());
   field.classList.add("is-drawn"); // only now does the plain name step back
 }
-
-// Opening an entry.
 
 let held = null; // the row that is open, as against only pointed at
 let detail = null;
@@ -96,9 +91,8 @@ document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape" && held) shut({ andReturn: true });
 });
 
-// Pointing is a preview, for a mouse only, and never replaces an open entry.
-// Browsers also report a move when the page scrolls under a still mouse; that
-// is not pointing.
+// Pointing with a mouse is a preview. Browsers also report a move when the page
+// scrolls under a still mouse: that is not pointing.
 let last = "";
 const moved = (ev) => ev.pointerType === "mouse" && last !== (last = `${ev.clientX},${ev.clientY}`);
 document.addEventListener("pointerdown", moved);
@@ -119,8 +113,6 @@ timeline.addEventListener("pointermove", (ev) => {
   if (entry) spell(entry.dataset.name);
 });
 timeline.addEventListener("pointerleave", () => spell(name));
-
-// The Timeline box and the address.
 
 let pauseLine = null; // set once the timeline has been shown
 function showTimeline(on) {
@@ -148,8 +140,6 @@ box.addEventListener("change", () => {
   history.replaceState(null, "", box.checked ? "#timeline" : location.pathname + location.search);
 });
 window.addEventListener("hashchange", readAddress);
-
-// Pausing.
 
 // Nothing moves for a visitor who asked their system for less motion.
 if (!calm) {

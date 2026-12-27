@@ -1,9 +1,9 @@
 /**
  * @file matrix/js/commands/clear.js
- * Handles the 'clear' command.
+ * Empties the output, but for the welcome message.
  */
 
 export default function clearCommand(args, context) {
-  const { terminalController } = context; // Or directly get clearTerminalOutput if preferred
+  const { terminalController } = context;
   terminalController.clearTerminalOutput();
 }

@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/download.js
- * Handles the 'download' command.
+ * `download cv` opens the CV, as a direct download if it is on Google Drive.
  */
 
 import { own } from "../utils.js";
@@ -10,7 +10,7 @@ export default function downloadCvCommand(args, context) {
   const downloadConfig = config.download;
   const messages = downloadConfig.messages;
   const fileKey = args[0] ? args[0].toLowerCase() : null;
-  // `messages` shares the table with the file entries — never a file.
+  // `messages` is in the same table as the files.
   const fileConfig =
     fileKey === "messages" ? undefined : own(downloadConfig, fileKey);
 
