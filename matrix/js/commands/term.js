@@ -22,8 +22,7 @@ function parseOpacity(text) {
 }
 
 /**
- * Resolve a `term fontsize` argument to a CSS size. Pure, so the contract test
- * can feed it hostile keys.
+ * What was typed after `term fontsize`, as a CSS size.
  * @param {string} text
  * @param {Record<string, any>} sizes
  * @returns {{ size: string } | { error: string }}
@@ -38,7 +37,7 @@ export function resolveTerminalFontSize(text, sizes) {
   return { size: text };
 }
 
-/** A CSS length in px, near enough to judge whether it is too small. */
+/** A CSS length in px, near enough to judge whether it is too small. `along` is what 100% means. */
 function toPx(/** @type {string} */ length, /** @type {number} */ along) {
   const value = parseFloat(length);
   if (length.endsWith("vw")) return (value * window.innerWidth) / 100;

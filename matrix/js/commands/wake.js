@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/wake.js
- * Hidden easter egg — recreates the Matrix opening screen sequence.
+ * Hidden: the opening of the film.
  */
 
 import { playScene } from "../effects/scene.js";
@@ -14,13 +14,11 @@ const SEQUENCE = [
 
 export default async function wakeCommand(args, context) {
   const { appendToTerminal, config, terminalController, rainEngine } = context;
-  // Plain text: decodeReveal writes textContent, so no HTML escaping.
+  // Not escaped: decodeReveal writes plain text.
   const name = config.user.name?.split(" ")[0] || "Neo";
 
   await playScene(terminalController, async ({ reveal, pause }) => {
-    // Clear terminal for cinematic feel
     terminalController.clearTerminalOutput();
-    // The system stirs — a bright surge through the rain as it wakes.
     rainEngine?.swell({ ms: 1800, tint: "#dfffdf" });
     await pause(600);
 

@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/nospoon.js
- * Hidden easter egg — "there is no spoon" with terminal warp.
+ * Hidden: there is no spoon, and the terminal bends.
  */
 
 import { prefersReducedMotion } from "../effects/decode.js";
@@ -18,7 +18,6 @@ export default async function nospoonCommand(args, context) {
     );
     await pause(500);
 
-    // Warp the terminal (skipped under reduced motion)
     if (mainContentContainer && !prefersReducedMotion()) {
       mainContentContainer.style.transition = "transform 0.4s ease";
       mainContentContainer.style.transform =

@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * @file dataLoader.js
- * Handles fetching all necessary JSON configuration and asset data.
+ * @file matrix/js/controller/dataLoader.js
+ * Fetches the JSON files the terminal reads.
  */
 
 import * as config from "../config/index.js";
@@ -14,11 +14,11 @@ const get = (/** @type {string} */ url) => {
   return fetch(url, { signal: abort.signal });
 };
 
+/** Null if the file can't be had. The page opens without it, so the reason only goes to the console. */
 async function fetchJson(url, fileNameForError) {
   try {
     const response = await get(url);
     if (!response.ok) {
-      // More specific error for rain.json
       if (fileNameForError.includes("rain.json")) {
         console.error(
           `CRITICAL ERROR: Failed to fetch ${fileNameForError}: ${response.status} ${response.statusText}. Rain presets and default rain configuration will be missing or incorrect. This will affect the 'rain' command and rain appearance.`,
@@ -32,7 +32,6 @@ async function fetchJson(url, fileNameForError) {
     }
     try {
       const jsonData = await response.json();
-      /* data loaded */
       return jsonData;
     } catch (e) {
       if (fileNameForError.includes("rain.json")) {
@@ -61,10 +60,7 @@ async function fetchJson(url, fileNameForError) {
 }
 
 /**
- * The paper site's index (/config/content/paper.json) only exists when the
- * build published it. Its absence is normal, and Cloudflare answers a missing
- * path with index.html, so anything that isn't the expected JSON means "not
- * published" — quietly, with no console noise.
+ * What the portfolio has to offer, or null. A missing file can come back as a page, so the type is checked.
  * @returns {Promise<{about: string, notes: {title: string, date: string, summary: string, url: string}[]} | null>}
  */
 async function fetchPaperIndex(url) {
@@ -78,8 +74,8 @@ async function fetchPaperIndex(url) {
   }
 }
 
+/** Never rejects: a file that failed is {}, and `paperIndex` is null. */
 export async function loadAllData() {
-  // This ensures the path is always correct in both development and production.
   const baseUrl = import.meta.env.BASE_URL;
   const [rainConfig, skillsAsset, hobbiesAsset, manPagesAsset, paperIndex] =
     await Promise.all([

@@ -1,11 +1,6 @@
-/* matrix/css/themes.css */
+/* matrix/css/themes.css: the colours of each theme. The rain reads them too. */
 
-/* OPTIMIZATION: Base rule for all themes.
-  This selector targets any body tag with a class containing "theme-".
-  It automatically sets derived colors (like shadows, scrollbars, etc.)
-  based on the core colors defined in each specific theme below.
-  This drastically reduces code repetition.
-*/
+/* What every theme works out from its own colours. */
 body[class*="theme-"] {
   --text-shadow-color: rgba(var(--primary-color-rgb), 0.7);
   --hover-shadow-color: rgba(var(--primary-color-rgb), 0.9);
@@ -29,7 +24,6 @@ body.theme-green {
   --terminal-base-g: 24;
   --terminal-base-b: 39;
 }
-
 
 body.theme-amber {
   --primary-color: #ffbf00;
@@ -68,89 +62,83 @@ body.theme-reloaded {
 }
 
 body.theme-inferno {
-  --primary-color: #ff7900; /* Bright Orange */
+  --primary-color: #ff7900;
   --primary-color-rgb: 255, 121, 0;
-  --secondary-color: #ffb800; /* Fiery Yellow */
+  --secondary-color: #ffb800;
   --hover-color: #ffd400;
-  --matrix-rain-glow-color: #fff200; /* Pale Yellow Glow */
-  --background-color: #1c0000; /* Deep Red-Black */
+  --matrix-rain-glow-color: #fff200;
+  --background-color: #1c0000;
   --terminal-base-r: 40;
   --terminal-base-g: 10;
   --terminal-base-b: 0;
 }
 
-/* A high-contrast, ethereal theme with a glitchy accent color. */
 body.theme-ghost {
-  --primary-color: #e0e0e0; /* Off-white */
+  --primary-color: #e0e0e0;
   --primary-color-rgb: 224, 224, 224;
-  --secondary-color: #00ffff; /* Glitch Cyan */
+  --secondary-color: #00ffff;
   --hover-color: #ffffff;
   --matrix-rain-glow-color: #ffffff;
-  --background-color: #050505; /* Near Black */
+  --background-color: #050505;
   --terminal-base-r: 15;
   --terminal-base-g: 15;
   --terminal-base-b: 15;
 }
 
-/* Ghost scrollbar contrast override */
+/* Its own white would be too bright on a scrollbar. */
 body.theme-ghost {
   --scrollbar-thumb-color: rgba(255, 255, 255, 0.35);
   --scrollbar-thumb-hover-color: rgba(255, 255, 255, 0.6);
 }
 
-/* PHANTOM – deep indigo with silver spectral glow */
 body.theme-phantom {
-  --primary-color: #7b68ee; /* Medium Slate Blue */
+  --primary-color: #7b68ee;
   --primary-color-rgb: 123, 104, 238;
-  --secondary-color: #c0c0c0; /* Silver */
+  --secondary-color: #c0c0c0;
   --hover-color: #9f8fff;
   --matrix-rain-glow-color: #d4ccff;
-  --background-color: #06001a; /* Deep Void */
+  --background-color: #06001a;
   --terminal-base-r: 12;
   --terminal-base-g: 8;
   --terminal-base-b: 30;
 }
 
-/* SAKURA – cherry blossom pink with warm ivory */
 body.theme-sakura {
-  --primary-color: #f0a0b0; /* Soft Cherry */
+  --primary-color: #f0a0b0;
   --primary-color-rgb: 240, 160, 176;
-  --secondary-color: #ffe4c4; /* Warm Ivory */
+  --secondary-color: #ffe4c4;
   --hover-color: #ffb7c5;
   --matrix-rain-glow-color: #ffd9e0;
-  --background-color: #0e0508; /* Dark Petal */
+  --background-color: #0e0508;
   --terminal-base-r: 25;
   --terminal-base-g: 10;
   --terminal-base-b: 15;
 }
 
-/* MIDNIGHT – deep navy with electric blue city glow */
 body.theme-midnight {
-  --primary-color: #4a9eff; /* Electric Blue */
+  --primary-color: #4a9eff;
   --primary-color-rgb: 74, 158, 255;
-  --secondary-color: #87ceeb; /* Sky Blue */
+  --secondary-color: #87ceeb;
   --hover-color: #7ab8ff;
   --matrix-rain-glow-color: #b8d8ff;
-  --background-color: #000814; /* Deep Navy */
+  --background-color: #000814;
   --terminal-base-r: 5;
   --terminal-base-g: 10;
   --terminal-base-b: 25;
 }
 
-/* EMBER – smouldering red-orange like glowing coals */
 body.theme-ember {
-  --primary-color: #e05030; /* Deep Ember */
+  --primary-color: #e05030;
   --primary-color-rgb: 224, 80, 48;
-  --secondary-color: #ffb347; /* Warm Amber */
+  --secondary-color: #ffb347;
   --hover-color: #ff6f40;
   --matrix-rain-glow-color: #ffaa80;
-  --background-color: #100400; /* Coal Black */
+  --background-color: #100400;
   --terminal-base-r: 28;
   --terminal-base-g: 8;
   --terminal-base-b: 4;
 }
 
-/* NEURAL-STORM – dual-color cyan + magenta chaos */
 body.theme-neuralstorm {
   --primary-color: #00f0ff;
   --primary-color-rgb: 0, 240, 255;

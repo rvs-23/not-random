@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/hobbies.js
- * Handles the 'hobbies' command, displaying a summary of hobbies and interests.
+ * Lists the hobbies, with one level of detail under each.
  */
 
 import { escapeHtml } from "../utils.js";
@@ -26,17 +26,15 @@ export default function hobbiesCommand(args, context) {
     const categoryName = category.name
       ? escapeHtml(category.name)
       : "Unnamed Category";
-    htmlOutput += `<div class="output-skills-category">${categoryName}</div>`; // Re-use skills styling for consistency
-    htmlOutput += `<ul class="output-skills-list">`; // Re-use skills styling
+    htmlOutput += `<div class="output-skills-category">${categoryName}</div>`;
+    htmlOutput += `<ul class="output-skills-list">`;
 
     if (category.children && category.children.length > 0) {
       category.children.forEach((subCategory) => {
-        // Display all sub-categories, not just first 3 like skills
         const subCategoryName = subCategory.name
           ? escapeHtml(subCategory.name)
           : "Unnamed Hobby";
         htmlOutput += `<li>${subCategoryName}</li>`;
-        // If subCategory also has children, you might want to indicate that, or implement a hobbytree command
         if (subCategory.children && subCategory.children.length > 0) {
           htmlOutput += `<ul>`;
           subCategory.children.forEach((item) => {
@@ -47,7 +45,6 @@ export default function hobbiesCommand(args, context) {
         }
       });
     } else {
-      // This case might not be hit if all categories have children as per your hobbies.json structure
       const aliasToSuggest =
         category.aliases && category.aliases.length > 0
           ? category.aliases[0]

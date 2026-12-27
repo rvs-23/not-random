@@ -6,7 +6,7 @@
 
 import { getLevenshteinDistance, getLongestCommonSubsequence } from "./utils.js";
 
-/** 0 is the same word, 1 has nothing in common. */
+/** 0 is the same word, 1 has nothing in common. The start of a name counts as close. */
 function difference(typed, name, distance) {
   if (typed.length >= 2 && name.startsWith(typed)) {
     return ((name.length - typed.length) / name.length) * 0.3;
@@ -16,6 +16,7 @@ function difference(typed, name, distance) {
 }
 
 /**
+ * Null if nothing comes near. `typed` must be in lower case.
  * @param {string} typed
  * @param {string[]} names
  * @returns {string | null}

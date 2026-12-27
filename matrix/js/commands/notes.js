@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/notes.js
- * Lists the notes published on the paper site, newest first.
+ * Lists the notes on the home page, newest first.
  */
 
 import { escapeHtml } from "../utils.js";

@@ -1,7 +1,6 @@
 /**
  * @file matrix/js/commands/wallpaper.js
- * Makes a wallpaper of the rain and shows it, with buttons to save it or make
- * another.
+ * Makes a wallpaper of the rain and shows it, with buttons to save it or make another.
  */
 
 import { escapeHtml, isTouch, own } from "../utils.js";

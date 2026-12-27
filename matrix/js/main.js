@@ -1,6 +1,6 @@
 /**
- * @file main.js
- * Main entry point for the Matrix Terminal Portfolio application.
+ * @file matrix/js/main.js
+ * Starts the page: loads the data, starts the rain, and hands the terminal its commands.
  */
 
 import { loadAllData } from "./controller/dataLoader.js";
@@ -26,14 +26,12 @@ function initTitleBarDots(tc, config) {
   const dots = document.querySelectorAll(".terminal-dot");
   if (dots.length < 3) return;
 
-  // Red dot: hide terminal
   dots[0].addEventListener("click", (e) => {
     e.stopPropagation();
     tc.toggleTerminalVisibility();
   });
 
-  // Yellow dot: see-through, and back. Read from the live opacity, not a
-  // local flag, so `reset` and `term opacity` can't put it out of step.
+  // See-through, and back. It reads the live opacity, because `reset` and `term opacity` change it too.
   const DIM_OPACITY = 0.3;
   const isDim = (opacity) => Math.abs(opacity - DIM_OPACITY) < 0.005;
   dots[1].addEventListener("click", (e) => {
@@ -43,7 +41,6 @@ function initTitleBarDots(tc, config) {
     tc.setTerminalOpacity(isDim(tc.getTerminalOpacity()) ? solid : DIM_OPACITY);
   });
 
-  // Green dot: reset terminal size to defaults
   dots[2].addEventListener("click", (e) => {
     e.stopPropagation();
     tc.setTerminalSize("", "");
@@ -68,8 +65,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   // The theme first: the rain reads its colours when it starts.
   terminalController.applyTheme(load("theme") ?? "");
 
-  // Rain is non-essential: if rain.json failed to load, disable it and keep
-  // the terminal fully usable instead of crashing the whole app on the loader.
   let rainEngine = null;
   try {
     rainEngine = new RainEngine(allData.rainConfig, sentientRainPhrases);
@@ -114,14 +109,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   function revealApp() {
     terminalController.focusInput();
 
-    // Now that the loader has faded and the terminal is visible, play the
-    // decode-on-load tagline (no-op if reduced motion / already played).
     terminalController.playWelcomeDecode();
 
-    // Deep link: ?cmd=<name> runs one command on load. Allowlisted to
-    // registered, arg-less, [a-z]-only names — so a shared URL can never
-    // inject markup or run anything but a known command. Nor can it wipe
-    // someone's settings or hide the terminal.
+    // ?cmd=<name> runs one known command, without arguments. A shared link must not
+    // inject anything, wipe someone's settings or hide the terminal.
     const deepLinkCmd = (
       new URLSearchParams(window.location.search).get("cmd") || ""
     )
@@ -135,7 +126,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   hydrateNavLinks(allData.config);
 
-  // Mobile-friendly terminal toggle via nav icon
   const navToggleTerm = document.getElementById("nav-toggle-term");
   if (navToggleTerm) {
     navToggleTerm.addEventListener("click", (e) => {
@@ -144,12 +134,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Title bar dot actions: close, minimize opacity, maximize size
   initTitleBarDots(terminalController, allData.config);
 
-  // The rain starts behind the loader, already mid-stream, so the fade reveals
-  // rain that is falling. It is non-essential: whatever goes wrong with it, the
-  // terminal still opens, and says so.
+  // Behind the loading screen, so that the fade reveals rain already falling. If it fails, the terminal still opens.
   const rainStarted = rainEngine ? (await rainEngine.start()) !== false : true;
   hideLoadingScreen();
   const still = rainEngine && rainStarted ? whyStill(rainEngine) : "";

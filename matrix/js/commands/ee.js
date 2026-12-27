@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/ee.js
- * Lists all easter eggs with discovery progress. Not shown in help.
+ * Hidden: lists every hidden command, and which ones the visitor has found.
  */
 
 import { EGGS, getUnlockedEggs } from "../eggs.js";

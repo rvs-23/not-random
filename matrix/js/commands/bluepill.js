@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/bluepill.js
- * Hidden easter egg — the blue pill experience.
+ * Hidden: the story ends, in blue.
  */
 
 import { playScene } from "../effects/scene.js";
@@ -13,11 +13,9 @@ export default async function bluepillCommand(args, context) {
     await reveal(line1, "You take the blue pill...", { duration: 800 });
     await pause(600);
 
-    // Drift into neuralstorm + calm rain
     terminalController.applyTheme("neuralstorm");
     if (rainEngine?.refreshColors) rainEngine.refreshColors();
     if (rainEngine?.applyPreset) rainEngine.applyPreset("whisper");
-    // A calm blue wash as the story ends.
     rainEngine?.swell({ ms: 3000, tint: "#88b4ff" });
 
     await pause(400);

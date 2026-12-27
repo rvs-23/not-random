@@ -1,13 +1,11 @@
-/* matrix/css/style.css */
+/* matrix/css/style.css: how the terminal's page looks, in any theme. */
 
-/* Variables, with the green theme as the default. */
+/* The green theme, for a page without a theme class. */
 :root {
-  /* Default Theme: Matrix Green (acts as fallback if no theme class or variable is overridden) */
   --primary-color: #0f0;
   --primary-color-rgb: 0, 255, 0;
   --secondary-color: #00ffff;
   --background-color: #000;
-  /* Global default background */
   --terminal-base-r: 17;
   --terminal-base-g: 24;
   --terminal-base-b: 39;
@@ -24,9 +22,8 @@
   --loader-text-color: #0f0;
   --loader-spinner-color: #0f0;
   --matrix-rain-glow-color: #9fff9f;
-  /* Default glow for rain */
 
-  /* Structural/Layout Variables (not theme-dependent) */
+  /* The same in every theme */
   --footer-height: 3.5rem;
   --font-mono-current: "Fira Code", monospace;
   --terminal-font-size: 12.5px;
@@ -48,7 +45,6 @@
   src: url("./fonts/matrix-resurrection.ttf") format("truetype");
 }
 
-/* General Body Styling */
 body {
   font-family: var(--font-mono-current);
   background-color: var(--background-color);
@@ -70,7 +66,7 @@ body {
   overflow: hidden;
 }
 
-/* Loading Screen */
+/* Loading screen */
 #loading-screen {
   position: fixed;
   top: 0;
@@ -145,7 +141,6 @@ body {
   }
 }
 
-/* Canvas Layers */
 #matrix-canvas {
   display: block;
   position: fixed;
@@ -158,7 +153,7 @@ body {
   z-index: 3;
 }
 
-/* Content Container & Terminal Animations */
+/* The terminal, and how it comes and goes */
 @keyframes contentFadeInAppear {
   from {
     opacity: 0;
@@ -228,7 +223,6 @@ body {
     font-size 0.3s ease;
 }
 
-/* Applied during terminal show transition */
 .content-container.is-appearing {
   display: flex;
   visibility: visible;
@@ -237,7 +231,6 @@ body {
   animation: contentFadeInAppear 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Applied during terminal hide transition */
 .content-container.is-hiding {
   opacity: 1;
   transform: translateY(0) scale(1);
@@ -245,7 +238,6 @@ body {
   pointer-events: none;
 }
 
-/* Terminal fully hidden */
 .content-container.hidden {
   display: none;
   opacity: 0;
@@ -253,7 +245,7 @@ body {
   pointer-events: none;
 }
 
-/* Terminal title bar with traffic-light dot buttons (hide, dim, reset size) */
+/* Three dots: hide, dim, reset the size */
 .terminal-titlebar {
   display: flex;
   align-items: center;
@@ -289,7 +281,6 @@ body {
   background-color: #666;
 }
 
-/* Reveal color on hover over the title bar (or keyboard focus within it) */
 .terminal-titlebar:hover .terminal-dot,
 .terminal-titlebar:focus-within .terminal-dot {
   opacity: 0.9;
@@ -425,7 +416,7 @@ body {
   outline: none;
 }
 
-/* wallpaper: the preview and its buttons */
+/* The preview of a wallpaper */
 .wallpaper {
   display: flex;
   flex-wrap: wrap;
@@ -671,7 +662,6 @@ body {
   margin: 0;
 }
 
-/* Utility classes for command output */
 .mt-section {
   margin-top: 0.7em;
 }
@@ -802,7 +792,7 @@ body.terminal-hidden .minimal-nav #nav-toggle-term {
   cursor: pointer;
 }
 
-/* Easter egg: red pill flash overlay */
+/* A flash of red (commands/redpill.js) */
 body.redpill-flash::after {
   content: "";
   position: fixed;
@@ -979,10 +969,10 @@ body.crt-mode #matrix-canvas {
   }
 }
 
-/* Man Page Specific Styling */
+/* Manual pages */
 .output-manpage-wrapper {
-  padding: 0.5em 0.2em; /* Adjusted padding */
-  font-family: var(--font-mono-current); /* Ensure monospace */
+  padding: 0.5em 0.2em;
+  font-family: var(--font-mono-current);
   line-height: 1.4;
 }
 
@@ -990,7 +980,7 @@ body.crt-mode #matrix-canvas {
   font-weight: bold;
   color: var(
     --primary-color
-  ); /* Or var(--secondary-color) for more distinction */
+  );
   margin-top: 0.8em;
   margin-bottom: 0.3em;
   text-transform: uppercase;
@@ -1002,7 +992,7 @@ body.crt-mode #matrix-canvas {
 
 .output-manpage-section-body {
   padding-left: 1em;
-  white-space: pre-wrap; /* Preserve formatting like newlines from JSON */
+  white-space: pre-wrap; /* the JSON has line breaks of its own */
 }
 
 .output-manpage-wrapper
@@ -1011,10 +1001,10 @@ body.crt-mode #matrix-canvas {
 .output-manpage-wrapper
   .output-manpage-header[data-section="synopsis"]
   + .output-manpage-section-body {
-  padding-left: 0.5em; /* Less indent for these */
+  padding-left: 0.5em;
 }
 
-/* Noscript fallback */
+/* Without JavaScript */
 .noscript-fallback {
   color: #0f0;
   background: #000;
@@ -1027,12 +1017,12 @@ body.crt-mode #matrix-canvas {
   color: #0ff;
 }
 
-/* Hidden nav icon (shown dynamically via JS) */
+/* Shown by main.js once it has an address */
 .nav-icon--hidden {
   display: none;
 }
 
-/* Accessibility: Screen-reader only */
+/* Read out, not shown */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1045,7 +1035,7 @@ body.crt-mode #matrix-canvas {
   border: 0;
 }
 
-/* Accessibility: Reduced Motion */
+/* Less motion */
 @media (prefers-reduced-motion: reduce) {
   .prompt-arrow {
     animation: none;

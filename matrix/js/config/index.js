@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * @file Main configuration file for the application.
+ * @file matrix/js/config/index.js
+ * What the terminal says and offers: the person, the texts, themes and limits.
  */
 
-// User details.
 export const user = {
   name: "Rishav Sharma (Rv)",
   title: "Data Scientist / Software Dev ",
@@ -17,7 +17,6 @@ export const user = {
   focus: "Building intuitive digital experiences...",
 };
 
-// Terminal settings.
 export const terminal = {
   initialOpacity: 0.55,
   konamiCodeSequence: [
@@ -41,7 +40,6 @@ export const terminal = {
   },
 };
 
-// Loader screen settings.
 export const loader = {
   // Shown one after the other on a slow connection. A fast one skips them all.
   messages: [
@@ -55,7 +53,7 @@ export const loader = {
     "アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッンFUKZVRC0123456789!?@#$%^&*()[]{};:'\"<>,./\\|",
 };
 
-// The `contact` command.
+// Each `userKey` is a key of `user`; one left empty there is not shown.
 export const contact = {
   title: "CONTACT CHANNELS",
   channels: [
@@ -81,7 +79,6 @@ export const contact = {
   ],
 };
 
-// The `download` command.
 export const download = {
   cv: {
     userConfigKey: "cvLink",
@@ -100,7 +97,6 @@ export const download = {
   },
 };
 
-// Quotes for `decode`.
 export const matrixQuotes = [
   "Wake up, {{userName}}…",
   "The Matrix has you.",
@@ -116,8 +112,7 @@ export const matrixQuotes = [
   "You are not the anomaly. You are the expected exception.",
 ];
 
-// The theme names. Their colours are in matrix/css/themes.css, as `body.theme-<name>`.
-// Lists, Tab completion and `theme <name>` all read this.
+// Their colours are in matrix/css/themes.css, as `body.theme-<name>`.
 export const themes = [
   "amber",
   "crimson",
@@ -132,7 +127,7 @@ export const themes = [
   "sakura",
 ];
 
-// The `help` command. `command` runs on a tap; `label` is what shows, if not the same.
+// `command` runs on a tap; `label` is what shows, if not the same.
 export const help = {
   groups: [
     {
@@ -173,7 +168,6 @@ export const help = {
   ],
 };
 
-// The `whoami` command.
 export const whoami = {
   sections: [
     {
@@ -204,8 +198,7 @@ export const whoami = {
   ],
 };
 
-// The `wallpaper` command.
-// 4k is the default, phone on a phone.
+// In pixels. 4k is the default, phone on a phone.
 export const wallpaper = {
   sizes: {
     phone: { width: 1440, height: 3200 },
@@ -218,7 +211,7 @@ export const wallpaper = {
   maxSide: 7680,
 };
 
-// What `ask` listens for. Keywords only, no LLM.
+// The words `ask` listens for, and the command each leads to.
 export const ask = {
   routes: [
     { keywords: ["who", "yourself", "name", "rishav"], command: "whoami" },
@@ -237,7 +230,6 @@ export const ask = {
 
 // Phrases hidden in the rain.
 export const sentientRainPhrases = [
-  // Classic Matrix quotes
   "Wake up, Neo",
   "Follow the white rabbit",
   "The Matrix has you",
@@ -260,8 +252,6 @@ export const sentientRainPhrases = [
   "Agent Smith",
   "Sentinels",
   "The Nebuchadnezzar",
-
-  // Matrix-style philosophical
   "Reality simulation",
   "Digital consciousness",
   "Virtual existence",
@@ -282,8 +272,6 @@ export const sentientRainPhrases = [
   "Butterfly effect",
   "Emergence",
   "Singularity",
-
-  // Cryptic phrases
   "The answer is 42",
   "Hello world",
   "What if I told you",
@@ -296,7 +284,6 @@ export const sentientRainPhrases = [
   "This is your last chance",
   "After this, there is no going back",
   "Remember, all I'm offering is the truth",
-  // The stack, woven into the rain (Latin renders in Fira Code).
   "PYTHON",
   "PYTORCH",
   "SQL",

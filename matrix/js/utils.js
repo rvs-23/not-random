@@ -1,17 +1,10 @@
 // @ts-check
-// matrix/js/utils.js
-
 /**
- * A collection of generic utility functions for the application.
+ * @file matrix/js/utils.js
+ * Small helpers for more than one part of the terminal.
  */
 
-/**
- * Length of the longest common subsequence between two strings.
- * Used as a tiebreaker when Levenshtein scores are close.
- * @param {string} s1 The first string.
- * @param {string} s2 The second string.
- * @returns {number} LCS length.
- */
+/** How many letters two words share, in the same order. Ignores case. @param {string} s1 @param {string} s2 */
 export function getLongestCommonSubsequence(s1, s2) {
   s1 = s1.toLowerCase();
   s2 = s2.toLowerCase();
@@ -29,12 +22,7 @@ export function getLongestCommonSubsequence(s1, s2) {
   return dp[m][n];
 }
 
-/**
- * Calculates the Levenshtein distance between two strings for fuzzy searching.
- * @param {string} s1 The first string.
- * @param {string} s2 The second string.
- * @returns {number} The Levenshtein distance.
- */
+/** How many letters to add, drop or replace to turn one word into the other. Ignores case. @param {string} s1 @param {string} s2 */
 export function getLevenshteinDistance(s1, s2) {
   s1 = s1.toLowerCase();
   s2 = s2.toLowerCase();
@@ -63,12 +51,11 @@ export function getLevenshteinDistance(s1, s2) {
 }
 
 /**
- * Renders a hierarchical data structure (with `name` and `children` fields)
- * as a text-based tree, pushing HTML lines into an output array.
- * @param {{ name?: string, children?: Array<object> }} node - The current node.
- * @param {string} prefix - The visual prefix for the current line.
- * @param {boolean} isLast - Whether this node is the last sibling.
- * @param {string[]} outputLines - Array to push formatted lines into.
+ * Adds a node and everything under it to `outputLines`, a line of HTML each.
+ * @param {{ name?: string, children?: Array<object> }} node
+ * @param {string} prefix - What stands before the branch on every line.
+ * @param {boolean} isLast - Among its neighbours.
+ * @param {string[]} outputLines
  */
 export function renderTree(node, prefix, isLast, outputLines) {
   const connector = isLast ? "└── " : "├── ";
@@ -87,12 +74,10 @@ export const isTouch = () =>
   Boolean(globalThis.matchMedia?.("(hover: none) and (pointer: coarse)").matches);
 
 /**
- * Own-property lookup for user-typed keys. A plain `obj[key]` walks the
- * prototype chain, so "constructor" or "__proto__" would resolve to
- * Object.prototype members instead of missing.
- * @param {object | null | undefined} obj The lookup table.
- * @param {string | null | undefined} key The (untrusted) key.
- * @returns {any} The own property value, or undefined.
+ * Looks up a word that someone typed. A plain `obj[key]` would also find "constructor".
+ * @param {object | null | undefined} obj
+ * @param {string | null | undefined} key
+ * @returns {any} Undefined if it isn't there.
  */
 export function own(obj, key) {
   return obj != null && key != null && Object.prototype.hasOwnProperty.call(obj, key)
@@ -100,11 +85,7 @@ export function own(obj, key) {
     : undefined;
 }
 
-/**
- * Escapes a string for safe insertion into HTML.
- * @param {string} str The string to escape.
- * @returns {string} The escaped string.
- */
+/** Text, safe to put into HTML, inside a quoted attribute too. @param {string} str */
 export function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")

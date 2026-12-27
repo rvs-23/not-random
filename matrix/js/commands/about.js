@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/about.js
- * Points to the paper site (the home page): the same person, readable top to bottom.
+ * Points to the home page: the same person, readable from top to bottom.
  */
 
 export default function aboutCommand(_args, context) {

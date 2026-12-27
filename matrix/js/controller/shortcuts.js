@@ -1,6 +1,6 @@
 /**
- * @file shortcuts.js
- * Manages global keyboard shortcuts like Konami code and terminal toggle.
+ * @file matrix/js/controller/shortcuts.js
+ * Keys that work anywhere on the page: Ctrl + \ for the terminal, and the Konami code.
  */
 import { toggleTerminalVisibility } from "./terminalController.js";
 import { recordEgg } from "../eggs.js";
@@ -14,8 +14,8 @@ let crtModeActive = false;
 let commandInputElement;
 let onCrtToggleFeedback = (_isActive) => {};
 
+/** `onCrtToggleCb` hears whether CRT mode is on, each time the Konami code changes it. */
 export function initializeShortcuts(config, onCrtToggleCb) {
-  // Ensure config and config.terminalConfig exist before accessing properties
   konamiCodeSequence = config?.config?.terminal?.konamiCodeSequence || [];
   commandInputElement = document.getElementById("command-input");
   onCrtToggleFeedback = onCrtToggleCb;
@@ -24,7 +24,7 @@ export function initializeShortcuts(config, onCrtToggleCb) {
   document.addEventListener("keydown", konamiKeydownHandler, true);
 }
 
-/** Set CRT mode silently (no terminal feedback) — used by `reset`. */
+/** Says nothing in the terminal, unlike the Konami code. */
 export function setCrtMode(active) {
   crtModeActive = active;
   document.body.classList.toggle("crt-mode", crtModeActive);
@@ -58,26 +58,19 @@ function konamiKeydownHandler(e) {
 function globalKeydownHandler(e) {
   const key = e.key;
 
-  // Terminal Toggle Shortcut (Ctrl + \) - should take precedence or be handled carefully
   if (e.ctrlKey && (key === "\\" || key === "|")) {
     e.preventDefault();
     toggleTerminalVisibility();
-    return; // Stop further processing if this shortcut is handled
+    return;
   }
 
-  // If input has focus or it's a link, allow normal typing and actions (like Enter on a link)
-  // This check should come AFTER specific shortcuts like Ctrl+\ so they are not blocked.
   if (
     document.activeElement === commandInputElement ||
     document.activeElement.tagName === "A"
   ) {
     if (key === "Escape" && document.activeElement === commandInputElement) {
-      commandInputElement.blur(); // Allow Esc to blur input
+      commandInputElement.blur();
     }
     return;
   }
-
-  // If we reach here, focus is not on input or a link,
-  // and it wasn't Ctrl+\.
-  // If any other global shortcuts were to be added, they'd go here.
 }

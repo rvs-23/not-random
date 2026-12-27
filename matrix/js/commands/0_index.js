@@ -1,7 +1,6 @@
 /**
  * @file matrix/js/commands/0_index.js
- * Central registration point for all terminal commands.
- * Imports individual command modules and aggregates them.
+ * Every command by its name, with the hidden ones and the older names.
  */
 
 import { EGGS } from "../eggs.js";
@@ -30,10 +29,7 @@ import themeCommand from "./theme.js";
 import wakeCommand from "./wake.js";
 import whoamiCommand from "./whoami.js";
 
-/**
- * Commands that exist but must stay discoverable only by lore: excluded from
- * tab-completion and "Did you mean…?" so the easter eggs aren't spoiled.
- */
+/** They run when typed in full. Lists, Tab and "Did you mean" must leave them out. */
 export const HIDDEN_COMMANDS = new Set(["ee", ...EGGS.map((egg) => egg.id).filter((id) => id !== "konami")]);
 
 /** Older names that still work. Only the new ones are offered. */
@@ -44,10 +40,7 @@ export const ALIASES = {
   toggleterm: "hide",
 };
 
-/**
- * Assembles all command functions into a single object.
- * @returns {object} An object mapping command names to their functions.
- */
+/** @returns {Record<string, (args: string[], context: any) => any>} The older names too. */
 export function getAllCommands() {
   const commands = {
     // Portfolio
@@ -73,7 +66,7 @@ export function getAllCommands() {
     term: termCommand,
     hide: hideCommand,
 
-    // Easter eggs (hidden from help)
+    // Hidden
     ee: eeCommand,
     decode: decodeCommand,
     sudo: sudoCommand,

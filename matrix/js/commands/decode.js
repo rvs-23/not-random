@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/decode.js
- * Decode-reveals user text, or a random Matrix quote if no args.
+ * Hidden: decodes what was typed, or a random quote.
  */
 
 import { decodeReveal } from "../effects/decode.js";
@@ -14,7 +14,7 @@ export default async function decodeCommand(args, context) {
   } else {
     const quotes = config.matrixQuotes;
     let quote = quotes[Math.floor(Math.random() * quotes.length)];
-    // Plain text: decodeReveal writes textContent, so no HTML escaping.
+    // Not escaped: decodeReveal writes plain text.
     quote = quote.replace("{{userName}}", config.user.name || "User");
     text = quote;
   }
