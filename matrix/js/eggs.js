@@ -6,22 +6,27 @@
 
 const STORAGE_KEY = "rv_eggs";
 
-/** All trackable eggs — command names plus the Konami code. */
-export const EGG_IDS = [
-  "wake",
-  "redpill",
-  "bluepill",
-  "nospoon",
-  "sudo",
-  "decode",
-  "konami",
+/** Every egg, as `ee` lists them: the hidden commands by name, and the Konami code. */
+export const EGGS = [
+  { id: "wake", desc: 'The Matrix opening sequence. "Wake up..."' },
+  { id: "redpill", desc: "You take the red pill. Welcome to the real world." },
+  { id: "bluepill", desc: "The story ends. Ignorance is bliss." },
+  { id: "nospoon", desc: "The terminal bends. It is only yourself." },
+  { id: "sudo", desc: "Attempt superuser command." },
+  { id: "decode", desc: "Decode-reveal a random Matrix quote." },
+  {
+    id: "konami",
+    label: "Konami code",
+    desc: "<span class='output-text-small'>&uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr;BA</span> Toggles CRT mode.",
+  },
 ];
+const isEgg = (id) => EGGS.some((egg) => egg.id === id);
 
 export function getUnlockedEggs() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr.filter((id) => EGG_IDS.includes(id)) : [];
+    return Array.isArray(arr) ? arr.filter(isEgg) : [];
   } catch {
     return [];
   }
@@ -29,7 +34,7 @@ export function getUnlockedEggs() {
 
 /** Record an egg as discovered. No-op for unknown ids or already-found ones. */
 export function recordEgg(id) {
-  if (!EGG_IDS.includes(id)) return;
+  if (!isEgg(id)) return;
   const unlocked = getUnlockedEggs();
   if (unlocked.includes(id)) return;
   unlocked.push(id);

@@ -4,6 +4,7 @@
  * Imports individual command modules and aggregates them.
  */
 
+import { EGGS } from "../eggs.js";
 import aboutCommand from "./about.js";
 import askCommand from "./ask.js";
 import bluepillCommand from "./bluepill.js";
@@ -33,15 +34,7 @@ import whoamiCommand from "./whoami.js";
  * Commands that exist but must stay discoverable only by lore: excluded from
  * tab-completion and "Did you mean…?" so the easter eggs aren't spoiled.
  */
-export const HIDDEN_COMMANDS = new Set([
-  "ee",
-  "decode",
-  "sudo",
-  "wake",
-  "redpill",
-  "bluepill",
-  "nospoon",
-]);
+export const HIDDEN_COMMANDS = new Set(["ee", ...EGGS.map((egg) => egg.id).filter((id) => id !== "konami")]);
 
 /** Older names that still work. Only the new ones are offered. */
 export const ALIASES = {

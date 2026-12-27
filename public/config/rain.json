@@ -13,7 +13,6 @@
     "bloomIntensity": 0.18,
     "decayBase": 0.96,
     "headCol": "#c8ffc8",
-    "fontFamily": "MatrixA, MatrixB, 'Fira Code', monospace",
     "layers": 3,
     "layerOp": [
       1,

@@ -41,11 +41,6 @@ export const terminal = {
   },
 };
 
-// Font definitions.
-export const fonts = {
-  matrix: "'MatrixA', 'MatrixB', 'Fira Code', monospace",
-};
-
 // Loader screen settings.
 export const loader = {
   // Shown one after the other on a slow connection. A fast one skips them all.

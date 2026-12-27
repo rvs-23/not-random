@@ -15,6 +15,7 @@ import * as terminalController from "./controller/terminalController.js";
 import { initializeShortcuts } from "./controller/shortcuts.js";
 
 import { getAllCommands } from "./commands/0_index.js";
+import { contactLinks } from "./commands/contact.js";
 import { restoreRain, whyStill } from "./commands/rain.js";
 import { chosenOpacity, restoreTerm } from "./commands/term.js";
 import { load, save } from "./settings.js";
@@ -50,29 +51,14 @@ function initTitleBarDots(tc, config) {
   });
 }
 
-function hydrateNavLinks(userConfig) {
-  if (!userConfig) return;
-  const navCvLink = document.getElementById("nav-cv-link");
-  const navMediumLink = document.getElementById("nav-medium-link");
-  const linkedinLinkEl = document.getElementById("nav-linkedin-link");
-  const githubLinkEl = document.getElementById("nav-github-link");
-  const emailLinkEl = document.getElementById("nav-email-link");
-
-  if (navCvLink && userConfig.cvLink) navCvLink.href = userConfig.cvLink;
-  if (navMediumLink) {
-    if (userConfig.medium) {
-      navMediumLink.href = `https://medium.com/@${userConfig.medium}`;
-      navMediumLink.classList.remove("nav-icon--hidden");
-    } else {
-      navMediumLink.classList.add("nav-icon--hidden");
-    }
+/** Gives the icons at the bottom their addresses. Medium's stays hidden without one. */
+function hydrateNavLinks({ user, contact }) {
+  for (const { key, href } of [...contactLinks(user, contact), { key: "cv", href: user.cvLink }]) {
+    const link = document.getElementById(`nav-${key}-link`);
+    if (!link || !href) continue;
+    link.href = href;
+    link.classList.remove("nav-icon--hidden");
   }
-  if (linkedinLinkEl && userConfig.linkedin)
-    linkedinLinkEl.href = `https://www.linkedin.com/in/${userConfig.linkedin}`;
-  if (githubLinkEl && userConfig.github)
-    githubLinkEl.href = `https://github.com/${userConfig.github}`;
-  if (emailLinkEl && userConfig.email)
-    emailLinkEl.href = `mailto:${userConfig.email}`;
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -86,11 +72,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // the terminal fully usable instead of crashing the whole app on the loader.
   let rainEngine = null;
   try {
-    rainEngine = new RainEngine(
-      allData.rainConfig,
-      allData.config.fonts,
-      sentientRainPhrases,
-    );
+    rainEngine = new RainEngine(allData.rainConfig, sentientRainPhrases);
   } catch (err) {
     console.error("Rain engine disabled:", err.message);
   }
@@ -151,7 +133,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  hydrateNavLinks(allData.config.user);
+  hydrateNavLinks(allData.config);
 
   // Mobile-friendly terminal toggle via nav icon
   const navToggleTerm = document.getElementById("nav-toggle-term");

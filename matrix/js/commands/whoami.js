@@ -1,9 +1,9 @@
 import { escapeHtml } from "../utils.js";
+import { contactLines } from "./contact.js";
 
 export default function whoamiCommand(args, context) {
   const { appendToTerminal, userConfig, config } = context;
   const whoamiConfig = config.whoami;
-  const contactConfig = config.contact;
 
   let htmlOutput = "";
 
@@ -17,14 +17,7 @@ export default function whoamiCommand(args, context) {
         htmlOutput += `<div class="output-line">${escapeHtml(blockContent).replace(/\n/g, "<br/>")}</div>`;
       }
     } else if (section.useContact) {
-      // Reuse contact config for the network access section
-      contactConfig.channels.forEach((channel) => {
-        const userValue = userConfig[channel.userKey];
-        if (userValue) {
-          const displayValue = channel.isHandle ? `@${userValue}` : userValue;
-          htmlOutput += `<div class="output-line"><span class="output-line-label">${channel.label}:</span> <a href="${channel.urlPrefix}${encodeURI(userValue)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayValue)}</a></div>`;
-        }
-      });
+      htmlOutput += contactLines(context);
     } else {
       section.fields.forEach((field) => {
         const value = userConfig[field.userKey] || field.fallback;

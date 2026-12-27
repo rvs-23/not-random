@@ -1,22 +1,27 @@
 /**
  * @file matrix/js/commands/contact.js
- * Handles the 'contact' command.
+ * Handles the 'contact' command, and holds the addresses for whatever else shows them.
  */
 import { escapeHtml } from "../utils.js";
 
+/** The channels someone has filled in, each with its address and the text to show. */
+export const contactLinks = (user, { channels }) =>
+  channels
+    .filter(({ userKey }) => user[userKey])
+    .map(({ label, userKey, urlPrefix, isHandle }) => ({
+      key: userKey,
+      label,
+      href: urlPrefix + encodeURI(user[userKey]),
+      text: isHandle ? `@${user[userKey]}` : user[userKey],
+    }));
+
+export const contactLines = ({ userConfig, config }) =>
+  contactLinks(userConfig, config.contact)
+    .map(({ label, href, text }) => `<div class="output-line"><span class="output-line-label">${label}:</span> <a href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a></div>`)
+    .join("");
+
 export default function contactCommand(args, context) {
-  const { appendToTerminal, userConfig, config } = context;
-  const contactConfig = config.contact;
-
-  let contactHtml = `<div class="output-section-title"><i class="fas fa-address-book"></i> ${contactConfig.title}</div>`;
-
-  contactConfig.channels.forEach((channel) => {
-    const userValue = userConfig[channel.userKey];
-    if (userValue) {
-      const displayValue = channel.isHandle ? `@${userValue}` : userValue;
-      contactHtml += `<div class="output-line"><span class="output-line-label">${channel.label}:</span> <a href="${channel.urlPrefix}${encodeURI(userValue)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayValue)}</a></div>`;
-    }
-  });
-
-  appendToTerminal(`<div class="output-section">${contactHtml}</div>`);
+  context.appendToTerminal(
+    `<div class="output-section"><div class="output-section-title"><i class="fas fa-address-book"></i> ${context.config.contact.title}</div>${contactLines(context)}</div>`,
+  );
 }

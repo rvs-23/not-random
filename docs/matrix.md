@@ -79,7 +79,7 @@ A few commands are hidden: they work when typed in full but are left out of `hel
 3. **List it.** Add it to a group in `help` in [`matrix/js/config/index.js`](../matrix/js/config/index.js).
 4. **Document it.** Add a manual entry to [`public/config/content/manPages.json`](../public/config/content/manPages.json).
 
-`npm test` fails until steps 2 to 4 agree: every visible command needs a help line and a man page, and neither may name a command that does not exist. A command meant to stay secret goes in `HIDDEN_COMMANDS` instead of `help`.
+`npm test` fails until steps 2 to 4 agree: every visible command needs a help line and a man page, and neither may name a command that does not exist. A command meant to stay secret goes in `EGGS` in [`eggs.js`](../matrix/js/eggs.js) instead of `help`.
 
 Escape anything that came from data or from the visitor with `escapeHtml` from `matrix/js/utils.js` before printing it.
 

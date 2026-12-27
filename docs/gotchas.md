@@ -67,7 +67,7 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **100% opacity could come back as 1%.** The saved value is a share, 0 to 1. What a visitor types is a percentage. Read each its own way.
 
-**Hidden commands gave themselves away** in Tab completion, in "did you mean" and in the manuals. They are listed once, in `HIDDEN_COMMANDS`, and whatever suggests a command leaves those out.
+**Hidden commands gave themselves away** in Tab completion, in "did you mean" and in the manuals. They are listed once, in `EGGS`, and whatever suggests a command leaves those out.
 
 **The page without JavaScript still showed the terminal.** The build moves the stylesheet below the `<noscript>` styles, so those need `!important`.
 
