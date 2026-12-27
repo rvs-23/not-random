@@ -15,31 +15,13 @@ Behind another door, at `/matrix/`, the same person is a command line over the d
 Two halves share one repo, one build and one deploy, and no page code.
 
 ```mermaid
-flowchart TB
-    subgraph source["What gets edited"]
-        content["<b>content/</b><br/>timeline.json, walkthroughs, figures"]
-        matrix["<b>matrix/</b> and <b>public/config/</b><br/>the terminal: code, words, rain settings"]
-    end
-
-    subgraph build["npm run build"]
-        portfolio["<b>portfolio/</b><br/>checks the content, writes finished HTML"]
-        vite["<b>Vite</b><br/>bundles scripts, styles and fonts"]
-        check["<b>tests/check-dist.mjs</b><br/>stops a broken build"]
-    end
-
-    host["<b>Cloudflare Pages</b><br/>serves dist/ as plain files"]
-
-    subgraph browser["In the browser"]
-        pages["<b>The portfolio</b><br/>complete without JavaScript;<br/>portfolio/client/ adds what moves"]
-        terminal["<b>The terminal</b><br/>commands, and the rain on a canvas"]
-    end
-
-    content --> portfolio --> vite
-    matrix --> vite
-    vite --> check --> host
-    host --> pages
-    host --> terminal
-    portfolio -. "paper.json: which pages exist" .-> terminal
+flowchart LR
+    content["<b>content/</b><br/>what the site says"] --> portfolio["<b>portfolio/</b><br/>checks it, writes<br/>the pages"]
+    matrix["<b>matrix/</b><br/>the terminal's code<br/>and words"] --> vite
+    portfolio --> vite["<b>Vite</b><br/>bundles it all, then<br/>a last check"]
+    vite --> host["<b>Cloudflare</b><br/>serves plain files"]
+    host --> pages["<b>rvs23.dev</b><br/>the portfolio"]
+    host --> terminal["<b>rvs23.dev/matrix</b><br/>the terminal"]
 ```
 
 - **Only files.** No server and no database, so there is nothing to keep running.
