@@ -315,6 +315,12 @@ describe("ask", () => {
     expect(ask("guitar")).toMatch(/data-run="hobbies"/);
   });
 
+  it("reads a short form like the long one", () => {
+    for (const line of ["what's docker", "what’s docker", "don't you know docker"]) expect(ask(line), line).toBe(ask("docker"));
+    expect(ask("what's python")).toMatch(/Python.*skill, in Languages/);
+    expect(ask("who're you")).toBe("whoami");
+  });
+
   it("every skill it points to can be opened", () => {
     const { skilltree } = getAllCommands();
     for (const word of ["python", "numpy", "learning", "docker", "git", "stanford"]) {

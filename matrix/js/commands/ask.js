@@ -18,8 +18,9 @@ const FILLER = new Set(
     "will with would you your").split(" "),
 );
 
+/** Without short endings, so "what's docker" is asked as "what docker", and "don't" as "do". */
 const wordsOf = (/** @type {string} */ text) =>
-  text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  text.toLowerCase().replace(/n?['’](?:s|t|re|m|ll|d|ve)\b/g, "").split(/[^a-z0-9]+/).filter(Boolean);
 
 /**
  * The route with the most keywords in the question. Only whole words count, or
