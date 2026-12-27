@@ -26,6 +26,7 @@ const EXTRAS = {
   themefall: "A new theme comes down with the rain.",
   focus: "The rain dims around the terminal while you type.",
   ripple: "Enter lets a drop fall somewhere in the rain.",
+  startempty: "The rain starts with one drop on an empty screen, and fills it.",
 };
 
 /** What can be turned on and off, as `rain` lists it. */
@@ -93,6 +94,7 @@ const extra = (/** @type {keyof typeof EXTRAS} */ name) => (/** @type {string | 
   const on = typed === undefined ? !rain.extras.has(name) : typed === "on";
   if (on && !rain.falling) return standingStill(`no ${name} to see`, rain);
   rain.setExtra(name, on);
+  if (name === "startempty" && on) void rain.start();
   remember(rain);
   const next = name === "themefall" ? `Pick a ${runLink("theme")} to see it.` : "";
   const label = name[0].toUpperCase() + name.slice(1);
@@ -227,6 +229,7 @@ const PARTS = {
   themefall: extra("themefall"),
   focus: extra("focus"),
   ripple: extra("ripple"),
+  startempty: extra("startempty"),
 
   reset(_typed, rain) {
     rain.resetToDefaults();

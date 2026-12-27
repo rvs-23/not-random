@@ -134,9 +134,18 @@ describe("rain", () => {
     expect(load("extras")).toBeNull();
   });
 
+  it("shows `startempty` at once when it is turned on, and not when it is turned off", () => {
+    const rainEngine = fakeRain();
+    rainEngine.start = vi.fn();
+    expect(run(rainCommand, "startempty on", { rainEngine })).toMatch(/Startempty on/);
+    expect(rainEngine.start).toHaveBeenCalledTimes(1);
+    run(rainCommand, "startempty off", { rainEngine });
+    expect(rainEngine.start).toHaveBeenCalledTimes(1);
+  });
+
   it("says why an extra can't be seen when the rain stands still", () => {
     const rainEngine = calmRain();
-    for (const name of ["themefall", "focus", "ripple"]) {
+    for (const name of ["themefall", "focus", "ripple", "startempty"]) {
       expect(run(rainCommand, name, { rainEngine }), name).toMatch(/standing still/);
       expect(run(rainCommand, `${name} off`, { rainEngine }), name).not.toMatch(/output-error/);
     }

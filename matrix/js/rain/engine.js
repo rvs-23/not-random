@@ -68,7 +68,7 @@ export default class RainEngine {
 
     this._swell = { start: -Infinity, ms: SWELL_MS, tint: "" };
 
-    /** What the visitor turned on. @type {Set<"themefall" | "focus" | "ripple">} */
+    /** What the visitor turned on. @type {Set<"themefall" | "focus" | "ripple" | "startempty">} */
     this.extras = new Set();
     /** The last theme's glyphs, until the rain lit in them has faded. @type {GlyphSprites | null} */
     this.before = null;
@@ -260,6 +260,7 @@ export default class RainEngine {
       config: this.activeConfig,
       glyphs: this.glyphs,
       phrases: this.sentientPhrases,
+      empty: this.extras.has("startempty") && this.falling, // a still picture would stay empty
     });
     this.field.time = this.clock.time;
     this.field.onFall = (stream) => this.sound.fall(stream, this.field);

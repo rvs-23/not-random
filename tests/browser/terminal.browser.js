@@ -37,6 +37,25 @@ const light = (page, x, y) =>
     [x, y],
   );
 
+test("`rain startempty` starts the next visit with one drop, and fills the screen", async ({ page }) => {
+  await open(page);
+  await type(page, "rain startempty on");
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+  await page.reload();
+  await expect(page.locator("#loading-screen")).toHaveClass(/hidden/);
+  const brightness = () =>
+    page.locator("#matrix-canvas").evaluate((canvas) => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      let sum = 0;
+      for (let i = 1; i < data.length; i += 4) sum += data[i];
+      return sum / (data.length / 4);
+    });
+  await page.clock.runFor(700);
+  const early = await brightness();
+  await page.clock.runFor(7500);
+  expect(await brightness()).toBeGreaterThan(early * 10);
+});
+
 test("the rain waits for a slow stylesheet", async ({ page }) => {
   await page.route("**/*.css", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 600));

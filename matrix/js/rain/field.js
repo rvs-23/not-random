@@ -8,6 +8,9 @@
 /** The light fades in steps this far apart, 30 a second. */
 const DECAY_INTERVAL_MS = 33;
 
+/** On an empty screen the first stream has this much of its fall to itself. */
+const ALONE = 0.25;
+
 /** A light falling down one column. It lights the cells it passes, or wipes them. */
 class Stream {
   constructor(colIndex, rows, config, glyphs, sentientPhrases, random) {
@@ -164,14 +167,16 @@ class Stream {
 /** A grid of cells and the streams that light them. It moves only when `tick` is called. */
 export class RainField {
   /**
-   * @param {{ config: any, glyphs: string, phrases?: string[], random?: () => number }} options
+   * @param {{ config: any, glyphs: string, phrases?: string[], random?: () => number, empty?: boolean }} options
    *   `config` is read live, so `rain gravity` acts at once. The same `random` makes the same rain.
+   *   An `empty` field starts dark, with one stream in the middle, and then fills up.
    */
-  constructor({ config, glyphs, phrases = [], random = Math.random }) {
+  constructor({ config, glyphs, phrases = [], random = Math.random, empty = false }) {
     this.config = config;
     this.glyphs = glyphs;
     this.phrases = phrases;
     this.random = random;
+    this.empty = empty;
     this.cols = 0;
     this.rows = 0;
     this.time = 0;
@@ -223,7 +228,7 @@ export class RainField {
     this.#addColumns(before);
   }
 
-  /** Fill the columns from `first` to the right edge, already mid-rain. */
+  /** Fill the columns from `first` to the right edge, already mid-rain unless the field is still `empty`. */
   #addColumns(first) {
     const added = [];
     const newStream = (col) =>
@@ -243,6 +248,11 @@ export class RainField {
       }
     }
     this.streams.push(...added);
+    if (this.empty) {
+      this.empty = false;
+      this.#takeTurns(added);
+      return;
+    }
 
     // Heads spread out, trails already lit: the first picture is full of rain.
     const decayBase = this.config.decayBase;
@@ -265,6 +275,31 @@ export class RainField {
         }
       }
     }
+  }
+
+  /** One bright stream falls down the middle. The others wait above the top, and follow no closer than in full rain. */
+  #takeTurns(streams) {
+    const { speed, minTrail, maxTrail, layerOp } = this.config;
+    const fallMs = speed * (this.rows + (minTrail + maxTrail) / 2);
+    const fromMiddle = (s) => Math.abs(s.col - this.cols / 2);
+    const [first] = streams
+      .filter((s) => !s.del && !s.isSentient)
+      .sort((a, b) => fromMiddle(a) - fromMiddle(b));
+    if (first) first.opacity = Math.max(...(layerOp ?? [1]));
+
+    // Streams that wipe have nothing to wipe yet, so they come last.
+    const others = streams
+      .filter((s) => s !== first)
+      .map((stream) => ({ stream, place: stream.del ? 1 : this.random() }))
+      .sort((a, b) => a.place - b.place);
+    for (const s of streams) {
+      s.head = -1;
+      s.lastUpdate = this.time;
+    }
+    others.forEach(({ stream }, i) => {
+      const turn = i / others.length;
+      stream.lastUpdate += fallMs * (ALONE + Math.sqrt(turn * (turn + 1)));
+    });
   }
 
   /** Finish every change of character, for a picture: halfway is a smudge. */
