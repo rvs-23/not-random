@@ -25,7 +25,7 @@ const SWELL_MS = 850;
 const FONT_WAIT_MS = 1500;
 
 export default class RainEngine {
-  constructor(rainConfig, fontConfig, sentientPhrases = []) {
+  constructor(rainConfig, sentientPhrases = []) {
     // Fail loud-but-clear if rain.json never loaded (404 / offline / bad JSON):
     // dataLoader returns {} on failure, which would otherwise blow up below with
     // a cryptic "cannot set property of undefined". The caller catches this and
@@ -45,10 +45,8 @@ export default class RainEngine {
     this.ctx = this.canvas?.getContext("2d");
     // Defensive copy — never mutate the shared parsed-JSON object in place.
     this.defaultConfig = { ...rainConfig.defaultConfig };
-    this.glyphs = "01";
     this.presets = rainConfig.presets || {};
     this.validationRules = rainConfig.validationRules || {};
-    this.defaultConfig.fontFamily = fontConfig.matrix;
     this.activeConfig = { ...this.defaultConfig };
     this.activePresetName = "default";
     this.fontSets = rainConfig.fontSets || {};
@@ -58,15 +56,7 @@ export default class RainEngine {
     // (blank font, NaN rain) into a loud boot error that main.js catches.
     this._validateConfig();
 
-    // Default to the classic 1999 katakana set (combined/resurrections opt-in
-    // via `rain font`).
-    const defaultFontSet = this.fontSets.classic;
-    if (defaultFontSet) {
-      this.glyphs = defaultFontSet.glyphs;
-      this.activeConfig.fontFamily = defaultFontSet.fontFamily;
-      this.defaultConfig.fontFamily = defaultFontSet.fontFamily;
-    }
-    this.activeFontSet = "classic";
+    this._useFontSet("classic");
     /** The rain itself. Null until setup(). @type {RainField | null} */
     this.field = null;
     this.animationId = null;
@@ -181,6 +171,7 @@ export default class RainEngine {
       fail(`defaultConfig.font must be a positive number, got ${this.defaultConfig.font}`);
     }
 
+    if (!this.fontSets.classic) fail("fontSets has no 'classic'");
     for (const [name, set] of Object.entries(this.fontSets)) {
       if (typeof set.glyphs !== "string" || set.glyphs.length === 0) {
         fail(`fontSet '${name}' has empty or missing glyphs`);
@@ -472,14 +463,7 @@ export default class RainEngine {
     this.torchRadiusUser = null; // and its custom radius
     this.extras.clear();
     this.motion = null;
-    // Factory reset also restores the default (classic) font set so glyphs and
-    // fontFamily can't be left desynced by an earlier `rain font` switch.
-    const classic = this.fontSets.classic;
-    if (classic) {
-      this.glyphs = classic.glyphs;
-      this.activeConfig.fontFamily = classic.fontFamily;
-      this.activeFontSet = "classic";
-    }
+    this._useFontSet("classic");
     void this.start();
     return { success: true, message: "Rain reset to defaults." };
   }
@@ -500,10 +484,9 @@ export default class RainEngine {
       // Presets are self-contained — every preset carries its full config, so
       // use it directly with NO inheritance from defaultConfig (tuning the
       // default can never leak into a preset). Colours come from refreshColors()
-      // (theme) and the font set (glyphs + fontFamily) is owned by setFontSet.
+      // (theme) and the font from the set in use.
       this.activeConfig = { ...config };
-      const activeSet = this.fontSets[this.activeFontSet];
-      if (activeSet) this.activeConfig.fontFamily = activeSet.fontFamily;
+      this._useFontSet(this.activeFontSet);
       this.activePresetName = presetName;
       this.sound.follow(presetName);
 
@@ -627,6 +610,14 @@ export default class RainEngine {
     this.before = null;
   }
 
+  /** The glyphs and their font, which only fit together. Call it whenever `activeConfig` is replaced. */
+  _useFontSet(name) {
+    const { glyphs, fontFamily } = this.fontSets[name];
+    this.glyphs = glyphs;
+    this.activeConfig.fontFamily = fontFamily;
+    this.activeFontSet = name;
+  }
+
   /**
    * Switch the glyph set and font used by the rain.
    * @param {string} name - Font set key: "classic", "resurrections", or "combined"
@@ -641,9 +632,7 @@ export default class RainEngine {
       };
     }
 
-    this.glyphs = fontSet.glyphs;
-    this.activeConfig.fontFamily = fontSet.fontFamily;
-    this.activeFontSet = name;
+    this._useFontSet(name);
     void this.start();
 
     return {

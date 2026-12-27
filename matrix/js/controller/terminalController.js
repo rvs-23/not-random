@@ -24,13 +24,9 @@ const state = {
   history: { entries: [], index: 0, draft: "" },
   terminal: { visible: true, opacity: 0.8 },
   lastCommand: null, // the echoed line of the last command run
-  autocomplete: {
-    prefix: "",
-    suggestions: [],
-    index: 0,
-    commands: [],
-    lastApplied: "",
-  },
+  // Tab: the command names it offers, the matches for what was typed, which
+  // comes next, and the line it last wrote.
+  completion: { names: [], matches: [], next: 0, wrote: null },
   config: { user: { userName: "User" }, welcomeMsg: "Welcome!" },
   commands: {},
   getContext: () => ({}),
@@ -59,7 +55,7 @@ export function initializeTerminalController(
   state.getContext = commandContextFunc;
 
   // Tab offers neither the hidden easter eggs nor the older names.
-  state.autocomplete.commands = Object.keys(state.commands)
+  state.completion.names = Object.keys(state.commands)
     .filter((cmd) => !HIDDEN_COMMANDS.has(cmd) && !own(ALIASES, cmd))
     .sort();
 
@@ -77,17 +73,7 @@ export function initializeTerminalController(
     state.elements.input.addEventListener("keydown", handleCommandInputKeydown);
     state.elements.input.addEventListener("input", () => {
       state.getContext().rainEngine?.hush(state.elements.container);
-      if (
-        state.elements.input.value !== state.autocomplete.prefix &&
-        !state.elements.input.value.startsWith(
-          state.autocomplete.prefix.split(" ")[0] || "",
-        )
-      ) {
-        state.autocomplete.prefix = "";
-        state.autocomplete.suggestions = [];
-        state.autocomplete.index = 0;
-        state.autocomplete.lastApplied = "";
-      }
+      state.completion.wrote = null;
     });
   }
   // Names in the output that run when tapped (print.js).
@@ -179,11 +165,7 @@ function submitCommand(fullCommandText, remember = true) {
 export function runCommand(text, { remember = true } = {}) {
   const trimmed = (text || "").trim();
   if (!trimmed) return;
-  if (state.elements.input) state.elements.input.value = "";
-  state.autocomplete.prefix = "";
-  state.autocomplete.suggestions = [];
-  state.autocomplete.index = 0;
-  state.autocomplete.lastApplied = "";
+  setInput("");
   submitCommand(trimmed, remember);
   focusInput();
 }
@@ -237,180 +219,65 @@ function handleCommandInputKeydown(e) {
   if (e.key === "Tab") {
     // Nothing to complete, or going back: Tab moves on, as on any page.
     if (e.shiftKey || !state.elements.input.value) return;
-    if (state.elements.input.disabled || handleAutocomplete()) e.preventDefault();
+    if (state.elements.input.disabled || complete()) e.preventDefault();
     return;
-  }
-
-  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") {
-    if (
-      state.elements.input.value !== state.autocomplete.prefix.split(" ")[0] &&
-      !state.autocomplete.suggestions.includes(state.elements.input.value)
-    ) {
-      state.autocomplete.prefix = "";
-      state.autocomplete.suggestions = [];
-      state.autocomplete.index = 0;
-      state.autocomplete.lastApplied = "";
-    }
   }
 
   if (e.key === "Enter") {
     e.preventDefault();
     if (state.elements.input.disabled) return;
     const fullCommandText = state.elements.input.value.trim();
-    state.elements.input.value = "";
-
-    state.autocomplete.prefix = "";
-    state.autocomplete.suggestions = [];
-    state.autocomplete.index = 0;
-    state.autocomplete.lastApplied = "";
-
+    setInput("");
     submitCommand(fullCommandText);
-  } else if (e.key === "ArrowUp") {
+  } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
     e.preventDefault();
-    if (state.history.entries.length > 0) {
-      if (state.history.index === state.history.entries.length) {
-        state.history.draft = state.elements.input.value;
-      }
-      state.history.index = Math.max(0, state.history.index - 1);
-      state.elements.input.value = state.history.entries[state.history.index] || "";
-      setTimeout(
-        () =>
-          state.elements.input.setSelectionRange(
-            state.elements.input.value.length,
-            state.elements.input.value.length,
-          ),
-        0,
-      );
-    }
-    state.autocomplete.prefix = "";
-    state.autocomplete.suggestions = [];
-    state.autocomplete.index = 0;
-    state.autocomplete.lastApplied = "";
-  } else if (e.key === "ArrowDown") {
-    e.preventDefault();
-    if (state.history.index < state.history.entries.length - 1) {
-      state.history.index++;
-      state.elements.input.value = state.history.entries[state.history.index];
-    } else if (state.history.index < state.history.entries.length) {
-      state.history.index = state.history.entries.length;
-      state.elements.input.value = state.history.draft;
-    }
-    setTimeout(
-      () =>
-        state.elements.input.setSelectionRange(
-          state.elements.input.value.length,
-          state.elements.input.value.length,
-        ),
-      0,
-    );
-    state.autocomplete.prefix = "";
-    state.autocomplete.suggestions = [];
-    state.autocomplete.index = 0;
-    state.autocomplete.lastApplied = "";
+    walkHistory(e.key === "ArrowUp" ? -1 : 1);
   }
 }
 
-/** @returns {boolean} Whether there was anything to complete. */
-function handleAutocomplete() {
-  const currentFullInput = state.elements.input.value;
+/** Replaces the line. What Tab was offering belonged to the old one. */
+function setInput(text) {
+  state.elements.input.value = text;
+  state.completion.wrote = null;
+}
 
-  // A prior Tab writes a completion straight into input.value, which doesn't
-  // fire the 'input' listener (only real typing does), so lastApplied still
-  // matches here. Treat this as "keep cycling" instead of recomputing —
-  // otherwise the applied text gets reinterpreted as a brand-new prefix and
-  // the match list collapses to just itself, locking autocomplete on one word.
-  if (
-    currentFullInput === state.autocomplete.lastApplied &&
-    state.autocomplete.suggestions.length > 0
-  ) {
-    const baseCommand = currentFullInput.includes(" ")
-      ? currentFullInput.substring(0, currentFullInput.lastIndexOf(" ") + 1)
-      : "";
-    const suggestion =
-      baseCommand +
-      state.autocomplete.suggestions[
-        state.autocomplete.index % state.autocomplete.suggestions.length
-      ];
-    state.elements.input.value = suggestion;
-    state.autocomplete.lastApplied = suggestion;
-    state.autocomplete.index++;
-    return true;
+/** A line back or forward. After the newest comes the one not sent yet. */
+function walkHistory(step) {
+  const { history } = state;
+  const { input } = state.elements;
+  const last = history.entries.length;
+  if (history.index === last) history.draft = input.value;
+  history.index = Math.min(last, Math.max(0, history.index + step));
+  setInput(history.entries[history.index] ?? history.draft);
+  setTimeout(() => input.setSelectionRange(input.value.length, input.value.length), 0);
+}
+
+/** What the last word of a line could become. */
+function completionsFor(line) {
+  const words = line.toLowerCase().split(" ");
+  const typed = words[words.length - 1];
+  let names = [];
+  if (words.length === 1) names = state.completion.names;
+  else if (own(state.commands, words[0])) names = getArgumentSuggestions(words[0], state.getContext(), line);
+  return names.filter((name) => name.startsWith(typed));
+}
+
+/**
+ * Completes the word being typed. Pressed again, it goes on to the next match.
+ * @returns {boolean} Whether there was anything to complete.
+ */
+function complete() {
+  const { completion } = state;
+  const { input } = state.elements;
+  if (input.value !== completion.wrote) {
+    completion.matches = completionsFor(input.value);
+    completion.next = 0;
   }
-
-  const parts = currentFullInput.split(" ");
-  const currentTypingPart =
-    parts.length > 1 && !currentFullInput.endsWith(" ")
-      ? parts.pop()
-      : parts.length === 1
-        ? parts[0]
-        : "";
-
-  if (
-    currentFullInput !== state.autocomplete.prefix ||
-    (currentFullInput.endsWith(" ") &&
-      state.autocomplete.prefix !== currentFullInput)
-  ) {
-    state.autocomplete.index = 0;
-    state.autocomplete.prefix = currentFullInput;
-    state.autocomplete.lastApplied = "";
-
-    const commandNamePart = currentFullInput.split(" ")[0].toLowerCase();
-    if (
-      currentFullInput.includes(" ") &&
-      own(state.commands, commandNamePart)
-    ) {
-      // Argument completion — also mid-word ("rain preset c" + Tab), not only
-      // after a trailing space. Pre-filtering by the partly-typed word keeps
-      // Tab-cycling on actual matches instead of the whole argument list.
-      const context = state.getContext();
-      let suggestions = getArgumentSuggestions(
-        commandNamePart,
-        context,
-        currentFullInput,
-      );
-      if (currentTypingPart) {
-        const typed = currentTypingPart.toLowerCase();
-        suggestions = suggestions.filter((s) => s.startsWith(typed));
-      }
-      state.autocomplete.suggestions = suggestions;
-    } else if (!currentFullInput.includes(" ")) {
-      state.autocomplete.suggestions = state.autocomplete.commands.filter((cmd) =>
-        cmd.startsWith(currentFullInput.toLowerCase()),
-      );
-    } else {
-      state.autocomplete.suggestions = [];
-    }
-  }
-
-  if (state.autocomplete.suggestions.length > 0) {
-    let suggestion;
-    const pick =
-      state.autocomplete.suggestions[
-        state.autocomplete.index % state.autocomplete.suggestions.length
-      ];
-    if (!currentFullInput.includes(" ")) {
-      suggestion = pick;
-    } else {
-      // Argument position: suggestions are already filtered to the typed part,
-      // so completing is always "everything up to the last space" + the pick.
-      const baseCommand = currentFullInput.substring(
-        0,
-        currentFullInput.lastIndexOf(" ") + 1,
-      );
-      suggestion = baseCommand + pick;
-    }
-
-    if (suggestion) {
-      state.elements.input.value = suggestion;
-      state.autocomplete.lastApplied = suggestion;
-      state.autocomplete.index++;
-    }
-    return true;
-  }
-  state.autocomplete.index = 0;
-  state.autocomplete.prefix = currentFullInput;
-  state.autocomplete.lastApplied = "";
-  return false;
+  const { matches } = completion;
+  if (!matches.length) return false;
+  const before = input.value.slice(0, input.value.lastIndexOf(" ") + 1);
+  input.value = completion.wrote = before + matches[completion.next++ % matches.length];
+  return true;
 }
 
 // Exported for the contract smoke test — pure function of (command, context, input).

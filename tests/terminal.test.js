@@ -209,6 +209,44 @@ describe("Konami code", () => {
   });
 });
 
+describe("Tab", () => {
+  const type = (text) => {
+    input.value = text;
+    input.fire("input");
+  };
+  const tab = () => {
+    const { event, input: send } = press("Tab");
+    send();
+    return event.preventDefault.mock.calls.length ? input.value : null;
+  };
+
+  it("completes a command, then goes through the others", () => {
+    type("r");
+    expect([tab(), tab(), tab()]).toEqual(["rain", "reset", "rain"]);
+  });
+
+  it("completes the last word only", () => {
+    type("term fontsize ");
+    expect([tab(), tab()]).toEqual(["term fontsize small", "term fontsize default"]);
+    type("TERM f");
+    expect(tab()).toBe("TERM fontsize");
+  });
+
+  it("starts again when a word is typed, even the one it wrote", () => {
+    type("r");
+    expect(tab()).toBe("rain");
+    type("rain");
+    expect(tab()).toBe("rain");
+  });
+
+  it("moves on through the page when there is nothing to complete", () => {
+    for (const text of ["", "xyz", "wak", "clear ", "constructor "]) {
+      type(text);
+      expect(tab(), text).toBeNull();
+    }
+  });
+});
+
 describe("history and output", () => {
   const enter = (line) => {
     input.value = line;
@@ -226,6 +264,17 @@ describe("history and output", () => {
     await vi.runAllTimersAsync();
     expect(lines()).toContain("about");
     expect([up(), up()]).toEqual(["what have you built", "theme"]);
+  });
+
+  it("keeps the line you had not sent yet", () => {
+    enter("theme");
+    input.value = "rain pre";
+    expect(up()).toBe("theme");
+    press("ArrowDown").input();
+    expect(input.value).toBe("rain pre");
+    press("ArrowDown").input();
+    expect(input.value).toBe("rain pre");
+    input.value = "";
   });
 
   it("keeps the newest 300 blocks", () => {

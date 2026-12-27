@@ -121,7 +121,7 @@ describe("the engine", () => {
     const engine = Object.assign(Object.create(RainEngine.prototype), {
       presets: rainJson.presets,
       fontSets: rainJson.fontSets,
-      defaultConfig: { ...rainJson.defaultConfig, fontFamily: rainJson.fontSets.classic.fontFamily },
+      defaultConfig: rainJson.defaultConfig,
       activeFontSet: "combined",
       activePresetName: "storm",
       extras: new Set(["ripple"]),
