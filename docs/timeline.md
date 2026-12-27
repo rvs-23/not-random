@@ -42,7 +42,7 @@ Everything comes from files in `content/`. The code in `portfolio/` reads them, 
 ```mermaid
 flowchart LR
     me["content/me.md"] --> load["Load and validate<br/>(content.js)"]
-    md["content/entries/*.md<br/>content/notes/*.md"] --> load
+    md["content/entries/&lt;chapter&gt;/*.md<br/>content/notes/*.md"] --> load
     load --> render["Render HTML<br/>(templates.js, markdown.js)"]
     render --> out[".generated/build/ (generated)"]
     out --> vite["Vite build"]
@@ -52,6 +52,8 @@ flowchart LR
 ## Add or change an entry
 
 Every dated thing is one file in [`content/entries/`](../content/entries/): its facts at the top, in YAML between two `---` lines. The page sorts by `start`.
+
+The folders are the chapters of the home page: a job or a degree, with what else began in that time. The page works the chapters out from the dates, and `npm test` fails if a file sits in another folder than its chapter.
 
 ```markdown
 ---
@@ -88,7 +90,7 @@ The header comes from [`content/me.md`](../content/me.md): `name`, `motto`, `lin
 | `title` | yes | The entry's name. |
 | `summary` | yes | One line. |
 | `subtitle` | no | The line under the title on the entry's own page. Without it, that page shows the summary. |
-| `logo` | no | A file in `content/logos/` (`.svg` or `.png`). Shown beside the entry. |
+| `logo` | no | A file in `content/logos/`: an `.svg`, or else a `.webp` or `.png` of 144 pixels. Say where it comes from in `SOURCES.txt`. Shown beside the entry. |
 | `icon` | no | A file in `content/icons/`, named without `.svg`. Used when there is no logo. |
 | `skills` | no | A list. Shown for jobs and degrees, and on the walkthrough page. Some have an icon, from the list in [`icons.js`](../portfolio/icons.js). |
 | `walkthrough` | no | An `https://` article elsewhere. For a page on this site, [write it below the facts](#write-a-walkthrough). |
@@ -124,10 +126,10 @@ Standard Markdown with tables and footnotes, plus a small set of extras. What is
 | `:::note`, `:::tip`, `:::warning` | A ruled callout |
 | `:::epigraph` | A large italic quotation |
 | `[RAG]{.smallcaps}` | Small capitals |
-| `![Caption](figures/rain.svg)` alone in a paragraph | A numbered figure with the SVG inlined |
+| `![Caption](../../figures/rain.svg)` alone in a paragraph | A numbered figure with the SVG inlined. The path starts at the file, so GitHub shows it too |
 | A `mermaid` block with a `flowchart` that doesn't branch | A pipeline figure in the page's own style. A line `%% caption: …` in it becomes the caption |
 
-Not allowed: raw HTML, unknown `:::` blocks, images that are not `figures/*.svg`, images inside a sentence, and links that are not `http(s)`, `mailto:`, `#anchor` or root-relative. On a walkthrough or a note with its own page, each heading can be linked to by its words: `## How it works` is `#how-it-works`.
+Not allowed: raw HTML, unknown `:::` blocks, images that are not an SVG in `content/figures/`, images inside a sentence, and links that are not `http(s)`, `mailto:`, `#anchor` or root-relative. On a walkthrough or a note with its own page, each heading can be linked to by its words: `## How it works` is `#how-it-works`.
 
 ## Figures
 
@@ -163,7 +165,7 @@ Mark anything unfinished with `draft: true`: an entry with its walkthrough, a no
 1. **Load and validate.** [`content.js`](../portfolio/content.js) reads `me.md`, the entries and the notes, checks every field, and lists the mistakes of all files at once.
 2. **Render.** [`home.js`](../portfolio/home.js), [`fretboard.js`](../portfolio/fretboard.js) and [`templates.js`](../portfolio/templates.js) build the pages as template strings, from the pieces in [`parts.js`](../portfolio/parts.js). [`timeview.js`](../portfolio/timeview.js) works out the chapters and year rows. [`markdown.js`](../portfolio/markdown.js) turns Markdown into HTML through unified, remark and rehype; [`figures.js`](../portfolio/figures.js) draws pipeline figures.
 3. **Write.** The plugin writes the pages, and a `404.html`, to `.generated/build/` at the repo root (`.generated/dev/` for the dev server, so a build never disturbs a running one). Git ignores both folders. Each run wipes its own first, so a deleted page cannot linger.
-4. **Bundle.** The plugin hands the pages to Vite, which puts a fingerprint in the name of each CSS, script, font and logo file. Then the plugin moves each page to the site root and adds `feed.xml`, `_redirects`, `config/content/paper.json` (the index the terminal's `about` and `notes` commands read) and, except in preview, `sitemap.xml` and `robots.txt`.
+4. **Bundle.** The plugin hands the pages to Vite, which puts a fingerprint in the name of each CSS, script, font and logo file. Then the plugin moves each page to the site root and adds `feed.xml`, `_redirects` and, except in preview, `sitemap.xml` and `robots.txt`.
 
 In dev, the plugin answers `/` and `/<slug>/` with the files in `.generated/dev/`, and writes them again when anything in `content/` or `portfolio/` changes.
 
@@ -171,7 +173,7 @@ In dev, the plugin answers `/` and `/<slug>/` with the files in `.generated/dev/
 
 | To change | Edit |
 |---|---|
-| What an entry or its walkthrough says | `content/entries/<name>.md` |
+| What an entry or its walkthrough says | `content/entries/<chapter>/<name>.md` |
 | The header and the links | `content/me.md` |
 | How chapters and years are worked out | `portfolio/timeview.js` |
 | The HTML of the home page, or of the fretboard | `portfolio/home.js`, `portfolio/fretboard.js` |

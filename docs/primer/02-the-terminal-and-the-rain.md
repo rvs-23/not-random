@@ -22,7 +22,7 @@ import { getAllCommands } from "./commands/0_index.js";
 ```
 matrix/js/
   main.js                     Entry point: boots everything (below)
-  config/index.js             Static config: user details, help, themes, text sizes
+  config/index.js             Static config: help, themes, text sizes, and the words from content/
   utils.js                    Small shared helpers (escaping HTML, fuzzy match)
   print.js                    The shapes a command prints in: titles, lists, errors
   settings.js                 What is remembered for the next visit

@@ -24,7 +24,7 @@ The Matrix terminal is the other half of this site, and it used to be the front 
 
 The obvious way to draw falling code is to move letters down the screen. The film does something else, and so does this site: the letters stay put, and the *light* moves.
 
-![Streams don't move letters. They move brightness down a fixed grid of glyphs.](figures/rain.svg)
+![Streams don't move letters. They move brightness down a fixed grid of glyphs.](../../figures/rain.svg)
 
 - **A fixed grid.** Every cell on screen holds a glyph and a brightness from 0 to 1.
 - **Streams are cursors.** Each one moves down a column, setting the cell under it to full brightness.

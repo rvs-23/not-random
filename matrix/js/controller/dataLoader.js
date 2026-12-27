@@ -59,45 +59,12 @@ async function fetchJson(url, fileNameForError) {
   }
 }
 
-/**
- * What the portfolio has to offer, or null. A missing file can come back as a page, so the type is checked.
- * @returns {Promise<{about: string, notes: {title: string, date: string, summary: string, url: string}[]} | null>}
- */
-async function fetchPaperIndex(url) {
-  try {
-    const res = await get(url);
-    if (!res.ok || !res.headers.get("content-type")?.includes("json")) return null;
-    const data = await res.json();
-    return typeof data?.about === "string" && Array.isArray(data.notes) ? data : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Never rejects: a file that failed is {}, and `paperIndex` is null. */
+/** Never rejects: a file that failed is {}. */
 export async function loadAllData() {
   const baseUrl = import.meta.env.BASE_URL;
-  const [rainConfig, skillsAsset, hobbiesAsset, manPagesAsset, paperIndex] =
-    await Promise.all([
-      fetchJson(`${baseUrl}config/rain.json`, "rain.json (public)"),
-      fetchJson(`${baseUrl}config/content/skills.json`, "skills.json (public)"),
-      fetchJson(
-        `${baseUrl}config/content/hobbies.json`,
-        "hobbies.json (public)",
-      ),
-      fetchJson(
-        `${baseUrl}config/content/manPages.json`,
-        "manPages.json (public)",
-      ),
-      fetchPaperIndex(`${baseUrl}config/content/paper.json`),
-    ]);
-
-  return {
-    config,
-    rainConfig: rainConfig || {},
-    skillsData: skillsAsset || {},
-    hobbiesData: hobbiesAsset || {},
-    manPages: manPagesAsset || {},
-    paperIndex,
-  };
+  const [rainConfig, manPages] = await Promise.all([
+    fetchJson(`${baseUrl}config/rain.json`, "rain.json (public)"),
+    fetchJson(`${baseUrl}config/content/manPages.json`, "manPages.json (public)"),
+  ]);
+  return { config, rainConfig: rainConfig || {}, manPages: manPages || {} };
 }

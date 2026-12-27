@@ -64,8 +64,7 @@ export function initializeTerminalController(
   );
 
   const plainNameArt = `<span class="ascii-name">${config.config.user.name.toUpperCase()}</span>`;
-  const welcomeText = `Type 'help' for commands. Toggle terminal: Ctrl + \\ or nav bar icon.`;
-  state.welcomeMsg = `${plainNameArt}\n${welcomeText}`;
+  state.welcomeMsg = `${plainNameArt}\n${config.config.welcome}`;
 
   if (state.elements.input) {
     state.elements.input.addEventListener("keydown", handleCommandInputKeydown);
@@ -101,7 +100,7 @@ export function initializeTerminalController(
   });
 
   displayInitialWelcomeMessage(true);
-  renderCommandChips(Boolean(config.paperIndex));
+  renderCommandChips();
   document.body.classList.remove("terminal-hidden");
 
   focusInput();
@@ -179,14 +178,11 @@ export function setInputLocked(locked) {
   if (!locked) focusInput();
 }
 
-function renderCommandChips(paperPublished = false) {
+function renderCommandChips() {
   const host = document.getElementById("command-chips");
   if (!host) return;
-  const chips = paperPublished
-    ? ["about", "whoami", "skills", "contact", "rain", "help"]
-    : ["whoami", "skills", "contact", "rain", "help"];
   host.replaceChildren();
-  for (const cmd of chips) {
+  for (const cmd of ["about", "whoami", "skills", "contact", "rain", "help"]) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "command-chip";

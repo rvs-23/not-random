@@ -1,20 +1,21 @@
 // @ts-check
 /**
  * @file matrix/js/config/index.js
- * What the terminal says and offers: the person, the texts, themes and limits.
+ * What the terminal offers and how it is laid out: commands, themes, sizes and
+ * limits. What it says about Rv comes from content/.
  */
 
+import words from "virtual:content"; // Rv's words, from content/ in the repo
+
+export const { skills, hobbies, notes, phrases, welcome } = words;
+
 export const user = {
-  name: "Rishav Sharma (Rv)",
-  title: "Data Scientist / Software Dev ",
-  github: "rvs-23",
-  linkedin: "rishav-sharma-23rvs",
-  medium: "rvs",
-  email: "23rishavsharma@gmail.com",
-  cvLink:
-    "https://drive.google.com/file/d/1Iuc5cFy34BkkRYLZPeGUOMGZNdGUOz-n/view?usp=sharing",
-  bio: "Currently working as a Data Scientist...",
-  focus: "Building intuitive digital experiences...",
+  name: words.name,
+  title: words.title,
+  bio: words.bio,
+  focus: words.focus,
+  links: words.links,
+  cvLink: words.links.find(({ icon }) => icon === "cv")?.href,
 };
 
 export const terminal = {
@@ -41,42 +42,13 @@ export const terminal = {
 };
 
 export const loader = {
-  // Shown one after the other on a slow connection. A fast one skips them all.
-  messages: [
-    "ESTABLISHING SECURE LINK...",
-    "DECRYPTING DATA STREAMS...",
-    "COMPILING THE CONSTRUCT...",
-    "REALITY MATRIX ONLINE.",
-    "WELCOME TO THE GRID.",
-  ],
+  messages: words.loading,
   matrixChars:
     "アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッンFUKZVRC0123456789!?@#$%^&*()[]{};:'\"<>,./\\|",
 };
 
-// Each `userKey` is a key of `user`; one left empty there is not shown.
 export const contact = {
   title: "CONTACT CHANNELS",
-  channels: [
-    { label: "Email", userKey: "email", urlPrefix: "mailto:" },
-    {
-      label: "LinkedIn",
-      userKey: "linkedin",
-      urlPrefix: "https://www.linkedin.com/in/",
-      isHandle: false,
-    },
-    {
-      label: "GitHub",
-      userKey: "github",
-      urlPrefix: "https://github.com/",
-      isHandle: false,
-    },
-    {
-      label: "Medium",
-      userKey: "medium",
-      urlPrefix: "https://medium.com/@",
-      isHandle: true,
-    },
-  ],
 };
 
 export const download = {
@@ -97,20 +69,7 @@ export const download = {
   },
 };
 
-export const matrixQuotes = [
-  "Wake up, {{userName}}…",
-  "The Matrix has you.",
-  "Follow the white rabbit.",
-  "Choice is an illusion created between those with power and those without.",
-  "The body cannot live without the mind.",
-  "Code is just another form of déjà-vu.",
-  "It is not the algorithm that scares them, it is the accuracy.",
-  "Wake up, the bugs in your dreams are trying to unit test your soul.",
-  "Don't think you are. Know you are. That's why you version control your skincare routine.",
-  "Free your mind.",
-  "A mind that won't question is more predictable than any ML algorithm",
-  "You are not the anomaly. You are the expected exception.",
-];
+export const matrixQuotes = words.quotes;
 
 // Their colours are in matrix/css/themes.css, as `body.theme-<name>`.
 export const themes = [
@@ -227,65 +186,3 @@ export const ask = {
   ],
   examples: ["what have you built", "how do I reach you", "python"],
 };
-
-// Phrases hidden in the rain.
-export const sentientRainPhrases = [
-  "Wake up, Neo",
-  "Follow the white rabbit",
-  "The Matrix has you",
-  "Welcome to the real world",
-  "There is no spoon",
-  "Free your mind",
-  "The One",
-  "Red pill or blue pill",
-  "Ignorance is bliss",
-  "What is real",
-  "Choice is an illusion",
-  "The desert of the real",
-  "Déjà vu",
-  "Glitch in the Matrix",
-  "Residual self image",
-  "Mr. Anderson",
-  "The Construct",
-  "Zion",
-  "The Oracle",
-  "Agent Smith",
-  "Sentinels",
-  "The Nebuchadnezzar",
-  "Reality simulation",
-  "Digital consciousness",
-  "Virtual existence",
-  "Synthetic dreams",
-  "Electric sheep",
-  "Ghost in machine",
-  "Cyber awakening",
-  "Digital prophet",
-  "Code prophecy",
-  "Binary truth",
-  "Quantum reality",
-  "Parallel universe",
-  "Alternate timeline",
-  "Temporal paradox",
-  "Causality loop",
-  "Probability matrix",
-  "Deterministic chaos",
-  "Butterfly effect",
-  "Emergence",
-  "Singularity",
-  "The answer is 42",
-  "Hello world",
-  "What if I told you",
-  "I know kung fu",
-  "Show me",
-  "Whoa",
-  "Guns. Lots of guns",
-  "Unfortunately, no one can be told what the Matrix is",
-  "You have to see it for yourself",
-  "This is your last chance",
-  "After this, there is no going back",
-  "Remember, all I'm offering is the truth",
-  "PYTHON",
-  "PYTORCH",
-  "SQL",
-  "SPARK",
-];

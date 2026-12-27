@@ -91,6 +91,6 @@ export function bodyHtml(e, ctx) {
 /** An entry's drawing, small. Decorative: the walkthrough has it with a caption. */
 export function thumbHtml(e, ctx) {
   if (!e.thumb) return "";
-  const svg = typeof e.thumb === "string" ? loadFigureSvg(ctx.figuresDir, e.thumb, `entries/${e.id}.md`) : dataFigureSvg(e.thumb);
+  const svg = typeof e.thumb === "string" ? loadFigureSvg(ctx.figuresDir, e.thumb, `${e.id}.md`) : dataFigureSvg(e.thumb);
   return `<div class="thumb" aria-hidden="true">${svg.replace("<svg", '<svg focusable="false"')}</div>`;
 }

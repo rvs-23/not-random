@@ -18,8 +18,6 @@ import { forgetAll, load, save } from "../matrix/js/settings.js";
 
 const json = (path) => JSON.parse(readFileSync(new URL(`../public/config/${path}`, import.meta.url), "utf8"));
 const rainJson = json("rain.json");
-const skillsData = json("content/skills.json");
-const hobbiesData = json("content/hobbies.json");
 
 const store = new Map();
 beforeEach(() => {
@@ -298,17 +296,15 @@ describe("loading the data", () => {
   it("goes on without a file that is missing, broken or out of reach", async () => {
     const data = await loadWith((url) => {
       if (url.includes("rain")) return reply("", { ok: false });
-      if (url.includes("skills")) return reply("{");
-      if (url.includes("hobbies")) throw new TypeError("offline");
-      return reply('{"help":{}}');
+      if (url.includes("manPages")) return reply("{");
+      throw new Error(`nothing else is fetched: ${url}`);
     });
-    expect(data).toEqual({ config, rainConfig: {}, skillsData: {}, hobbiesData: {}, manPages: { help: {} }, paperIndex: null });
+    expect(data).toEqual({ config, rainConfig: {}, manPages: {} });
   });
 
-  it("takes a page in place of the portfolio's index for no index", async () => {
-    const index = '{"about":"/","notes":[]}';
-    expect((await loadWith(() => reply(index))).paperIndex).toEqual({ about: "/", notes: [] });
-    expect((await loadWith(() => reply(index, { type: "text/html" }))).paperIndex).toBeNull();
+  it("goes on without a network", async () => {
+    expect(await loadWith(() => { throw new TypeError("offline"); })).toEqual({ config, rainConfig: {}, manPages: {} });
+    expect((await loadWith((url) => reply(url.includes("rain") ? "{" : '{"help":{}}'))).manPages).toEqual({ help: {} });
   });
 });
 
@@ -316,8 +312,6 @@ describe("ask", () => {
   const ask = (line) => {
     const ran = [];
     const html = run(askCommand, line, {
-      skillsData,
-      hobbiesData,
       commandNames: Object.keys(getAllCommands()),
       terminalController: { runCommand: (command) => ran.push(command) },
     });
@@ -352,8 +346,8 @@ describe("ask", () => {
   it("every skill it points to can be opened", () => {
     const { skilltree } = getAllCommands();
     for (const word of ["python", "numpy", "learning", "docker", "git", "stanford"]) {
-      for (const { command } of findInTrees(word, { skillsData })) {
-        const out = run(skilltree, command.replace(/^skilltree ?/, ""), { skillsData, renderTree: (n, _p, _l, lines) => lines.push(n.name) });
+      for (const { command } of findInTrees(word, { skills: config.skills, hobbies: {} })) {
+        const out = run(skilltree, command.replace(/^skilltree ?/, ""), { renderTree: (n, _p, _l, lines) => lines.push(n.name) });
         expect(out, command).not.toMatch(/output-error/);
       }
     }

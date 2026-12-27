@@ -49,7 +49,6 @@ npm run check-links  # after a build: which outside links no longer work
 | `/feed.xml` | RSS of the notes | Generated |
 | `/sitemap.xml`, `/robots.txt` | The home page, walkthroughs and notes, for search engines. Not in preview | Generated |
 | `/404.html` | Served for any unknown URL | Generated |
-| `/config/content/paper.json` | Index for the terminal's `about` and `notes` | Generated |
 | `/recruiter` | Redirects to `/` | `_redirects`, generated |
 
 [`public/_headers`](../public/_headers) sets what Cloudflare sends with every file: the security policy, and how long a browser may keep a copy. The policy allows only this site's own scripts, so an inline script, or one from elsewhere, won't run.

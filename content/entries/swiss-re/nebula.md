@@ -28,7 +28,7 @@ To price a risk, an underwriter reads about the company behind it: news, filings
 
 A language model on its own answers from what it absorbed in training, which is out of date and can't be checked. Retrieval-augmented generation (RAG) changes the order of things: first find the passages that matter, then let the model answer *only* from those passages, and cite them.
 
-![Retrieve, then answer. The model only sees the passages the search found.](figures/rag.svg)
+![Retrieve, then answer. The model only sees the passages the search found.](../../figures/rag.svg)
 
 1. **Ingest.** Documents are split into passages and turned into vectors, numbers that capture what a passage is about.
 2. **Search.** A question becomes a vector too; the closest passages are the relevant ones. This is semantic search: it matches meaning, not exact words.

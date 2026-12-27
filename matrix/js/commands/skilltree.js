@@ -6,19 +6,12 @@
 import { escapeHtml } from "../utils.js";
 
 export default function skillTreeCommand(args, context) {
-  const { appendToTerminal, skillsData, renderTree } = context;
-
-  if (!skillsData?.children?.length) {
-    appendToTerminal(
-      "<div class='output-error'>Skills data not loaded. Please check 'public/config/content/skills.json'.</div>",
-      "output-error-wrapper",
-    );
-    return;
-  }
+  const { appendToTerminal, config, renderTree } = context;
+  const { skills } = config;
 
   const pathArg = args.join(" ").trim();
-  let targetNode = skillsData;
-  let displayPath = skillsData.name || "Skills Root";
+  let targetNode = skills;
+  let displayPath = skills.name;
 
   if (pathArg) {
     const pathParts = pathArg
@@ -26,7 +19,7 @@ export default function skillTreeCommand(args, context) {
       .split(">")
       .map((p) => p.trim())
       .filter((p) => p);
-    let currentNode = skillsData;
+    let currentNode = skills;
     let currentPathForDisplayArray = [];
     let pathFound = true;
 
@@ -34,12 +27,7 @@ export default function skillTreeCommand(args, context) {
       let foundNodeInChildren = null;
       if (currentNode.children) {
         foundNodeInChildren = currentNode.children.find((child) => {
-          const nameMatch = child.name && child.name.toLowerCase() === part;
-          const aliasMatch =
-            child.aliases &&
-            Array.isArray(child.aliases) &&
-            child.aliases.map((a) => String(a).toLowerCase()).includes(part);
-          return nameMatch || aliasMatch;
+          return [child.name, ...(child.aliases ?? [])].some((name) => name.toLowerCase() === part);
         });
       }
       if (foundNodeInChildren) {
@@ -55,7 +43,7 @@ export default function skillTreeCommand(args, context) {
           "output-error-wrapper",
         );
         appendToTerminal(
-          `<div>Hint: Check available aliases or names. Current skill root: '${skillsData.name || "Skills"}'.</div>`,
+          `<div>Hint: Check available aliases or names. Current skill root: '${escapeHtml(skills.name)}'.</div>`,
           "output-text-wrapper",
         );
         pathFound = false;
@@ -64,11 +52,7 @@ export default function skillTreeCommand(args, context) {
     }
     if (pathFound) {
       targetNode = currentNode;
-      displayPath =
-        (skillsData.name || "Skills Root") +
-        (currentPathForDisplayArray.length > 0
-          ? " > " + currentPathForDisplayArray.join(" > ")
-          : "");
+      displayPath = [skills.name, ...currentPathForDisplayArray].join(" > ");
     } else {
       return;
     }

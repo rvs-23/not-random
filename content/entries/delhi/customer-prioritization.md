@@ -3,7 +3,7 @@ title: Customer prioritization
 kind: project
 start: 2021-10
 label: Pet project · Packt
-logo: packt.png
+logo: packt.svg
 skills: [Python, scikit-learn, SGD, Flask, Heroku]
 thumb: boundary.svg
 repo: https://github.com/rvs-23/customer_prioritization_packt

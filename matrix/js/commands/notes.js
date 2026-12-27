@@ -6,12 +6,12 @@
 import { escapeHtml } from "../utils.js";
 
 export default function notesCommand(_args, context) {
-  const { appendToTerminal, paper } = context;
-  if (!paper || paper.notes.length === 0) {
+  const { appendToTerminal, config } = context;
+  if (!config.notes.length) {
     appendToTerminal("<div class='output-text-small'>No notes published yet.</div>");
     return;
   }
-  const rows = paper.notes.map(
+  const rows = config.notes.map(
     (n) =>
       `<div><span class="output-text-small">${escapeHtml(n.date)}</span>  <a href="${escapeHtml(n.url)}">${escapeHtml(n.title)}</a></div>` +
       `<div class="output-text-small">  ${escapeHtml(n.summary)}</div>`,
