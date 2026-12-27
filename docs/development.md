@@ -86,7 +86,7 @@ The tests render the real `content/` folder, so an invalid entry fails `npm test
 
 `npm run test:browser` opens the built site in two browsers: an entry, the timeline, a note on the fretboard, a few commands, a link that runs one, the torch, a wallpaper, a narrow phone, and both pages without JavaScript. It adds the security policy from `public/_headers`, and any error on a page fails the test. Build without `preview` first, because the tests read the sitemap. The first time, run `npx playwright install chromium webkit` to get the browsers. The tests are in [`tests/browser/`](../tests/browser/).
 
-GitHub runs lint, type check, `npm test` and the build on every pull request and on `main`, but not the browser tests ([checks.yml](../.github/workflows/checks.yml)). `main` only takes a pull request whose `checks` job passed, so a new name for that job must also go into the branch's rules on GitHub. Code scanning runs there too, set up in GitHub's settings, not in a file. What only a person can judge is in [manual-tests.md](manual-tests.md).
+GitHub runs all of this on every pull request and on `main`: lint, type check, `npm test`, the build and the browser tests in Chrome's engine ([checks.yml](../.github/workflows/checks.yml)). Its Linux machines have no graphics chip, and Safari's engine draws the rain too slowly there. So run `npm run test:browser` on a Mac before a pull request. `main` only takes a pull request whose `checks` job passed, so a new name for that job must also go into the branch's rules on GitHub. Code scanning runs there too, set up in GitHub's settings, not in a file. What only a person can judge is in [manual-tests.md](manual-tests.md).
 
 ## Deployment
 
