@@ -44,15 +44,6 @@ export default function hobbiesCommand(args, context) {
           htmlOutput += `</ul>`;
         }
       });
-    } else {
-      const aliasToSuggest =
-        category.aliases && category.aliases.length > 0
-          ? category.aliases[0]
-          : categoryName
-              .toLowerCase()
-              .split(" ")[0]
-              .replace(/&lt;|&gt;/g, "");
-      htmlOutput += `<li>Details for ${categoryName} (Future: use 'hobbytree ${aliasToSuggest}' for more)</li>`;
     }
     htmlOutput += `</ul>`;
   });
