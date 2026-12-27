@@ -201,8 +201,10 @@ describe("content rules added after review", () => {
   });
 
   it("rejects a note dated on a day that doesn't exist", () => {
-    const raw = "---\ntitle: T\ndate: \"2026-02-30\"\nsummary: S\n---\nHi.\n";
-    expect(() => parseNote("2026-02-30-t.md", raw, root)).toThrow(/real YYYY-MM-DD/);
+    for (const day of ["2026-02-30", "2026-13-01", "2026-00-10"]) {
+      const raw = `---\ntitle: T\ndate: "${day}"\nsummary: S\n---\nHi.\n`;
+      expect(() => parseNote(`${day}-t.md`, raw, root), day).toThrow(/real YYYY-MM-DD/);
+    }
   });
 
   it("rejects a Markdown link with a script scheme", () => {

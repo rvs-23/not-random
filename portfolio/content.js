@@ -11,7 +11,7 @@ import matter from "gray-matter";
 const MONTH = /^\d{4}(-(0[1-9]|1[0-2]))?$/; // a bare year will do
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A real calendar day, not just the right shape ("2026-02-30" is not). */
-const isDay = (d) => DAY.test(d ?? "") && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+const isDay = (d) => DAY.test(d ?? "") && new Date(`${d}T00:00:00Z`).toJSON()?.slice(0, 10) === d;
 /** Ids the page itself uses; an entry may not take one. */
 const RESERVED_IDS = ["main", "timeline", "colophon"];
 const NOTE_FILE = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
