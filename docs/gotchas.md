@@ -57,6 +57,8 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **Typing `constructor` ran something.** Every object has names like that built in. Look up typed words with `own()` from `utils.js`, never with plain `obj[key]`.
 
+**The browser offered to translate the page.** The loading screen fills with katakana, and that is what the browser reads. `/matrix/` says no twice: Chrome only looks at `<meta name="google" content="notranslate">`, Firefox at `translate="no"` on `<html>`.
+
 **Taps on the rain did nothing.** The canvas has `pointer-events: none`, so clicks reach the terminal. Listen on `document` instead.
 
 **An effect disappeared without an error.** Code called `rainEngine?.pulse?.()` after `pulse` had been removed, and an optional call to nothing is silent. Search for a name on its own, not for `.name(`.
