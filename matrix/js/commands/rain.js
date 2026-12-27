@@ -63,11 +63,14 @@ function remember(rain) {
   save("motion", rain.motion === null ? null : rain.motion ? "on" : "off");
 }
 
-/** The look of the last visit, if it still exists. @param {RainEngine} rain */
-export function restoreRain(rain) {
-  const preset = load("preset");
-  const font = load("font");
-  const size = wholeNumber(load("size") ?? "", SIZE);
+/**
+ * The look of a shared link, or else of the last visit, if it still exists.
+ * @param {RainEngine} rain
+ * @param {{ preset: string, font: string } | null} [shared]
+ */
+export function restoreRain(rain, shared) {
+  const { preset, font } = shared ?? { preset: load("preset"), font: load("font") };
+  const size = wholeNumber((!shared && load("size")) || "", SIZE);
   if (preset !== "default" && own(rain.presets, preset)) rain.applyPreset(preset);
   if (font !== rain.activeFontSet && own(rain.fontSets, font)) rain.setFontSet(font);
   if (size) rain.updateParameter("font", size);
@@ -262,7 +265,7 @@ function overview(rain) {
   const list = (/** @type {string[][]} */ rows) =>
     choices(rows.map(([part, note]) => ({ command: `rain ${part}`, label: part, note })));
   const extras = Object.entries(SWITCHES).map(([part, does]) => [part, `${on[part] ? "on" : "off"}. ${does}`]);
-  return `<div class="groups">${title("The rain now")}${list(Object.entries(now))}${title("Extras")}${list(extras)}</div>`;
+  return `<div class="groups">${title("The rain now")}${list(Object.entries(now))}${title("Extras")}${list(extras)}</div><div>${runLink("share")} copies a link to this rain.</div>`;
 }
 
 export default function rainCommand(args, { appendToTerminal, rainEngine }) {

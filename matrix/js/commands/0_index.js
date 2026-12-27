@@ -21,6 +21,7 @@ import rainCommand from "./rain.js";
 import redpillCommand from "./redpill.js";
 import resetCommand from "./reset.js";
 import wallpaperCommand from "./wallpaper.js";
+import shareCommand from "./share.js";
 import skillsCommand from "./skills.js";
 import skillTreeCommand from "./skilltree.js";
 import sudoCommand from "./sudo.js";
@@ -58,6 +59,7 @@ export function getAllCommands() {
     ask: askCommand,
     download: downloadCvCommand,
     wallpaper: wallpaperCommand,
+    share: shareCommand,
     reset: resetCommand,
 
     // Customization

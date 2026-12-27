@@ -9,6 +9,7 @@ import { closestName } from "../matrix/js/closest.js";
 import askCommand, { findInTrees } from "../matrix/js/commands/ask.js";
 import { getAllCommands } from "../matrix/js/commands/0_index.js";
 import rainCommand, { restoreRain, whyStill } from "../matrix/js/commands/rain.js";
+import shareCommand, { sharedLook } from "../matrix/js/commands/share.js";
 import termCommand, { chosenOpacity, restoreTerm } from "../matrix/js/commands/term.js";
 import themeCommand from "../matrix/js/commands/theme.js";
 import wallpaperCommand from "../matrix/js/commands/wallpaper.js";
@@ -202,6 +203,56 @@ describe("rain", () => {
 
   it("offers the preset when its name is typed alone", () => {
     expect(run(rainCommand, "storm", { rainEngine: fakeRain() })).toMatch(/data-run="rain preset storm"/);
+  });
+});
+
+describe("share", () => {
+  const share = async ({ theme = "green", preset = "default", font = "classic" }, writeText = async () => {}) => {
+    vi.stubGlobal("window", { location: { origin: "https://rvs23.dev" } });
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    const out = [];
+    const rainEngine = { activePresetName: preset, activeFontSet: font };
+    await shareCommand([], { appendToTerminal: (html) => out.push(html), getCurrentTheme: () => theme, rainEngine });
+    return out.join("\n");
+  };
+  const linkIn = (html) => new URL(/href="([^"]+)"/.exec(html)[1].replaceAll("&amp;", "&"));
+
+  it("copies a link that brings back the same look", async () => {
+    const look = { theme: "amber", preset: "storm", font: "combined" };
+    const copied = [];
+    const link = linkIn(await share(look, async (text) => void copied.push(text)));
+    expect(copied).toEqual([link.href]);
+    expect(sharedLook(link.search)).toEqual(look);
+  });
+
+  it("leaves out what is the default", async () => {
+    expect(linkIn(await share({})).href).toBe("https://rvs23.dev/matrix/");
+    expect(linkIn(await share({ theme: "amber" })).search).toBe("?theme=amber");
+    expect(sharedLook("")).toBeNull();
+    expect(sharedLook("?cmd=skills")).toBeNull();
+    expect(sharedLook("?theme=amber")).toEqual({ theme: "amber", preset: "default", font: "classic" });
+  });
+
+  it("still shows the link where the browser won't copy it", async () => {
+    const html = await share({ theme: "amber" }, async () => Promise.reject(new Error("no")));
+    expect(html).not.toContain("copied");
+    expect(linkIn(html).search).toBe("?theme=amber");
+  });
+
+  it("shows a shared rain, and keeps what the visitor had saved", () => {
+    save("preset", "whisper");
+    save("size", 30);
+    const rainEngine = fakeRain();
+    restoreRain(rainEngine, sharedLook("?preset=storm"));
+    expect(rainEngine.activePresetName).toBe("storm");
+    expect(rainEngine.activeConfig.font).toBe(rainJson.presets.storm.config.font);
+    expect([load("preset"), load("size")]).toEqual(["whisper", "30"]);
+  });
+
+  it("ignores names that don't exist", () => {
+    const rainEngine = fakeRain();
+    restoreRain(rainEngine, sharedLook("?preset=constructor&font=__proto__&theme=<b>"));
+    expect([rainEngine.activePresetName, rainEngine.activeFontSet]).toEqual(["default", "classic"]);
   });
 });
 

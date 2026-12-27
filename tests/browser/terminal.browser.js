@@ -72,6 +72,19 @@ test("a link can run a harmless command, and nothing else", async ({ page }) => 
   }
 });
 
+test("a shared link shows its rain, and leaves the visitor's own alone", async ({ page }) => {
+  await open(page);
+  await type(page, "theme crimson");
+  await page.goto("/matrix/?theme=amber&preset=storm");
+  await expect(page.locator("#loading-screen")).toHaveClass(/hidden/);
+  await expect(page.locator("body")).toHaveClass(/theme-amber/);
+  await expect(output(page)).toContainText("Someone shared this rain with you.");
+  await type(page, "share");
+  await expect(output(page).locator("a").last()).toHaveAttribute("href", /\/matrix\/\?theme=amber&preset=storm$/);
+  await open(page);
+  await expect(page.locator("body")).toHaveClass(/theme-crimson/);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
