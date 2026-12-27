@@ -19,7 +19,7 @@ import { fretboardPage } from "../portfolio/fretboard.js";
 import { SKILL_ICONS } from "../portfolio/icons.js";
 import { notePage, projectPage, feedXml, sitemapXml } from "../portfolio/templates.js";
 import { checkLink, collectLinks } from "./check-links.mjs";
-import { markScroller } from "../portfolio/client/scroll.js";
+import { markEdges, markScroller } from "../portfolio/client/scroll.js";
 import { resolveMode, generate, terminalIndex } from "../portfolio/vite-plugin.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -300,6 +300,13 @@ describe("sideways scrollers", () => {
     const code = box(600);
     markScroller(code);
     expect(code.attributes["aria-label"]).toBe("Code sample");
+  });
+
+  it("say how much is hidden on each side", () => {
+    const hidden = {};
+    const figure = { ...box(600), scrollLeft: 100, style: { setProperty: (name, value) => (hidden[name] = value) } };
+    markEdges(figure);
+    expect(hidden).toEqual({ "--before": "100px", "--after": "220px" });
   });
 });
 

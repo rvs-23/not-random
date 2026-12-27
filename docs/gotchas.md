@@ -85,13 +85,15 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **A year on the timeline shows the wrong digits.** They shuffle for a moment, the first time the light passes. That is the design.
 
-**A new symbol looks different from the rest.** The fonts are cut down to the characters the site uses, so the browser borrows it from another font. Add it to the font file.
+**A new symbol looks different from the rest.** The fonts are cut down to the characters the site uses, so the browser borrows it from another font. Add it to the font file. If the font never had it, as with the arrows in Jost, put it in a small file of its own with a `unicode-range` ([`fretboard.css`](../portfolio/fretboard.css)).
 
 **The text jumped while its font loaded.** The font shown first was wider, so lines broke elsewhere. A stand-in with `size-adjust` has nearly the same width ([`paper.css`](../portfolio/paper.css)). Its bold needs `local("Arial-BoldMT")` as well as `local("Arial Bold")`: browsers know it by different names.
 
 **The focus ring was there, but invisible.** An outline without a colour takes the text's colour, which is white on the black notes. Name the colour.
 
 **Text on a walkthrough page sits in the wrong place.** The page has three columns: the date, the text and the margin. Text goes in the middle one, margin notes in the last.
+
+**Drawings looked cut off on a phone.** They scroll sideways, because shrinking them would make the labels too small to read, but nothing said so. The side with more now fades out ([`scroll.js`](../portfolio/client/scroll.js)). The fade is a mask, and a mask also hides the focus ring, so it goes while the drawing has the keyboard.
 
 **The fretboard felt slow to click.** A click only counts when the mouse is let go, about 90 ms after the press. Notes now answer `pointerdown`, for a mouse only: a finger that goes down may be about to scroll. The browser focuses the pressed link after that event, so moving the focus elsewhere has to wait for a `setTimeout`.
 
@@ -102,6 +104,8 @@ What went wrong while building this site, why, and what the code does about it. 
 **A dead link reached the live site.** Cloudflare only runs the build, not the tests. What must never ship is checked in [`check-dist.mjs`](../tests/check-dist.mjs), which is part of the build.
 
 **The browser console shows one blocked script on every page.** Cloudflare adds its bot check to each page, and the security policy in [`_headers`](../public/_headers) allows no inline scripts. It is harmless.
+
+**Pressing a link leaves a 503 in the console.** Cloudflare's Speed Brain asks the browser to fetch the next page early, then refuses, because the page isn't in its cache. The page itself still opens. It is harmless, and can be turned off in Cloudflare's dashboard.
 
 **A script or picture from another site doesn't load.** The same policy blocks it. Keep files on this site, or add the address to `_headers`.
 

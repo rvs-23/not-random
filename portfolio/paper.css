@@ -450,6 +450,15 @@ html:not(.js) .runhead {
   margin-right: calc(-1 * (var(--rail) + var(--gap)));
 }
 
+/* scroll.js marks the ones too wide for the page: they fade out where there is more. A mask would hide the focus ring. */
+@media screen {
+  :is(.fig-art, .prose pre)[tabindex]:not(:focus-visible) {
+    --left: clamp(0px, var(--before, 0px), 3rem);
+    --right: clamp(0px, var(--after, 0px), 3rem);
+    mask-image: linear-gradient(to right, transparent, #000 var(--left), #000 calc(100% - var(--right)), transparent);
+  }
+}
+
 .prose pre code {
   padding: 0;
   background: none;

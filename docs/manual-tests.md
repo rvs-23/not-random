@@ -20,6 +20,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 | Do this | You should see |
 |---|---|
 | Scroll to a drawing | Its lines draw themselves once, and no label is cut off |
+| On a phone, swipe a drawing sideways | It fades out where there is more, and the fade goes at the end |
 | Print the page (Cmd+P) | No site header, every drawing complete, no drawing split over two pages |
 | Open an address that doesn't exist | "Nothing here", with a link back |
 
@@ -83,10 +84,10 @@ Turn on Reduce Motion in the system settings, then reload.
 
 | Do this | You should see |
 |---|---|
-| Load the page | A guitar neck on a wide screen, an upright one on a phone. A light runs along one string at a time |
+| Load the page | A guitar neck on a wide screen, an upright one on a phone. Lights run along the strings, never more than two at once |
 | Click **Sound is off**, then press a note and hold | Before you let go: the string swings, you hear its note, and the entry's words show |
 | Pick one note after another, quickly | Each answers at once, and only the last one keeps a ring |
-| Click **Pause** | The light goes and the strings stand still, also after a reload. The home page is paused too |
+| Click **Pause** | The lights go and the strings stand still, also after a reload. The home page is paused too |
 | Press Tab a few times | A dark ring around each note in turn |
 
 ## Shared links
