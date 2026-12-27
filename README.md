@@ -12,17 +12,17 @@ Behind another door, at `/matrix/`, the same person is a command line over the d
 
 ## Architecture
 
-Two halves share one repo, one build and one deploy, and no page code.
+The portfolio and the terminal share one repo, one build and one deploy, but no page code.
 
 ```mermaid
 flowchart LR
-    content["<b>content/</b><br/>what the site says"] --> portfolio["<b>portfolio/</b><br/>writes the pages"]
+    content["<b>content/</b><br/>timeline and<br/>walkthroughs"] --> portfolio["<b>portfolio/</b><br/>writes the pages"]
     matrix["<b>matrix/</b><br/>the terminal"] --> vite
-    portfolio --> vite["<b>Vite</b><br/>bundles and checks"]
-    vite --> host["<b>Cloudflare</b><br/>serves plain files"]
-    host --> terminal["<b>/matrix/</b><br/>the terminal"]
-    host --> pages["<b>/</b><br/>the portfolio"]
+    portfolio --> vite["<b>Vite</b><br/>bundles both,<br/>then a last check"]
+    vite --> host["<b>Cloudflare</b><br/>serves the files<br/>at rvs23.dev"]
 ```
+
+Each half has a diagram of its own: [how a page is made](docs/timeline.md#at-a-glance), and [how the terminal works](docs/matrix.md#at-a-glance).
 
 - **Only files.** No server and no database, so there is nothing to keep running.
 - **No framework, and no runtime dependencies.** Everything in `package.json` is for building and testing.
