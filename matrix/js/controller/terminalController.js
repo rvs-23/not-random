@@ -74,12 +74,11 @@ export function initializeTerminalController(
       state.completion.wrote = null;
       showGhost();
     });
-    // Pressing it must not take the focus from the line, or a phone closes its keyboard.
-    state.elements.ghost.addEventListener("pointerdown", (e) => e.preventDefault());
-    state.elements.ghost.addEventListener("click", () => {
-      complete();
-      state.elements.input.focus();
-    });
+    // A press must not take the focus from the line. An iPhone gives the focus
+    // away after `touchend`, closes its keyboard and forgets the click.
+    state.elements.ghost.addEventListener("mousedown", (e) => e.preventDefault());
+    state.elements.ghost.addEventListener("touchend", takeGhost);
+    state.elements.ghost.addEventListener("click", takeGhost);
   }
   // Names in the output that run when tapped (print.js).
   state.elements.output?.addEventListener("click", (e) => {
@@ -283,6 +282,15 @@ function complete() {
   input.value = completion.wrote = before + matches[completion.next++ % matches.length];
   showGhost();
   return true;
+}
+
+/** A press on the faint letters: finishes the word, ready for the next one. */
+function takeGhost(e) {
+  e.preventDefault();
+  const { input } = state.elements;
+  complete();
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
 }
 
 /** Once a word has begun, shows faintly what Tab would add to it. A line too long for the window shows nothing. */

@@ -266,8 +266,13 @@ describe("Tab", () => {
     expect(event.preventDefault).toHaveBeenCalled();
 
     type("he");
-    ghost.fire("click");
+    const caret = vi.spyOn(input, "setSelectionRange");
+    const tap = { preventDefault: vi.fn() };
+    ghost.fire("touchend", tap);
     expect(input.value).toBe("help");
+    expect(caret).toHaveBeenCalledWith(4, 4);
+    expect(tap.preventDefault, "else an iPhone closes its keyboard").toHaveBeenCalled();
+    caret.mockRestore();
     type("");
   });
 

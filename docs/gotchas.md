@@ -25,6 +25,12 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **Older iPhones never got past the loading screen.** Vite translates new syntax, not new functions. `Object.hasOwn` and `.at()` need iOS 15.4, `AbortSignal.timeout` needs iOS 16. Check a function's age before using it.
 
+**Safari's bars kept the old theme's colour.** On an iPhone, Safari colours the strips behind the clock and the address bar. It goes by elements that are `position: fixed` at the edge, and looks at them once. The terminal never scrolls, so everything there is `absolute`, and Safari follows the page's background instead. A browser test makes sure it stays that way.
+
+**A tap on the faint letters closed the keyboard, and the word stayed as it was.** After `touchend`, an iPhone moves the focus to what was tapped, and the click gets lost. The word is now finished at `touchend`, which also cancels the rest.
+
+**Every command began with a capital letter.** An input needs `autocapitalize="none"`, or an iPhone treats it as a sentence.
+
 **A canvas can't be as tall as the timeline.** Phones limit its size. The one with the falling light is only as tall as the light's trail, and moves along ([`line.js`](../portfolio/client/line.js)).
 
 **Enter sent a command that wasn't finished.** With a Chinese or Japanese keyboard, Enter picks a character first. The terminal ignores keys while `isComposing` is true, or `keyCode` is 229, which is how Safari says it. Not on phones: some keyboards there compose every word.
@@ -40,6 +46,8 @@ What went wrong while building this site, why, and what the code does about it. 
 **Safari had no soft light.** Its canvas ignores `filter: blur()`. [`bloom.js`](../matrix/js/rain/bloom.js) blurs by shrinking the picture and enlarging it again.
 
 **The first characters came in the wrong font.** A canvas doesn't load fonts. The rain asks for its font with `document.fonts.load()` and waits 1.5 seconds at most.
+
+**On a slow connection the rain was green, whatever the theme.** Safari runs a module script without waiting for the stylesheet, so there were no colours to read yet, and no rain font either. `main.js` now waits for it.
 
 **Two rains fell at once.** `start()` waits for a font, so a second call can overtake the first. Each call takes a number and gives up when a newer one exists. Always `await` it, or mark it with `void`; lint checks this.
 

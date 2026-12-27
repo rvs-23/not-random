@@ -66,6 +66,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 |---|---|
 | Tap the text in the terminal | The keyboard stays closed |
 | Type `th`, then tap the faint letters | `theme`, and the keyboard stays open |
+| `theme inferno`, then `theme green` | The strips behind the clock and the address bar change with the page |
 | Tap the input line | The keyboard opens, and you can see what you type |
 | Drag a finger with `rain torch` on | The light follows it |
 | `wallpaper phone`, then **Save PNG** | The share sheet. The saved picture fills the lock screen |

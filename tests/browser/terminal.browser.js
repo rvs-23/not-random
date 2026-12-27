@@ -37,6 +37,48 @@ const light = (page, x, y) =>
     [x, y],
   );
 
+test("the rain waits for a slow stylesheet", async ({ page }) => {
+  await page.route("**/*.css", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.continue();
+  });
+  await page.goto("/matrix/?theme=inferno");
+  await expect(page.locator("#loading-screen")).toHaveClass(/hidden/);
+  const { red, green } = await page.locator("#matrix-canvas").evaluate((canvas) => {
+    const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+    const sum = { red: 0, green: 0 };
+    for (let i = 0; i < data.length; i += 4) {
+      sum.red += data[i];
+      sum.green += data[i + 1];
+    }
+    return sum;
+  });
+  expect(red, "else the script ran first, and the rain is green").toBeGreaterThan(green);
+});
+
+test("the terminal still starts if the stylesheet fails", async ({ browser }) => {
+  const page = await browser.newPage(); // the usual one takes the failed file for an error
+  await page.addInitScript(() => delete window.AudioContext);
+  await page.route("**/*.css", (route) => route.abort());
+  await open(page);
+  await type(page, "whoami");
+  await expect(output(page)).toContainText("whoami");
+  await page.close();
+});
+
+test("nothing is fixed to the screen, or Safari's bars keep the old theme's colour", async ({ page }) => {
+  await open(page);
+  const fixed = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("body, body *")]
+        .filter((el) => [null, "::before", "::after"].some((part) => getComputedStyle(el, part).position === "fixed"))
+        .map((el) => el.id || el.className),
+    );
+  expect(await fixed()).toEqual([]);
+  await page.evaluate(() => document.body.classList.add("crt-mode", "redpill-flash"));
+  expect(await fixed()).toEqual([]);
+});
+
 test("a screen reader finds the heading, the terminal and the input", async ({ page }) => {
   await open(page);
   const main = page.getByRole("main");
@@ -167,8 +209,9 @@ test.describe("on a phone", () => {
     await page.locator("#command-input").tap();
     await page.keyboard.type("hob");
     await page.locator("#command-ghost").tap();
-    await expect(page.locator("#command-input")).toHaveValue("hobbies");
     await expect(page.locator("#command-input")).toBeFocused();
+    await page.keyboard.type("!");
+    await expect(page.locator("#command-input")).toHaveValue("hobbies!");
     await expect(page.locator("#command-ghost")).toBeHidden();
   });
 

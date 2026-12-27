@@ -45,6 +45,10 @@
   src: url("./fonts/matrix-resurrection.ttf") format("truetype");
 }
 
+html {
+  overflow: hidden;
+}
+
 body {
   font-family: var(--font-mono-current);
   background-color: var(--background-color);
@@ -56,6 +60,7 @@ body {
   /* 100vh also counts what a phone's address bar covers. */
   height: 100dvh;
   width: 100vw;
+  /* Nothing on this page is position: fixed. Safari on an iPhone colours its bars by such elements, and keeps an old theme's colour. */
   position: relative;
   display: flex;
   align-items: center;
@@ -68,7 +73,7 @@ body {
 
 /* Loading screen */
 #loading-screen {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
@@ -143,7 +148,7 @@ body {
 
 #matrix-canvas {
   display: block;
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
@@ -382,24 +387,22 @@ body {
   flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4em;
+  gap: 0.4em 1.3em;
   padding: 0.5em 0 0.2em;
 }
 
 .command-chip {
   position: relative;
+  padding: 0.15em 0;
+  border: 0;
+  background: none;
   font-family: var(--font-mono-current);
   font-size: 0.8em;
   color: var(--primary-color);
-  background: rgba(var(--primary-color-rgb), 0.08);
-  border: 1px solid rgba(var(--primary-color-rgb), 0.25);
-  border-radius: 999px;
-  padding: 0.15em 0.7em;
+  text-decoration: underline 1px rgba(var(--primary-color-rgb), 0.35);
+  text-underline-offset: 0.3em;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: text-decoration-color 0.2s ease;
 }
 
 .command-chip:disabled {
@@ -410,10 +413,12 @@ body {
 
 .command-chip:hover,
 .command-chip:focus-visible {
-  background: rgba(var(--primary-color-rgb), 0.18);
-  border-color: rgba(var(--primary-color-rgb), 0.5);
-  box-shadow: 0 0 8px rgba(var(--primary-color-rgb), 0.25);
-  outline: none;
+  text-decoration-color: currentColor;
+}
+
+.command-chip:focus-visible {
+  outline: 1px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 /* The preview of a wallpaper */
@@ -442,7 +447,7 @@ body {
 }
 
 .wallpaper .command-chip {
-  margin: 0.6em 0.4em 0 0;
+  margin: 0.6em 1.3em 0 0;
 }
 
 .prompt-line {
@@ -715,10 +720,11 @@ body {
 }
 
 .minimal-nav {
-  position: fixed;
+  position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
+  box-sizing: border-box;
   background-color: transparent;
   padding: 0.5rem 0.8rem;
   display: flex;
@@ -806,7 +812,7 @@ body.terminal-hidden .minimal-nav #nav-toggle-term {
 
 /* Catches the tap that skips a scripted scene (effects/scene.js). */
 .scene-cover {
-  position: fixed;
+  position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
@@ -818,7 +824,7 @@ body.terminal-hidden .minimal-nav #nav-toggle-term {
 /* A flash of red (commands/redpill.js) */
 body.redpill-flash::after {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   background: rgba(220, 20, 60, 0.2);
   z-index: 200;
@@ -844,7 +850,7 @@ body.crt-mode {
 
 body.crt-mode::before {
   content: "";
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   width: 100vw;
@@ -955,7 +961,7 @@ body.crt-mode #matrix-canvas {
   }
 
   .command-chips {
-    gap: 14px 6px;
+    gap: 14px 1.3em;
     padding-block: 8px;
   }
 
@@ -972,7 +978,7 @@ body.crt-mode #matrix-canvas {
   }
 
   .command-chip::after {
-    inset: -7px -3px;
+    inset: -8px -9px;
   }
 
   .choices,
