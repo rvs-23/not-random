@@ -1,6 +1,17 @@
 ---
 title: Loss-ratio hotspots
-summary: Training a model to predict losses, then asking it which factors drove them.
+kind: project
+start: 2023
+end: 2024
+label: Swiss Re
+logo: swissre.svg
+skills: [Python, scikit-learn, SHAP, Pandas]
+thumb: shap.svg
+summary: >-
+  A model of portfolio losses, explained with SHAP, that pointed at the drivers; loss
+  ratios fell 5%.
+subtitle: >-
+  Training a model to predict losses, then asking it which factors drove them.
 draft: true
 ---
 

@@ -78,7 +78,7 @@ export function homePage(ctx) {
       <div class="says" tabindex="-1">
         <div class="hello">
           ${site.motto ? `<p class="motto">${esc(site.motto)}${draftTag(site, ctx)}</p>` : ""}
-          ${site.intro ? md(site.intro, ctx, "site.intro") : ""}
+          ${site.intro ? md(site.intro, ctx, "me.md") : ""}
         </div>
       </div>
       <p class="swap"><label><input type="checkbox" autocomplete="off" /> Timeline</label></p>

@@ -41,8 +41,8 @@ Everything comes from files in `content/`. The code in `portfolio/` reads them, 
 
 ```mermaid
 flowchart LR
-    json["content/timeline.json"] --> load["Load and validate<br/>(content.js)"]
-    md["content/projects/*.md<br/>content/notes/*.md"] --> load
+    me["content/me.md"] --> load["Load and validate<br/>(content.js)"]
+    md["content/entries/*.md<br/>content/notes/*.md"] --> load
     load --> render["Render HTML<br/>(templates.js, markdown.js)"]
     render --> out[".generated/build/ (generated)"]
     out --> vite["Vite build"]
@@ -51,70 +51,68 @@ flowchart LR
 
 ## Add or change an entry
 
-Every dated thing is one object in the `entries` array of [`content/timeline.json`](../content/timeline.json). Order in the file does not matter; the page sorts by `start`.
+Every dated thing is one file in [`content/entries/`](../content/entries/): its facts at the top, in YAML between two `---` lines. The page sorts by `start`.
 
-```json
-{
-  "id": "hisaab-tracker",
-  "kind": "project",
-  "start": "2026-06",
-  "label": "Pet project",
-  "title": "Hisaab, a finances tracker",
-  "summary": "A local app for two people that replaced a finance spreadsheet.",
-  "icon": "coins",
-  "skills": ["Python", "Streamlit", "pytest"],
-  "repo": "https://github.com/rvs-23/hisaab-tracker",
-  "draft": true
-}
+```markdown
+---
+title: Hisaab, a finances tracker
+kind: project
+start: 2026-06
+label: Pet project
+icon: coins
+skills: [Python, Streamlit, pytest]
+repo: https://github.com/rvs-23/hisaab-tracker
+summary: >-
+  A local app for two people that replaced a finance spreadsheet and answers one
+  question: did we invest what the plan said this year?
+draft: true
+---
 ```
 
-Save the file and the dev server reloads the page. A mistake (a missing field, a misspelt key, a logo that does not exist) stops the build, with a list of every wrong field. The dev server prints the same list in its terminal, and keeps showing the last good page.
+- **The file's name is the entry's id,** and its anchor on the page: `nebula.md` is `/#nebula`. `main`, `timeline`, `colophon` and `note-…` are taken.
+- **`>-` means that text follows,** indented, on as many lines as you like. It may hold colons and quotes, which YAML would trip over on a plain line.
 
-The header comes from the `site` object in the same file: `name`, `motto`, `intro`, `links`, `description` (for search engines) and `dek` (a line of titles, used by the RSS feed).
+Save the file and the dev server reloads the page. A mistake (a missing field, a misspelt key, a logo that does not exist) stops the build, with a list of every mistake in every file. The dev server prints the same list in its terminal, and keeps showing the last good page.
+
+The header comes from [`content/me.md`](../content/me.md): `name`, `motto`, `links`, `description` (for search engines) and `dek` (a line of titles, used by the RSS feed). The text below its facts is the intro.
 
 ## Entry fields
 
 | Field | Required | What it is |
 |---|---|---|
-| `id` | yes | Kebab-case, unique. It is the entry's anchor on the page (`/#nebula`). `main`, `timeline`, `colophon` and `note-…` are taken. |
 | `kind` | yes | `work`, `study`, `project` or `writing`. A job or a degree is a main event: it makes a chapter, and gets a larger title and its skills in the timeline. |
 | `start` | yes | `YYYY` or `YYYY-MM`. Decides the order, the chapter and the year. |
-| `end` | no | `YYYY`, `YYYY-MM` or `"present"`, not before `start`. Shown as "Oct 2022 – Aug 2025". Something still `"present"` sits in the newest year. |
+| `end` | no | `YYYY`, `YYYY-MM` or `present`, not before `start`. Shown as "Oct 2022 – Aug 2025". Something still `present` sits in the newest year. |
 | `label` | yes | Who or what it was for: an organisation, or "Pet project". |
 | `org` | no | The organisation it belongs to, when the label says more or less than that. Defaults to the label up to " · ". |
 | `title` | yes | The entry's name. |
 | `summary` | yes | One line. |
+| `subtitle` | no | The line under the title on the entry's own page. Without it, that page shows the summary. |
 | `logo` | no | A file in `content/logos/` (`.svg` or `.png`). Shown beside the entry. |
 | `icon` | no | A file in `content/icons/`, named without `.svg`. Used when there is no logo. |
-| `skills` | no | A list of strings. Shown for jobs and degrees, and on the walkthrough page. Some have an icon, from the list in [`icons.js`](../portfolio/icons.js). |
-| `walkthrough` | no | `/<slug>/` for a page in `content/projects/`, or an `https://` article. |
+| `skills` | no | A list. Shown for jobs and degrees, and on the walkthrough page. Some have an icon, from the list in [`icons.js`](../portfolio/icons.js). |
+| `walkthrough` | no | An `https://` article elsewhere. For a page on this site, [write it below the facts](#write-a-walkthrough). |
 | `repo` | no | An `https://` link, shown as "Code". The title links here when there is no walkthrough. |
-| `thumb` | no | A small figure in the timeline: a file in `content/figures/`, or `{ "type": "pipeline", "steps": [...] }` with two steps or more. |
-| `tag` | no | A boxed word before the label, such as `"Explainer"`. |
-| `body` | no | Extra Markdown under the summary. Rarely needed. |
+| `thumb` | no | A small figure in the timeline: a file in `content/figures/`, or a `type: pipeline` with a list of two `steps` or more. |
+| `tag` | no | A boxed word before the label, such as `Explainer`. |
 | `draft` | no | `true` while the wording is not final. See [Drafts](#drafts). |
 
 ## Write a walkthrough
 
-A walkthrough is a page of its own at `/<slug>/`, written in Markdown.
+Write it in Markdown below an entry's facts. The text makes a page of its own at `/<file name>/`, and the entry links to it. An entry without text has no page.
 
-1. Create `content/projects/<slug>.md`:
+```markdown
+---
+title: Nebula, a retrieval assistant
+...
+---
 
-   ```markdown
-   ---
-   title: Nebula, a retrieval assistant
-   summary: One line, shown under the title and to search engines.
-   draft: true
-   ---
+## The problem
 
-   ## What it is
+To price a risk, an underwriter reads about the company behind it.
+```
 
-   Body text.
-   ```
-
-2. Point an entry at it: `"walkthrough": "/<slug>/"`.
-
-The build fails if an entry names a page that does not exist, or a page exists that no entry links to. A slug may not collide with a folder the site already uses (`matrix`, `assets`, `config` and a few others).
+The name may not be an address the site already uses (`matrix`, `assets`, `config` and a few others).
 
 ## The Markdown it accepts
 
@@ -142,7 +140,7 @@ Figures are hand-written SVG files in `content/figures/`, inlined into the page 
 
 ## Notes
 
-A note is a dated piece of writing in `content/notes/YYYY-MM-DD-<slug>.md`, with `title`, `date` (the one in the file name) and `summary` in its front matter. It joins the entries as writing, gets a page at `/<slug>/`, and appears in the RSS feed at `/feed.xml`. Two options:
+A note is a dated piece of writing in `content/notes/YYYY-MM-DD-<slug>.md`, with `title`, `date` (the one in the file name) and `summary` as its facts. It joins the entries as writing, gets a page at `/<slug>/`, and appears in the RSS feed at `/feed.xml`. Two options:
 
 - `inline: true` keeps a short note on the home page, in the timeline, with no page of its own.
 - `source: docs/primer/01-….md` borrows the body from another Markdown file in the repo, so a document is written once.
@@ -151,10 +149,10 @@ There are no notes yet; the first one makes the folder.
 
 ## Drafts
 
-Mark anything unfinished with `"draft": true` (entries, and `site` for the header) or `draft: true` (walkthroughs and notes).
+Mark anything unfinished with `draft: true`: an entry with its walkthrough, a note, or `me.md` for the header.
 
 - By default a draft is published with a dashed "in review" tag beside it.
-- With `PAPER_PUBLISH=production`, a draft entry, header or walkthrough fails the build and is named in the error. Draft notes are left out instead.
+- With `PAPER_PUBLISH=production`, a draft entry or header fails the build and is named in the error. Draft notes are left out instead.
 
 [development.md](development.md#release-modes) has all the release modes, and when to use each.
 
@@ -162,7 +160,7 @@ Mark anything unfinished with `"draft": true` (entries, and `site` for the heade
 
 [`portfolio/vite-plugin.js`](../portfolio/vite-plugin.js) runs the first three steps at the start of every dev and build run, and the last one during a build.
 
-1. **Load and validate.** [`content.js`](../portfolio/content.js) checks every field in `timeline.json`, then the front matter of every Markdown file. Each of the two lists all its mistakes at once.
+1. **Load and validate.** [`content.js`](../portfolio/content.js) reads `me.md`, the entries and the notes, checks every field, and lists the mistakes of all files at once.
 2. **Render.** [`home.js`](../portfolio/home.js), [`fretboard.js`](../portfolio/fretboard.js) and [`templates.js`](../portfolio/templates.js) build the pages as template strings, from the pieces in [`parts.js`](../portfolio/parts.js). [`timeview.js`](../portfolio/timeview.js) works out the chapters and year rows. [`markdown.js`](../portfolio/markdown.js) turns Markdown into HTML through unified, remark and rehype; [`figures.js`](../portfolio/figures.js) draws pipeline figures.
 3. **Write.** The plugin writes the pages, and a `404.html`, to `.generated/build/` at the repo root (`.generated/dev/` for the dev server, so a build never disturbs a running one). Git ignores both folders. Each run wipes its own first, so a deleted page cannot linger.
 4. **Bundle.** The plugin hands the pages to Vite, which puts a fingerprint in the name of each CSS, script, font and logo file. Then the plugin moves each page to the site root and adds `feed.xml`, `_redirects`, `config/content/paper.json` (the index the terminal's `about` and `notes` commands read) and, except in preview, `sitemap.xml` and `robots.txt`.
@@ -173,8 +171,8 @@ In dev, the plugin answers `/` and `/<slug>/` with the files in `.generated/dev/
 
 | To change | Edit |
 |---|---|
-| What an entry says, or the header | `content/timeline.json` |
-| A walkthrough's text | `content/projects/<slug>.md` |
+| What an entry or its walkthrough says | `content/entries/<name>.md` |
+| The header and the links | `content/me.md` |
 | How chapters and years are worked out | `portfolio/timeview.js` |
 | The HTML of the home page, or of the fretboard | `portfolio/home.js`, `portfolio/fretboard.js` |
 | Links, dates, tags, tools | `portfolio/parts.js` |

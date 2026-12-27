@@ -1,6 +1,18 @@
 ---
 title: Nebula, a retrieval assistant
-summary: How an assistant answers from a pile of documents instead of from memory, and what that changed for underwriters.
+kind: project
+start: 2024-02
+end: 2025
+label: Swiss Re
+logo: swissre.svg
+skills: [Python, TypeScript, RAG, Semantic search, Palantir AIP]
+thumb: rag.svg
+summary: >-
+  Answers from news, filings and financial documents; underwriter research went from
+  days to minutes.
+subtitle: >-
+  How an assistant answers from a pile of documents instead of from memory, and what
+  that changed for underwriters.
 draft: true
 ---
 
