@@ -27,7 +27,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 
 | Do this | You should see |
 |---|---|
-| Load the page | The loading screen fades into rain that is already falling |
+| Load the page | The loading screen fades into rain that is already falling. The browser doesn't offer to translate |
 | Type `help`, then click a few underlined names | Each one runs, and its answer starts in view |
 | Type `them`, then press Tab | It becomes `theme` |
 | Type `tell me about your projects` | The answer of `about`, not of `whoami` |
