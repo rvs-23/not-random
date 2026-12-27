@@ -108,6 +108,19 @@ test("a wallpaper is saved at the size that was asked for", async ({ page }) => 
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1280, 720]);
 });
 
+test("a wallpaper can be made while a new font is still loading", async ({ page }) => {
+  await page.route("**/matrix-resurrection*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue().catch(() => {}); // the test may be over by then
+  });
+  await open(page);
+  for (const line of ["rain font combined", "rain preset comet", "wallpaper 1280x720"]) await type(page, line);
+  const brightest = await page.locator(".wallpaper canvas").evaluate((canvas) =>
+    canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.reduce((most, value, i) => (i % 4 === 1 ? Math.max(most, value) : most), 0),
+  );
+  expect(brightest).toBeGreaterThan(100);
+});
+
 test("with less motion the rain stands still, until asked", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);

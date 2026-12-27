@@ -221,6 +221,14 @@ export default class RainEngine {
     ]);
   }
 
+  /** The widest glyph, but no less than the font size, and a gap of 10%. In CSS px. */
+  _columnWidth() {
+    const { font, fontFamily } = this.activeConfig;
+    this.ctx.font = `${font}px ${fontFamily}`;
+    const widths = [...this.glyphs.slice(0, 30)].map((g) => this.ctx.measureText(g).width);
+    return Math.max(font, ...widths) * 1.1;
+  }
+
   /** Size the canvas and the grid to the window. Clears the canvas. */
   _measure() {
     const { innerWidth, innerHeight } = window;
@@ -232,10 +240,7 @@ export default class RainEngine {
     this.canvas.style.height = `${innerHeight}px`;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    // The widest glyph, but no less than the font size, and a gap of 10%.
-    this.ctx.font = `${CFG.font}px ${CFG.fontFamily}`;
-    const widths = [...this.glyphs.slice(0, 30)].map((g) => this.ctx.measureText(g).width);
-    CFG.colW = Math.max(CFG.font, ...widths) * 1.1;
+    CFG.colW = this._columnWidth();
 
     this.field.resize(
       Math.max(1, Math.floor(innerWidth / CFG.colW)),
@@ -340,7 +345,8 @@ export default class RainEngine {
       height,
       scale,
       seed,
-      config: this.activeConfig,
+      // Measured again: while a font loads, a new preset has no column width yet.
+      config: { ...this.activeConfig, colW: this._columnWidth() },
       glyphs: this.glyphs,
       phrases: this.sentientPhrases,
       colors: getCurrentThemeColors(),
