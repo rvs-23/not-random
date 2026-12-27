@@ -6,6 +6,7 @@
  */
 
 import { calm, falling, fitCanvas, glyphsReady, kanaTrail, whileVisible } from "./light.js";
+import { isPaused, pauseButton } from "./pause.js";
 import { pluck } from "./sound.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -57,7 +58,7 @@ function draw(now) {
 }
 
 function ring(string, force) {
-  if (calm) return;
+  if (calm || isPaused()) return;
   string.rung = performance.now();
   string.force = force;
 }
@@ -85,10 +86,20 @@ const strum = strings.map((s, i) =>
   }),
 );
 if (!calm) {
-  void glyphsReady().then(() =>
-    whileVisible(board, (now) => {
+  let pause = null;
+  void glyphsReady().then(() => {
+    const frame = (now) => {
       strum.forEach((step) => step(now));
       draw(now);
+    };
+    pause = whileVisible(board, frame, isPaused());
+  });
+  soundButton.after(
+    pauseButton((on) => {
+      pause?.(on);
+      // Straight strings, and no light left halfway.
+      for (const s of strings) [s.head, s.rung] = [null, -Infinity];
+      draw(performance.now());
     }),
   );
 }

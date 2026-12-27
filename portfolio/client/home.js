@@ -7,6 +7,7 @@
 
 import { calm, glyphsReady } from "./light.js";
 import { startLine } from "./line.js";
+import { isPaused, pauseButton } from "./pause.js";
 import { signal } from "./signal.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -17,13 +18,6 @@ const lists = $(".lists");
 const timeline = $("#timeline");
 const box = $(".swap input");
 const name = field.textContent;
-
-let paused = false;
-try {
-  paused = localStorage.getItem("rv_paused") === "1";
-} catch {
-  // Storage is blocked: the choice lasts for this visit.
-}
 
 // The field.
 
@@ -40,7 +34,7 @@ async function drawField() {
   if (!canvas.getContext("2d")) return; // the plain name stays
   canvas.setAttribute("aria-hidden", "true");
   field.append(canvas);
-  drawn = signal(canvas, phrase, paused);
+  drawn = signal(canvas, phrase, isPaused());
   field.classList.add("is-drawn"); // only now does the plain name step back
 }
 
@@ -132,7 +126,7 @@ let pauseLine = null; // set once the timeline has been shown
 function showTimeline(on) {
   shut();
   box.checked = on;
-  if (on) pauseLine ??= startLine(timeline, paused);
+  if (on) pauseLine ??= startLine(timeline, isPaused());
 }
 
 /** "/" is the lists, "/#timeline" the timeline, "/#nebula" that entry in it. */
@@ -157,30 +151,15 @@ window.addEventListener("hashchange", readAddress);
 
 // Pausing.
 
-/** Nothing moves for a visitor who asked their system for less motion. */
-function addPause() {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "pause";
-  const label = () => {
-    button.textContent = paused ? "Play" : "Pause";
-    button.setAttribute("aria-label", `${button.textContent} the moving characters`);
-  };
-  button.addEventListener("click", () => {
-    paused = !paused;
-    drawn?.pause(paused);
-    pauseLine?.(paused);
-    label();
-    try {
-      localStorage.setItem("rv_paused", paused ? "1" : "0");
-    } catch {
-      // As above.
-    }
-  });
-  label();
-  $("#colophon").append(button);
+// Nothing moves for a visitor who asked their system for less motion.
+if (!calm) {
+  $("#colophon").append(
+    pauseButton((on) => {
+      drawn?.pause(on);
+      pauseLine?.(on);
+    }),
+  );
 }
-if (!calm) addPause();
 
 readAddress();
 void drawField();
