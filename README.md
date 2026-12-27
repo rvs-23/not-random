@@ -16,12 +16,12 @@ Two halves share one repo, one build and one deploy, and no page code.
 
 ```mermaid
 flowchart LR
-    content["<b>content/</b><br/>what the site says"] --> portfolio["<b>portfolio/</b><br/>checks it, writes<br/>the pages"]
-    matrix["<b>matrix/</b><br/>the terminal's code<br/>and words"] --> vite
-    portfolio --> vite["<b>Vite</b><br/>bundles it all, then<br/>a last check"]
+    content["<b>content/</b><br/>what the site says"] --> portfolio["<b>portfolio/</b><br/>writes the pages"]
+    matrix["<b>matrix/</b><br/>the terminal"] --> vite
+    portfolio --> vite["<b>Vite</b><br/>bundles and checks"]
     vite --> host["<b>Cloudflare</b><br/>serves plain files"]
-    host --> pages["<b>rvs23.dev</b><br/>the portfolio"]
-    host --> terminal["<b>rvs23.dev/matrix</b><br/>the terminal"]
+    host --> terminal["<b>/matrix/</b><br/>the terminal"]
+    host --> pages["<b>/</b><br/>the portfolio"]
 ```
 
 - **Only files.** No server and no database, so there is nothing to keep running.
