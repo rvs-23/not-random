@@ -58,6 +58,30 @@ test("the rain carries on when the page comes back, announced or not", async ({ 
   await expect.poll(() => rain(page)).not.toBe(still);
 });
 
+test("a link can run a harmless command, and nothing else", async ({ page }) => {
+  const last = output(page).locator("> :last-child");
+  await page.goto("/?cmd=skills"); // the old address, still shared
+  await expect(page).toHaveURL("/matrix/?cmd=skills");
+  await expect(output(page)).toContainText("Software Engineering");
+  for (const refused of ["reset", "hide", "toggleterm", "constructor", "<img src=x>"]) {
+    await page.goto(`/matrix/?cmd=${encodeURIComponent(refused)}`);
+    await expect(page.locator("#loading-screen")).toHaveClass(/hidden/);
+    await page.waitForTimeout(700); // a command would have run by now
+    await expect(last, refused).toContainText("Type 'help' for commands.");
+    await expect(page.locator(".content-container"), refused).toBeVisible();
+  }
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the page says so, and shows no empty terminal", async ({ page }) => {
+    await page.goto("/matrix/");
+    await expect(page.locator(".noscript-fallback")).toBeVisible();
+    for (const part of ["#loading-screen", "#contentContainer", ".minimal-nav"]) await expect(page.locator(part), part).toBeHidden();
+  });
+});
+
 test("text can be selected and copied", async ({ page }) => {
   await open(page);
   await type(page, "whoami");

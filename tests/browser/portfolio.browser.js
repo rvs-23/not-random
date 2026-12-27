@@ -56,6 +56,17 @@ test("the checkbox swaps the lists for the timeline", async ({ page }) => {
   await expect(page.locator(".lists")).toBeHidden();
 });
 
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the home page has the name, the lists and the timeline", async ({ page }) => {
+    await page.goto("/");
+    for (const part of ["h1", ".lists", "#timeline", "#nebula"]) await expect(page.locator(part), part).toBeVisible();
+    await expect(page.locator(".swap")).toBeHidden();
+    await expect(page.locator("h1")).toHaveCSS("opacity", "1");
+  });
+});
+
 test("a note on the fretboard answers the press, not the release", async ({ page }) => {
   await page.goto("/fretboard/");
   const [first, second] = [page.locator(".entry").nth(0), page.locator(".entry").nth(1)];
