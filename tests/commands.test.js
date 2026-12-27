@@ -11,6 +11,7 @@ import { getAllCommands } from "../matrix/js/commands/0_index.js";
 import rainCommand, { restoreRain, whyStill } from "../matrix/js/commands/rain.js";
 import termCommand, { chosenOpacity, restoreTerm } from "../matrix/js/commands/term.js";
 import themeCommand from "../matrix/js/commands/theme.js";
+import wallpaperCommand from "../matrix/js/commands/wallpaper.js";
 import * as config from "../matrix/js/config/index.js";
 import { forgetAll, load, save } from "../matrix/js/settings.js";
 
@@ -351,6 +352,31 @@ describe("ask", () => {
 
   it("escapes what was typed", () => {
     expect(ask("<img src=x>")).not.toContain("<img");
+  });
+});
+
+describe("wallpaper", () => {
+  it("saves a picture under its own name, even if another is asked for meanwhile", async () => {
+    const parts = {};
+    const part = (selector) =>
+      (parts[selector] ??= { addEventListener(_type, fn) { this.click = fn; }, getContext: () => ({ drawImage() {} }) });
+    const pictures = [];
+    const saved = [];
+    vi.stubGlobal("document", { createElement: () => ({ click() { saved.push([this.download, this.href]); } }) });
+    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => blob.of);
+    vi.spyOn(URL, "revokeObjectURL").mockReturnValue(undefined);
+    await wallpaperCommand(["#first"], {
+      config,
+      getCurrentTheme: () => "green",
+      appendToTerminal: () => ({ querySelector: part }),
+      rainEngine: { activePresetName: "default", wallpaper: ({ seed }) => ({ toBlob: (done) => pictures.push(() => done({ of: seed, type: "image/png" })) }) },
+    });
+    const saving = parts['[data-do="save"]'].click();
+    await parts['[data-do="another"]'].click();
+    for (const encoded of pictures) encoded();
+    await saving;
+    expect(saved).toEqual([["rv-rain-green-3840x2160-first.png", "first"]]);
+    expect(parts['[data-do="save"]'].textContent, "the new picture isn't saved yet").toBe("Save PNG");
   });
 });
 

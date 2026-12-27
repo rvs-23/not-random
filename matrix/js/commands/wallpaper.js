@@ -104,10 +104,11 @@ export default function wallpaperCommand(args, context) {
   button("another").addEventListener("click", () => attempt(() => compose(newSeed())));
   button("save").addEventListener("click", () =>
     attempt(async () => {
+      const thisOne = name; // Another can change it while this one is still being encoded
       const blob = await png;
       if (!blob) throw new Error("no picture");
-      await save(blob, name);
-      button("save").textContent = "Saved";
+      await save(blob, thisOne);
+      if (thisOne === name) button("save").textContent = "Saved";
     }),
   );
   return attempt(() => compose(wanted.seed ?? newSeed()));
