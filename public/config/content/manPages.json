@@ -162,7 +162,7 @@
   "reset": {
     "name": "reset - Forget every setting.",
     "synopsis": "reset",
-    "description": "Puts back the green theme, the default rain, and the terminal's usual size, opacity and text. Also forgets the secrets you have found.",
+    "description": "Puts back the green theme, the default rain, and the terminal's usual size, opacity and text. Also forgets the secrets you have found. Rain that you started keeps falling.",
     "examples": [
       "reset              - Puts everything back."
     ]

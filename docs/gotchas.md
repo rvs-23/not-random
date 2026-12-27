@@ -15,11 +15,11 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **The rain froze on an iPhone with large characters.** Each character is kept as a picture, and `rain font combined` with `rain size 40` needed 585 MB of them. An iPhone gives all canvases together roughly 384 MB, then answers `getContext()` with `null`. The pictures now stay under 150 MB ([`sprites.js`](../matrix/js/rain/sprites.js)). A canvas that is no longer needed gets `width = 0`, because Safari is slow to give the memory back by itself.
 
-**The rain stood still, and it looked broken.** The phone had Reduce Motion on. The still picture was meant for that, but nothing said so. Now the terminal says why and offers **Start the rain**, also after `reset`, which forgets that you started it.
+**The rain stood still, and it looked broken.** The phone had Reduce Motion on. The still picture was meant for that, but nothing said so. Now the terminal says why and offers **Start the rain**. `reset` used to stop the rain again, which looked just as broken, so it leaves that one choice alone.
 
 **The keyboard opened by itself.** Any `input.focus()` opens it. Use `focusInput()` from the controller, which does nothing on a phone. Only a tap on the input line opens the keyboard.
 
-**The rain froze after the phone was unlocked.** It pauses while the page is hidden, and an iPhone doesn't always announce that the page is back. While paused, the rain now also looks for itself, once a second.
+**The rain could stay frozen after a pause.** It pauses while the page is hidden, and an iPhone doesn't always announce that the page is back. Seen in a test, never on a phone. While paused, the rain now also looks for itself, once a second.
 
 **The bottom of the page was cut off.** `100vh` also counts what the address bar covers. The layout uses `100dvh`, with `100vh` above it for older browsers. Neither knows about the on-screen keyboard, which slides over the page.
 

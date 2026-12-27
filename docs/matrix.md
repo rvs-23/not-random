@@ -48,7 +48,7 @@ Type `help` for the list and `help <command>` for a command's manual. Those two 
 | `ask <question>` | Find the command, skill or hobby a question is about. Anything that is not a command is read as a question, so `ask` can be left out. |
 | `hide` | Leave only the rain. |
 | `wallpaper [size]` | Make a wallpaper of the rain, 4K unless you name a size, with a button to save it. |
-| `reset` | Put every preference back to default. |
+| `reset` | Put every preference back to default. Rain that you started with `rain motion on` keeps falling. |
 
 `/matrix/?cmd=<name>` runs one command on load. Only a registered command with no arguments is accepted, so a shared link cannot inject anything, and `reset` and `hide` are refused. The terminal used to live at `/`, so `/?cmd=…` there leads here.
 

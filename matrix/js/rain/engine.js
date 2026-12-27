@@ -464,7 +464,7 @@ export default class RainEngine {
     this.torch = false; // reset clears torch/spotlight mode
     this.torchRadiusUser = null; // and its custom radius
     this.extras.clear();
-    this.motion = null;
+    this.motion ||= null; // rain that someone started keeps falling
     this._useFontSet("classic");
     void this.start();
     return { success: true, message: "Rain reset to defaults." };
