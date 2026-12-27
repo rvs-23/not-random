@@ -19,6 +19,8 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **The keyboard opened by itself.** Any `input.focus()` opens it. Use `focusInput()` from the controller, which does nothing on a phone. Only a tap on the input line opens the keyboard.
 
+**The rain froze after the phone was unlocked.** It pauses while the page is hidden, and an iPhone doesn't always announce that the page is back. While paused, the rain now also looks for itself, once a second.
+
 **The bottom of the page was cut off.** `100vh` also counts what the address bar covers. The layout uses `100dvh`, with `100vh` above it for older browsers. Neither knows about the on-screen keyboard, which slides over the page.
 
 **Older iPhones never got past the loading screen.** Vite translates new syntax, not new functions. `Object.hasOwn` and `.at()` need iOS 15.4, `AbortSignal.timeout` needs iOS 16. Check a function's age before using it.
