@@ -37,6 +37,19 @@ const light = (page, x, y) =>
     [x, y],
   );
 
+test("nothing is fixed to the screen, or Safari's bars keep the old theme's colour", async ({ page }) => {
+  await open(page);
+  const fixed = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("body, body *")]
+        .filter((el) => [null, "::before", "::after"].some((part) => getComputedStyle(el, part).position === "fixed"))
+        .map((el) => el.id || el.className),
+    );
+  expect(await fixed()).toEqual([]);
+  await page.evaluate(() => document.body.classList.add("crt-mode", "redpill-flash"));
+  expect(await fixed()).toEqual([]);
+});
+
 test("a screen reader finds the heading, the terminal and the input", async ({ page }) => {
   await open(page);
   const main = page.getByRole("main");

@@ -25,6 +25,8 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **Older iPhones never got past the loading screen.** Vite translates new syntax, not new functions. `Object.hasOwn` and `.at()` need iOS 15.4, `AbortSignal.timeout` needs iOS 16. Check a function's age before using it.
 
+**Safari's bars kept the old theme's colour.** On an iPhone, Safari colours the strips behind the clock and the address bar. It goes by elements that are `position: fixed` at the edge, and looks at them once. The terminal never scrolls, so everything there is `absolute`, and Safari follows the page's background instead. A browser test makes sure it stays that way.
+
 **A tap on the faint letters closed the keyboard, and the word stayed as it was.** After `touchend`, an iPhone moves the focus to what was tapped, and the click gets lost. The word is now finished at `touchend`, which also cancels the rest.
 
 **Every command began with a capital letter.** An input needs `autocapitalize="none"`, or an iPhone treats it as a sentence.
