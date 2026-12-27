@@ -25,6 +25,10 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **Older iPhones never got past the loading screen.** Vite translates new syntax, not new functions. `Object.hasOwn` and `.at()` need iOS 15.4, `AbortSignal.timeout` needs iOS 16. Check a function's age before using it.
 
+**A tap on the faint letters closed the keyboard, and the word stayed as it was.** After `touchend`, an iPhone moves the focus to what was tapped, and the click gets lost. The word is now finished at `touchend`, which also cancels the rest.
+
+**Every command began with a capital letter.** An input needs `autocapitalize="none"`, or an iPhone treats it as a sentence.
+
 **A canvas can't be as tall as the timeline.** Phones limit its size. The one with the falling light is only as tall as the light's trail, and moves along ([`line.js`](../portfolio/client/line.js)).
 
 **Enter sent a command that wasn't finished.** With a Chinese or Japanese keyboard, Enter picks a character first. The terminal ignores keys while `isComposing` is true, or `keyCode` is 229, which is how Safari says it. Not on phones: some keyboards there compose every word.

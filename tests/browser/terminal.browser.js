@@ -167,8 +167,9 @@ test.describe("on a phone", () => {
     await page.locator("#command-input").tap();
     await page.keyboard.type("hob");
     await page.locator("#command-ghost").tap();
-    await expect(page.locator("#command-input")).toHaveValue("hobbies");
     await expect(page.locator("#command-input")).toBeFocused();
+    await page.keyboard.type("!");
+    await expect(page.locator("#command-input")).toHaveValue("hobbies!");
     await expect(page.locator("#command-ghost")).toBeHidden();
   });
 
