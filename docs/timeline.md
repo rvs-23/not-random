@@ -183,5 +183,6 @@ In dev, a middleware maps `/` and `/<slug>/` onto the files in `.generated/dev/`
 | Colours, fonts, walkthrough pages | `portfolio/paper.css`, and the font files in `portfolio/fonts/` |
 | How the home page or the fretboard looks | `portfolio/home.css`, `portfolio/fretboard.css` |
 | The field of characters, the falling light | `portfolio/client/signal.js`, `line.js`, `light.js` |
+| The Pause button | `portfolio/client/pause.js` |
 | The picture shown for shared links | `public/og.png`, 1200×630 |
 | A rule about what content is valid | `portfolio/content.js`, with a test in `tests/paper.test.js` |

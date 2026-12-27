@@ -33,7 +33,10 @@ body.fretboard {
 .top h1 { font-size: 3rem; font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
 .motto { margin-top: 0.5rem; font-size: 1.3rem; }
 
+.switches { display: flex; gap: 1.2rem; }
+
 .sound,
+.pause,
 .close {
   padding: 0;
   border: 0;
@@ -47,7 +50,7 @@ body.fretboard {
 }
 
 .close { padding-inline: 0.2rem; color: var(--ink); }
-:is(.sound, .close):hover { text-decoration-color: currentColor; }
+:is(.sound, .pause, .close):hover { text-decoration-color: currentColor; }
 
 /* The board */
 
@@ -220,7 +223,7 @@ body.fretboard {
 }
 
 @media print {
-  .sound { display: none; }
+  .switches { display: none; }
   .board { print-color-adjust: exact; }
   .entry { break-inside: avoid; }
 }

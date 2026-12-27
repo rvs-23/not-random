@@ -112,7 +112,7 @@ export function fretboardPage(ctx) {
         </div>
         <div>
           ${linksHtml(site.links, ctx)}
-          <button type="button" class="sound" aria-pressed="false" hidden>Sound is off</button>
+          <div class="switches"><button type="button" class="sound" aria-pressed="false" hidden>Sound is off</button></div>
         </div>
       </header>
       <div class="neck">

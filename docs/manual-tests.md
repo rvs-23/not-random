@@ -85,6 +85,7 @@ Turn on Reduce Motion in the system settings, then reload.
 |---|---|
 | Load the page | A guitar neck on a wide screen, an upright one on a phone. A light runs along one string at a time |
 | Click **Sound is off**, then a note | The string swings, you hear its note, and the entry's words show |
+| Click **Pause** | The light goes and the strings stand still, also after a reload. The home page is paused too |
 | Press Tab a few times | A dark ring around each note in turn |
 
 ## Shared links
