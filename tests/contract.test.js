@@ -257,8 +257,8 @@ describe("tab-completion contracts", () => {
     ]);
   });
 
-  it("single-argument commands stop completing after their argument", () => {
-    for (const input of ["theme green ", "help rain ", "download cv "]) {
+  it("nothing is left to complete once every argument is there", () => {
+    for (const input of ["theme green ", "help rain ", "download cv ", "rain preset storm ", "rain sound on ", "term fontsize large "]) {
       expect(getArgumentSuggestions(input.split(" ")[0], context, input), input).toEqual([]);
     }
   });

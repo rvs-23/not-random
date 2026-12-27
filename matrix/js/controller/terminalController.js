@@ -286,6 +286,7 @@ export function getArgumentSuggestions(commandName, context, currentInput) {
       return completedParts >= 2 ? [] : [...themes];
     case "rain": {
       if (completedParts <= 1) return [...RAIN_SUBCOMMANDS];
+      if (completedParts >= 3) return [];
       const { presets = {}, fontSets = {} } = context.rainEngine ?? {};
       const values = {
         preset: Object.keys(presets).sort(),
@@ -300,6 +301,7 @@ export function getArgumentSuggestions(commandName, context, currentInput) {
     }
     case "term": {
       if (completedParts <= 1) return [...TERM_SUBCOMMANDS];
+      if (completedParts >= 3) return [];
       const values = {
         opacity: ["reset"],
         fontsize: ["small", "default", "large"],
