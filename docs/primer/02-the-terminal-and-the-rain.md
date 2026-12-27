@@ -226,7 +226,7 @@ loop = (now) => {
   this.animationId = requestAnimationFrame(this.loop);
   const ticks = this.clock.due(now);
   for (let i = 0; i < ticks; i++) this.field.tick(...); // decay, mutate, step
-  if (ticks) this.renderFrame(...);                     // cells, bloom
+  if (ticks) this.renderFrame();                        // cells, bloom
 };
 ```
 
@@ -258,8 +258,8 @@ fall smoothly.
 its *whole* config, so applying one is a copy, not a merge:
 
 ```js
-this.activeConfig = { ...preset.config };  // self-contained: no inheritance
-void this.start();                         // rebuild the grid with it, without waiting
+this.activeConfig = { ...this.presetConfig };  // self-contained: no inheritance
+void this.start();                             // rebuild the grid with it, without waiting
 ```
 
 Because a preset is a complete set of numbers, tuning the default can never leak

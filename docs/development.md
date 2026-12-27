@@ -73,7 +73,7 @@ Any other value fails the build. `npm run dev` follows the same variable. After 
 | File | What it covers |
 |---|---|
 | [`tests/paper.test.js`](../tests/paper.test.js) | Content validation, the Markdown rules, the release modes (on a small draft-free fixture site), chapters and year rows, and that the fretboard stays hidden |
-| [`tests/contract.test.js`](../tests/contract.test.js) | Whether the terminal's parts agree: commands with help, man pages and the functions they call, `rain.json` with its rules, themes with their CSS, Tab completion |
+| [`tests/contract.test.js`](../tests/contract.test.js) | Whether the terminal's parts agree: commands with help, man pages and the functions they call, `rain.json` with its rules, themes with their CSS, icons, Tab completion |
 | [`tests/rain.test.js`](../tests/rain.test.js) | The rain: its clock, the extras that change how it is drawn, the memory its pictures take, and wallpapers |
 | [`tests/sound.test.js`](../tests/sound.test.js) | The sound of the rain: which streams sing, when, and that every preset has a voice |
 | [`tests/terminal.test.js`](../tests/terminal.test.js) | The terminal's hidden scenes, keys, Tab and history |
@@ -82,7 +82,7 @@ Any other value fails the build. `npm run dev` follows the same variable. After 
 
 The tests render the real `content/` folder, so an invalid entry fails `npm test` as well as the build.
 
-`npm run test:browser` opens the built site in two browsers: an entry, the timeline, a note on the fretboard, a few commands, the torch, a wallpaper, a narrow phone. It adds the security policy from `public/_headers`, and any error on a page fails the test. Build without `preview` first, because the tests read the sitemap. The first time, run `npx playwright install chromium webkit` to get the browsers. The tests are in [`tests/browser/`](../tests/browser/).
+`npm run test:browser` opens the built site in two browsers: an entry, the timeline, a note on the fretboard, a few commands, a link that runs one, the torch, a wallpaper, a narrow phone, and both pages without JavaScript. It adds the security policy from `public/_headers`, and any error on a page fails the test. Build without `preview` first, because the tests read the sitemap. The first time, run `npx playwright install chromium webkit` to get the browsers. The tests are in [`tests/browser/`](../tests/browser/).
 
 GitHub runs lint, type check, `npm test` and the build on every pull request and on `main`, but not the browser tests ([checks.yml](../.github/workflows/checks.yml)). `main` only takes a pull request whose `checks` job passed, so a new name for that job must also go into the branch's rules on GitHub. Code scanning runs there too, set up in GitHub's settings, not in a file. What only a person can judge is in [manual-tests.md](manual-tests.md).
 
