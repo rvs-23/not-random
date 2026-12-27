@@ -68,6 +68,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 | Drag a finger with `rain torch` on | The light follows it |
 | `wallpaper phone`, then **Save PNG** | The share sheet. The saved picture fills the lock screen |
 | Lock the phone with `rain sound on` | The sound stops |
+| Lock the phone, wait a moment, and unlock it | The rain falls again within a second |
 | Turn the phone sideways and back | Everything fits again, and the rain goes on |
 
 ## With less motion
