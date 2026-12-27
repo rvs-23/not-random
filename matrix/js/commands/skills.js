@@ -6,31 +6,18 @@
 import { escapeHtml } from "../utils.js";
 
 export default function skillsCommand(args, context) {
-  const { appendToTerminal, skillsData } = context;
+  const { appendToTerminal, config } = context;
+  const { skills } = config;
+  let htmlOutput = `<div class="output-section-title"><i class="fas fa-cogs"></i> ${escapeHtml(skills.name)}</div>`;
 
-  if (!skillsData || !skillsData.children || skillsData.children.length === 0) {
-    appendToTerminal(
-      "<div class='output-error'>Skills data not loaded or is empty. Please check 'public/config/content/skills.json'.</div>",
-      "output-error-wrapper",
-    );
-    return;
-  }
-
-  let htmlOutput = `<div class="output-section-title"><i class="fas fa-cogs"></i> ${skillsData.name || "CORE SKILLSET MATRIX"}</div>`;
-
-  skillsData.children.forEach((category) => {
-    const categoryName = category.name
-      ? escapeHtml(category.name)
-      : "Unnamed Category";
+  skills.children.forEach((category) => {
+    const categoryName = escapeHtml(category.name);
     htmlOutput += `<div class="output-skills-category">${categoryName}</div>`;
     htmlOutput += `<ul class="output-skills-list">`;
 
     if (category.children && category.children.length > 0) {
       category.children.slice(0, 3).forEach((subCategory) => {
-        const subCategoryName = subCategory.name
-          ? escapeHtml(subCategory.name)
-          : "Unnamed Skill";
-        htmlOutput += `<li>${subCategoryName}</li>`;
+        htmlOutput += `<li>${escapeHtml(subCategory.name)}</li>`;
       });
       if (category.children.length > 3) {
         const aliasToSuggest =

@@ -34,7 +34,7 @@ export function resolveMode(value = process.env.PAPER_PUBLISH) {
 
 /**
  * Writes every page to `outDir`, after wiping it. Returns their paths, and what the
- * feed and the terminal's index need.
+ * feed and the terminal need.
  */
 export function generate({
   root,
@@ -84,14 +84,16 @@ export function generate({
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, html);
   }
-  return { files: pages.map(([f]) => f), notes, projects: content.projects, site: ctx.site };
+  return { files: pages.map(([f]) => f), notes, projects: content.projects, site: ctx.site, words: terminalWords({ ...content, notes }) };
 }
 
-/** What the terminal's `about` and `notes` read. */
-export function terminalIndex(notes, projects = []) {
+/** Everything from content/ that the terminal says. */
+export function terminalWords({ timeline, terminal, skills, hobbies, notes }) {
   return {
-    about: "/",
-    projects: projects.map((p) => ({ title: p.title, summary: p.summary, url: `/${p.slug}/` })),
+    ...terminal,
+    links: timeline.site.links ?? [],
+    skills,
+    hobbies,
     notes: notes.map((n) => ({
       title: n.title,
       date: n.date,
@@ -101,6 +103,10 @@ export function terminalIndex(notes, projects = []) {
   };
 }
 
+/** The terminal imports its words under this name, so they are part of its script. */
+const WORDS = "virtual:content";
+const WORDS_ID = `\0${WORDS}`;
+
 /** Cloudflare's _redirects, for an old address that was shared. */
 const REDIRECTS = "/recruiter   /   301\n/recruiter/  /   301\n";
 
@@ -108,7 +114,7 @@ export default function paperPlugin() {
   let root;
   let mode;
   let command;
-  let result = { files: [], notes: [], projects: [], site: null };
+  let result = { files: [], notes: [], projects: [], site: null, words: null };
 
   return {
     name: "paper",
@@ -128,11 +134,16 @@ export default function paperPlugin() {
       return { build: { rolldownOptions: { input } } };
     },
 
+    resolveId: (id) => (id === WORDS ? WORDS_ID : undefined),
+    load: (id) => (id === WORDS_ID ? `export default ${JSON.stringify(result.words)};` : undefined),
+
     configureServer(server) {
       const regenerate = (file) => {
         if (!file.includes(`${root}/content/`) && !file.includes(`${root}/portfolio/`)) return;
         try {
           result = generate({ root, mode, dev: true });
+          const words = server.moduleGraph.getModuleById(WORDS_ID);
+          if (words) server.moduleGraph.invalidateModule(words);
           server.ws.send({ type: "full-reload" });
         } catch (err) {
           server.config.logger.error(`[paper] ${err.message}`);
@@ -143,7 +154,7 @@ export default function paperPlugin() {
       server.watcher.on("add", regenerate);
       server.watcher.on("unlink", regenerate);
 
-      // Pages from the site root, and the two files that only a build writes.
+      // Pages from the site root, and the feed, which only a build writes.
       server.middlewares.use((req, res, next) => {
         const [path, query] = req.url.split("?");
         const out = outName(true);
@@ -157,10 +168,6 @@ export default function paperPlugin() {
           res.setHeader("Content-Type", "application/rss+xml");
           return res.end(feedXml(result.notes, { site: result.site }));
         }
-        if (path === "/config/content/paper.json") {
-          res.setHeader("Content-Type", "application/json");
-          return res.end(JSON.stringify(terminalIndex(result.notes, result.projects)));
-        }
         next();
       });
     },
@@ -170,7 +177,6 @@ export default function paperPlugin() {
       const emit = (fileName, source) => this.emitFile({ type: "asset", fileName, source });
       emit("_redirects", REDIRECTS);
       emit("feed.xml", feedXml(result.notes, { site: result.site }));
-      emit("config/content/paper.json", JSON.stringify(terminalIndex(result.notes, result.projects)));
       if (mode !== "preview") {
         emit("sitemap.xml", sitemapXml(result.notes, result.projects));
         emit("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);

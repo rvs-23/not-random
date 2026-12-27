@@ -29,7 +29,7 @@ Each half has a diagram of its own: [how a page is made](docs/timeline.md#at-a-g
 - **The portfolio is finished at build time.** Its scripts only add to a page that already reads from top to bottom.
 - **Mistakes stop the build.** A wrong field, a dead internal link or a missing page is named, and nothing ships.
 - **Nothing is loaded from elsewhere,** except Cloudflare's visitor count. A security policy blocks the rest.
-- **The two halves meet in one file.** The build writes `paper.json`, so the terminal can link to the portfolio's pages.
+- **The words live in one place.** Both halves are built from `content/`: Markdown for the pages, YAML for the terminal's lists.
 
 ## Run it
 

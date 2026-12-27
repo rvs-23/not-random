@@ -12,14 +12,14 @@ import { describe, expect, it, vi } from "vitest";
 
 import { renderMarkdown, MarkdownError } from "../portfolio/markdown.js";
 import { parseLinearFlowchart } from "../portfolio/figures.js";
-import { loadContent, parseEntry, parseNote, parseSite } from "../portfolio/content.js";
+import { loadContent, parseEntry, parseNote, parseSite, parseTerminal, parseTree } from "../portfolio/content.js";
 import { homePage } from "../portfolio/home.js";
 import { fretboardPage } from "../portfolio/fretboard.js";
 import { SKILL_ICONS } from "../portfolio/icons.js";
 import { notePage, projectPage, feedXml, sitemapXml } from "../portfolio/templates.js";
 import { checkLink, collectLinks } from "./check-links.mjs";
 import { markEdges, markScroller } from "../portfolio/client/scroll.js";
-import { resolveMode, generate, terminalIndex } from "../portfolio/vite-plugin.js";
+import { resolveMode, generate } from "../portfolio/vite-plugin.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const contentDir = join(root, "content");
@@ -122,6 +122,14 @@ const page = (facts, text = "") => `---\n${JSON.stringify(facts)}\n---\n${text}`
 const facts = { title: "T", kind: "work", start: "2024-03", label: "L", summary: "S" };
 const entry = (change = {}, text = "", name = "a.md") => parseEntry(name, page({ ...facts, ...change }, text), contentDir);
 const site = (change = {}) => parseSite(page({ name: "N", ...change }, "Hello.\n"), contentDir);
+
+const terminalFacts = { name: "N", title: "T", bio: "B", focus: "F", welcome: "W", loading: ["L"], phrases: ["P"], quotes: ["Q"] };
+/** The smallest lists for the terminal that load. */
+const lists = {
+  "terminal.yaml": JSON.stringify(terminalFacts), // JSON is YAML too
+  "skills.yaml": "name: Skills\nchildren: [One]\n",
+  "hobbies.yaml": "name: Hobbies\nchildren: [Two]\n",
+};
 
 describe("content", () => {
   it("the repo's content validates", () => {
@@ -252,7 +260,7 @@ describe("wrong types and typos in content", () => {
     const dir = mkdtempSync(join(tmpdir(), "content-"));
     mkdirSync(join(dir, "entries"));
     mkdirSync(join(dir, "notes"));
-    for (const [name, raw] of Object.entries(files)) writeFileSync(join(dir, name), raw);
+    for (const [name, raw] of Object.entries({ ...lists, ...files })) writeFileSync(join(dir, name), raw);
     return () => loadContent(dir);
   };
   const me = page({ name: "N" });
@@ -363,6 +371,33 @@ describe("release mode", () => {
   });
 });
 
+describe("the terminal's lists", () => {
+  const terminal = (change) => () => parseTerminal(JSON.stringify({ ...terminalFacts, ...change }));
+
+  it("says what is missing, empty or misspelt in terminal.yaml", () => {
+    expect(terminal({})()).toEqual(terminalFacts);
+    expect(terminal({ welcome: undefined, bio: 3, phrases: [], quotes: ["a", 7], quote: "x" })).toThrow(
+      /^terminal\.yaml:\n(?=[\s\S]*welcome is required)(?=[\s\S]*bio must be text)(?=[\s\S]*phrases must be a list)(?=[\s\S]*quotes must be a list)(?=[\s\S]*unknown quote)/,
+    );
+  });
+
+  it("reads a plain word as a name with nothing under it", () => {
+    const tree = parseTree("skills.yaml", "name: S\nchildren:\n  - A\n  - name: B\n    aliases: [b]\n    children: [C]\n");
+    expect(tree).toEqual({ name: "S", children: [{ name: "A" }, { name: "B", aliases: ["b"], children: [{ name: "C" }] }] });
+  });
+
+  it.each([
+    ["a number", "name: S\nchildren: [1]\n", /S: a name must be text, not a number/],
+    ["a branch without a name", "name: S\nchildren:\n  - children: [A]\n", /S: a name is missing/],
+    ["an empty branch", "name: S\nchildren:\n  - name: A\n", /A: children must be a list/],
+    ["aliases that are no list", "name: S\nchildren:\n  - name: A\n    aliases: a\n    children: [B]\n", /A: aliases must be a list/],
+    ["a typo", "name: S\nchildren: [A]\nalias: [s]\n", /S: unknown alias/],
+    ["broken YAML", "name: S\nchildren: [A\n", /^skills\.yaml:\d+: /],
+  ])("stops at %s in a tree", (_what, raw, re) => {
+    expect(() => parseTree("skills.yaml", raw)).toThrow(re);
+  });
+});
+
 describe("a finished site (no drafts)", () => {
   // A small site of its own, because the real one still has drafts.
   const dir = mkdtempSync(join(tmpdir(), "paper-site-"));
@@ -370,6 +405,7 @@ describe("a finished site (no drafts)", () => {
   mkdirSync(join(dir, "content", "entries"));
   symlinkSync(join(contentDir, "icons"), join(dir, "content", "icons"));
   const write = (name, raw) => writeFileSync(join(dir, "content", name), raw);
+  for (const [name, raw] of Object.entries(lists)) write(name, raw);
   write("me.md", page({ name: "Test <Person>", dek: "Builder" }));
   write("entries/job.md", page({ title: "Role", kind: "work", start: "2024-03", end: "present", label: "Org", summary: "Did things." }));
   write("entries/thing.md", page({ title: "Thing", kind: "project", start: "2025-01", label: "Pet project", summary: "A thing." }, "Body.\n"));
@@ -448,7 +484,7 @@ describe("a finished site (no drafts)", () => {
     expect(links.slice(0, 4)).toEqual(["/two/#top", "https://github.com/rvs-23/not-random/blob/main/docs/gotchas.md", "/x/", "https://a.example"]);
   });
 
-  it("feed, sitemap and the terminal's index list the same pages", () => {
+  it("feed, sitemap and the terminal list the same pages", () => {
     const { result } = build("production");
     const feed = feedXml(result.notes, { site: result.site });
     expect(feed).toContain("<title>Hello &amp; co</title>");
@@ -456,10 +492,7 @@ describe("a finished site (no drafts)", () => {
     const sitemap = sitemapXml(result.notes, result.projects);
     expect(sitemap.match(/<loc>/g)).toHaveLength(3);
     expect(sitemap).not.toContain("/matrix/");
-    const index = terminalIndex(result.notes, result.projects);
-    expect(index.about).toBe("/");
-    expect(index.notes.map((n) => n.url)).toEqual(["/#note-short", "/hello/"]);
-    expect(index.projects[0].url).toBe("/thing/");
+    expect(result.words.notes.map((n) => n.url)).toEqual(["/#note-short", "/hello/"]);
   });
 });
 
@@ -525,21 +558,20 @@ describe("rendered pages", () => {
 describe("terminal commands for the paper site", async () => {
   const { default: about } = await import("../matrix/js/commands/about.js");
   const { default: notes } = await import("../matrix/js/commands/notes.js");
-  const run = (cmd, paper) => {
+  const run = (cmd, config) => {
     const out = [];
-    cmd([], { appendToTerminal: (h) => out.push(h), paper });
+    cmd([], { appendToTerminal: (h) => out.push(h), config });
     return out.join("");
   };
 
-  it("say 'not yet' when the build didn't publish", () => {
-    expect(run(about, null)).toContain("isn't published yet");
-    expect(run(notes, null)).toContain("No notes published yet");
+  it("say so when there is no note yet", () => {
+    expect(run(notes, { notes: [] })).toContain("No notes published yet");
   });
 
   it("link to the page and escape note fields", () => {
-    const paper = { about: "/", notes: [{ title: "<b>x</b>", date: "2026-01-01", summary: "s", url: "/x/" }] };
-    expect(run(about, paper)).toContain('href="/"');
-    const html = run(notes, paper);
+    const config = { notes: [{ title: "<b>x</b>", date: "2026-01-01", summary: "s", url: "/x/" }] };
+    expect(run(about, config)).toContain('href="/"');
+    const html = run(notes, config);
     expect(html).toContain("&lt;b&gt;x&lt;/b&gt;");
     expect(html).not.toContain("<b>x</b>");
   });

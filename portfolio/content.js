@@ -1,7 +1,7 @@
 /**
  * @file portfolio/content.js
- * Loads and checks content/: me.md, and a file for each entry and note. The
- * mistakes are collected, so that one run lists them all.
+ * Loads and checks content/: me.md, a file for each entry and note, and the
+ * terminal's lists. The mistakes are collected, so that one run lists them all.
  */
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -31,6 +31,19 @@ function report(file, errors) {
   if (errors.length) throw new ContentError(`${file}:\n  - ${errors.join("\n  - ")}`);
 }
 
+/** An object from YAML, or throws. `above` is how many lines of the file come before it. */
+function readYaml(file, yaml, above = 0) {
+  let value;
+  try {
+    value = parse(yaml) ?? {};
+  } catch (err) {
+    const line = err.linePos?.[0].line;
+    throw new ContentError(`${file}${line ? `:${line + above}` : ""}: ${err.message.split("\n")[0].replace(/ at line \d+, column \d+:?$/, "")}`);
+  }
+  if (!isObject(value)) throw new ContentError(`${file}: its facts must be like "title: ...", not ${kindOf(value)}`);
+  return value;
+}
+
 /**
  * The facts at the top of a file, in YAML between two `---` lines, and the text below.
  * Blank lines stand in for the facts, so a mistake in the text is reported on its real line.
@@ -38,15 +51,7 @@ function report(file, errors) {
 function readFacts(file, raw) {
   const top = FACTS.exec(raw);
   if (!top) throw new ContentError(`${file}: must start with its facts, between two --- lines`);
-  let facts;
-  try {
-    facts = parse(top[1]) ?? {};
-  } catch (err) {
-    const line = err.linePos?.[0].line;
-    throw new ContentError(`${file}${line ? `:${line + 1}` : ""}: ${err.message.split("\n")[0].replace(/ at line \d+, column \d+:?$/, "")}`);
-  }
-  if (!isObject(facts)) throw new ContentError(`${file}: its facts must be like "title: ...", not ${kindOf(facts)}`);
-  return { facts, text: "\n".repeat(top[0].split("\n").length - 1) + raw.slice(top[0].length) };
+  return { facts: readYaml(file, top[1], 1), text: "\n".repeat(top[0].split("\n").length - 1) + raw.slice(top[0].length) };
 }
 
 const isStr = (v) => typeof v === "string" && v.trim().length > 0;
@@ -60,6 +65,7 @@ const TEXT = {
   entry: ["kind", "start", "end", "label", "org", "title", "summary", "subtitle", "logo", "icon", "tag", "walkthrough", "repo"],
   step: ["label", "note"],
   note: ["title", "summary"],
+  terminal: ["name", "title", "bio", "focus", "welcome"],
 };
 
 /**
@@ -83,6 +89,8 @@ const KEYS = {
   thumb: ["type", "steps", "loop"],
   step: ["label", "note"],
   note: ["title", "date", "summary", "draft", "inline", "source"],
+  terminal: ["name", "title", "bio", "focus", "welcome", "loading", "phrases", "quotes"],
+  branch: ["name", "aliases", "children"],
 };
 function checkKeys(errors, where, value, known) {
   const unknown = Object.keys(value).filter((k) => !known.includes(k));
@@ -248,6 +256,42 @@ export function parseNote(name, raw, repoRoot) {
   };
 }
 
+const isWords = (v) => Array.isArray(v) && v.length > 0 && v.every(isStr);
+
+/** Reads terminal.yaml, or throws. */
+export function parseTerminal(raw) {
+  const errors = [];
+  const words = readYaml("terminal.yaml", raw);
+  checkKeys(errors, "", words, KEYS.terminal);
+  const { rest, need } = checkText(errors, "", words, TEXT.terminal);
+  for (const key of TEXT.terminal) need(key, isStr(rest[key]), `${key} is required`);
+  for (const key of ["loading", "phrases", "quotes"]) check(errors, isWords(words[key]), `${key} must be a list of lines of text`);
+  report("terminal.yaml", errors);
+  return words;
+}
+
+/**
+ * Reads skills.yaml or hobbies.yaml, or throws. A plain word is short for a `name`
+ * with nothing under it.
+ * @returns {{ name: string, aliases?: string[], children?: object[] }}
+ */
+export function parseTree(file, raw) {
+  const errors = [];
+  const read = (node, where) => {
+    if (isStr(node)) return { name: node };
+    if (!isObject(node)) return errors.push(`${where}: a name must be text, not ${kindOf(node)}`);
+    const at = isStr(node.name) ? node.name : where;
+    check(errors, isStr(node.name), `${where}: a name is missing`);
+    checkKeys(errors, `${at}: `, node, KEYS.branch);
+    check(errors, node.aliases === undefined || isWords(node.aliases), `${at}: aliases must be a list of words`);
+    check(errors, Array.isArray(node.children) && node.children.length > 0, `${at}: children must be a list`);
+    return { ...node, children: Array.isArray(node.children) ? node.children.map((child) => read(child, at)) : [] };
+  };
+  const tree = read(readYaml(file, raw), "at the top");
+  report(file, errors);
+  return tree;
+}
+
 /** Runs `read`, and keeps what it says is wrong with the content. */
 function attempt(errors, read) {
   try {
@@ -268,11 +312,16 @@ function readFolder(dir, errors, read) {
 /** Everything under `contentDir`, with the newest note first. Throws if anything is wrong. */
 export function loadContent(contentDir) {
   const errors = [];
-  const site = attempt(errors, () => {
-    const path = join(contentDir, "me.md");
-    if (!existsSync(path)) throw new ContentError("me.md is missing");
-    return parseSite(readFileSync(path, "utf8"), contentDir);
-  });
+  const readFile = (name, read) =>
+    attempt(errors, () => {
+      const path = join(contentDir, name);
+      if (!existsSync(path)) throw new ContentError(`${name} is missing`);
+      return read(readFileSync(path, "utf8"));
+    });
+  const site = readFile("me.md", (raw) => parseSite(raw, contentDir));
+  const terminal = readFile("terminal.yaml", parseTerminal);
+  const skills = readFile("skills.yaml", (raw) => parseTree("skills.yaml", raw));
+  const hobbies = readFile("hobbies.yaml", (raw) => parseTree("hobbies.yaml", raw));
   const parsed = readFolder(join(contentDir, "entries"), errors, (name, raw) => parseEntry(name, raw, contentDir));
   const notes = readFolder(join(contentDir, "notes"), errors, (name, raw) => parseNote(name, raw, join(contentDir, "..")));
   const projects = parsed.map((p) => p.page).filter(Boolean);
@@ -283,7 +332,7 @@ export function loadContent(contentDir) {
 
   if (errors.length) throw new ContentError(errors.join("\n"));
   notes.sort((a, b) => b.date.localeCompare(a.date));
-  return { timeline: { site, entries: parsed.map((p) => p.entry) }, notes, projects };
+  return { timeline: { site, entries: parsed.map((p) => p.entry) }, notes, projects, terminal, skills, hobbies };
 }
 
 /** What is still a draft, in words for an error message. */

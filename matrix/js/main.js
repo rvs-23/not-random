@@ -15,12 +15,11 @@ import * as terminalController from "./controller/terminalController.js";
 import { initializeShortcuts } from "./controller/shortcuts.js";
 
 import { getAllCommands } from "./commands/0_index.js";
-import { contactLinks } from "./commands/contact.js";
 import { restoreRain, whyStill } from "./commands/rain.js";
 import { chosenOpacity, restoreTerm } from "./commands/term.js";
 import { load, save } from "./settings.js";
 import { own, renderTree } from "./utils.js";
-import { loader, sentientRainPhrases } from "./config/index.js";
+import { loader, phrases } from "./config/index.js";
 
 function initTitleBarDots(tc, config) {
   const dots = document.querySelectorAll(".terminal-dot");
@@ -48,11 +47,11 @@ function initTitleBarDots(tc, config) {
   });
 }
 
-/** Gives the icons at the bottom their addresses. Medium's stays hidden without one. */
-function hydrateNavLinks({ user, contact }) {
-  for (const { key, href } of [...contactLinks(user, contact), { key: "cv", href: user.cvLink }]) {
-    const link = document.getElementById(`nav-${key}-link`);
-    if (!link || !href) continue;
+/** Shows the icons at the bottom that have an address. */
+function showNavLinks({ user }) {
+  for (const { icon, href } of user.links) {
+    const link = document.getElementById(`nav-${icon}-link`);
+    if (!link) continue;
     link.href = href;
     link.classList.remove("nav-icon--hidden");
   }
@@ -67,7 +66,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let rainEngine = null;
   try {
-    rainEngine = new RainEngine(allData.rainConfig, sentientRainPhrases);
+    rainEngine = new RainEngine(allData.rainConfig, phrases);
   } catch (err) {
     console.error("Rain engine disabled:", err.message);
   }
@@ -78,8 +77,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const commandContext = {
     config: allData.config,
     userConfig: allData.config.user,
-    skillsData: allData.skillsData,
-    hobbiesData: allData.hobbiesData,
     manPages: allData.manPages,
     appendToTerminal: terminalController.appendToTerminal,
     terminalController: terminalController,
@@ -87,7 +84,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderTree: renderTree,
     mainContentContainer: document.getElementById("contentContainer"),
     getCurrentTheme: terminalController.getCurrentThemeName,
-    paper: allData.paperIndex,
     commandNames: Object.keys(registeredCommands),
   };
 
@@ -124,7 +120,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  hydrateNavLinks(allData.config);
+  showNavLinks(allData.config);
 
   const navToggleTerm = document.getElementById("nav-toggle-term");
   if (navToggleTerm) {

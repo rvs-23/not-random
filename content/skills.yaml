@@ -1,0 +1,131 @@
+# What `skills` and `skilltree` show. A word can hold others, as deep as needed.
+# An alias is a short name to type: `skilltree ai > genai`.
+
+name: Core Competencies
+children:
+  - name: Software Engineering
+    aliases: [se, swe, software, programming]
+    children:
+      - name: Languages & Frameworks
+        aliases: [lang, frameworks]
+        children:
+          - name: Python
+            aliases: [py]
+            children:
+              - NumPy
+              - Pandas
+              - Scikit-Learn
+              - Matplotlib
+              - Jupyter Notebook
+              - Virtualenv / venv
+          - name: TypeScript
+            aliases: [ts]
+            children:
+              - Node.js
+          - name: SQL
+            children:
+              - PostgreSQL
+              - MySQL
+              - SQLite
+          - name: Apache Spark
+            aliases: [spark]
+            children:
+              - PySpark
+              - Spark SQL
+
+  - name: Artificial Intelligence & Machine Learning
+    aliases: [ai, ml]
+    children:
+      - name: Core Machine Learning
+        aliases: [coreml]
+        children:
+          - Regression
+          - Classification
+          - Clustering
+          - Dimensionality Reduction
+      - name: Deep Learning Basics
+        aliases: [dl]
+        children:
+          - Neural Networks
+          - PyTorch
+      - name: Generative AI
+        aliases: [genai]
+        children:
+          - LLMs (Large Language Models)
+          - RAG (Retrieval Augmented Generation)
+      - name: NLP Basics
+        aliases: [nlp]
+        children:
+          - Text Preprocessing
+          - Tokenization
+          - spaCy
+          - NLTK
+      - name: Explainable AI
+        aliases: [xai]
+        children:
+          - SHAP
+          - LIME
+          - Interpretable Models
+
+  - name: Data Science & Analysis
+    aliases: [ds, analysis, datasci]
+    children:
+      - name: Statistical Foundations
+        aliases: [stats]
+        children:
+          - Descriptive & Inferential Statistics
+          - Hypothesis Testing
+          - Probability Theory
+      - name: Data Visualization
+        aliases: [viz]
+        children:
+          - Matplotlib
+          - Seaborn
+          - Plotly
+          - Streamlit
+      - name: Operational Research
+        aliases: [or]
+        children:
+          - Linear Programming
+          - Integer Programming
+
+  - name: Platforms & Tools
+    aliases: [platforms, tools]
+    children:
+      - name: Palantir Foundry
+        aliases: [foundry]
+        children:
+          - Workshop
+          - Ontology
+          - Pipeline Builder
+          - Code Repo
+          - AIP Suite
+          - Contour
+      - name: REST APIs
+        children:
+          - Flask
+          - FastAPI
+      - name: Git
+        children:
+          - GitHub
+          - Branching & Merging
+      - name: Docker & Containers
+        aliases: [docker]
+        children:
+          - Docker Compose
+          - Kubernetes (Basics)
+
+  - name: Teaching Experience
+    aliases: [teaching, instruction]
+    children:
+      - Curriculum Development
+      - Lecture & Workshop Delivery
+      - Online Course Creation
+      - Mentorship & Coaching
+      - Toastmasters (Public Speaking)
+
+  - name: Certifications
+    aliases: [certs]
+    children:
+      - "Stanford: NLP with Deep Learning"
+      - "Palantir Foundry: Data Engineering"

@@ -48,9 +48,9 @@ export function matchAskRoute(question, routes) {
 /**
  * Skills and hobbies whose name holds every meaningful word of the question.
  * @param {string} question
- * @param {{ skillsData?: any, hobbiesData?: any }} data
+ * @param {{ skills: any, hobbies: any }} trees
  */
-export function findInTrees(question, { skillsData, hobbiesData }) {
+export function findInTrees(question, { skills, hobbies }) {
   const words = wordsOf(question).filter((word) => !FILLER.has(word));
   if (!words.length) return [];
   const found = [];
@@ -74,8 +74,8 @@ export function findInTrees(question, { skillsData, hobbiesData }) {
       walk(child, kind, here);
     }
   };
-  walk(skillsData, "skill", []);
-  walk(hobbiesData, "hobby", []);
+  walk(skills, "skill", []);
+  walk(hobbies, "hobby", []);
   return found.slice(0, MAX_FOUND);
 }
 
@@ -101,7 +101,7 @@ export default function askCommand(args, context) {
   const route = matchAskRoute(question, config.ask.routes);
   // "work experience" is a question for `about`, not a search for "Workshop".
   if (!route || ["skills", "hobbies"].includes(route.command)) {
-    const found = findInTrees(question, context);
+    const found = findInTrees(question, config);
     if (found.length) return appendToTerminal(choices(found));
   }
   // Up then brings back the question, not where it led.

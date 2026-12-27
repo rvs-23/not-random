@@ -1,24 +1,17 @@
 /**
  * @file matrix/js/commands/contact.js
- * Lists the ways to get in touch, and holds the addresses for whatever else shows them.
+ * Lists the ways to get in touch: the links on the home page, without the CV.
  */
 import { escapeHtml } from "../utils.js";
 
-/** The channels someone has filled in, each with its address and the text to show. */
-export const contactLinks = (user, { channels }) =>
-  channels
-    .filter(({ userKey }) => user[userKey])
-    .map(({ label, userKey, urlPrefix, isHandle }) => ({
-      key: userKey,
-      label,
-      href: urlPrefix + encodeURI(user[userKey]),
-      text: isHandle ? `@${user[userKey]}` : user[userKey],
-    }));
+/** An address as people say it: the email address, or the name at the end of a profile's link. */
+const shortForm = (href) => href.replace(/^mailto:/, "").replace(/\/$/, "").split("/").pop();
 
-/** The channels as lines of HTML. */
-export const contactLines = ({ userConfig, config }) =>
-  contactLinks(userConfig, config.contact)
-    .map(({ label, href, text }) => `<div class="output-line"><span class="output-line-label">${label}:</span> <a href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a></div>`)
+/** The ways to get in touch, as lines of HTML. */
+export const contactLines = ({ config }) =>
+  config.user.links
+    .filter(({ icon }) => icon !== "cv")
+    .map(({ label, href }) => `<div class="output-line"><span class="output-line-label">${label}:</span> <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(shortForm(href))}</a></div>`)
     .join("");
 
 export default function contactCommand(args, context) {

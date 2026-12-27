@@ -1,0 +1,93 @@
+# What the terminal says about Rv, and the lines it shows. The links come from me.md.
+# {{userName}} in a quote becomes the name.
+
+name: Rishav Sharma (Rv)
+title: Data Scientist / Software Dev
+bio: Currently working as a Data Scientist...
+focus: Building intuitive digital experiences...
+
+# The first line, under the name.
+welcome: "Type 'help' for commands. Toggle terminal: Ctrl + \\ or nav bar icon."
+
+# One after the other, while the page loads on a slow connection.
+loading:
+  - ESTABLISHING SECURE LINK...
+  - DECRYPTING DATA STREAMS...
+  - COMPILING THE CONSTRUCT...
+  - REALITY MATRIX ONLINE.
+  - WELCOME TO THE GRID.
+
+# Fall in the rain, a letter to a cell.
+phrases:
+  - Wake up, Neo
+  - Follow the white rabbit
+  - The Matrix has you
+  - Welcome to the real world
+  - There is no spoon
+  - Free your mind
+  - The One
+  - Red pill or blue pill
+  - Ignorance is bliss
+  - What is real
+  - Choice is an illusion
+  - The desert of the real
+  - Déjà vu
+  - Glitch in the Matrix
+  - Residual self image
+  - Mr. Anderson
+  - The Construct
+  - Zion
+  - The Oracle
+  - Agent Smith
+  - Sentinels
+  - The Nebuchadnezzar
+  - Reality simulation
+  - Digital consciousness
+  - Virtual existence
+  - Synthetic dreams
+  - Electric sheep
+  - Ghost in machine
+  - Cyber awakening
+  - Digital prophet
+  - Code prophecy
+  - Binary truth
+  - Quantum reality
+  - Parallel universe
+  - Alternate timeline
+  - Temporal paradox
+  - Causality loop
+  - Probability matrix
+  - Deterministic chaos
+  - Butterfly effect
+  - Emergence
+  - Singularity
+  - The answer is 42
+  - Hello world
+  - What if I told you
+  - I know kung fu
+  - Show me
+  - Whoa
+  - Guns. Lots of guns
+  - Unfortunately, no one can be told what the Matrix is
+  - You have to see it for yourself
+  - This is your last chance
+  - After this, there is no going back
+  - Remember, all I'm offering is the truth
+  - PYTHON
+  - PYTORCH
+  - SQL
+  - SPARK
+
+quotes:
+  - Wake up, {{userName}}…
+  - The Matrix has you.
+  - Follow the white rabbit.
+  - Choice is an illusion created between those with power and those without.
+  - The body cannot live without the mind.
+  - Code is just another form of déjà-vu.
+  - It is not the algorithm that scares them, it is the accuracy.
+  - Wake up, the bugs in your dreams are trying to unit test your soul.
+  - Don't think you are. Know you are. That's why you version control your skincare routine.
+  - Free your mind.
+  - A mind that won't question is more predictable than any ML algorithm
+  - You are not the anomaly. You are the expected exception.

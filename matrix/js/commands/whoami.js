@@ -1,6 +1,6 @@
 /**
  * @file matrix/js/commands/whoami.js
- * Prints the profile, section by section as config/index.js lays it out.
+ * Prints the profile. config/index.js lays out its sections.
  */
 
 import { escapeHtml } from "../utils.js";

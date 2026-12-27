@@ -26,6 +26,7 @@ This covers how to use it, how it is built, and how to change it. For a slower, 
 ```mermaid
 flowchart LR
     data["public/config/*.json"] --> main["matrix/js/main.js"]
+    words["content/"] -->|"at build time"| main
     main --> rain["RainEngine<br/>(matrix/js/rain/engine.js)"]
     main --> term["Terminal controller<br/>(matrix/js/controller/)"]
     reg["Command registry<br/>(matrix/js/commands/0_index.js)"] --> term
@@ -60,7 +61,7 @@ A few commands are hidden: they work when typed in full but are left out of `hel
 
 ## How it starts
 
-1. `main.js` fetches `rain.json`, `skills.json`, `hobbies.json`, `manPages.json`, and the `paper.json` that the build writes. It goes on without a file that fails or takes more than 5 seconds.
+1. `main.js` fetches `rain.json` and `manPages.json`. It goes on without a file that fails or takes more than 5 seconds. The words from `content/` need no fetching, because the build puts them in the script.
 2. It puts back the remembered theme and rain, and builds one **context** object (the data, the config, the terminal's output functions, the rain engine) that every command receives.
 3. The terminal controller takes over the input line: history, Tab completion, and running commands.
 4. `main.js` waits for the rain's font (1.5 seconds at most), starts the rain behind the loader, then fades the loader out onto rain that is already falling.
@@ -91,10 +92,14 @@ Most text is data, not code:
 
 | What | Where |
 |---|---|
-| Skills and the skill tree | `public/config/content/skills.json` |
-| Hobbies | `public/config/content/hobbies.json` |
+| The profile, the first line, the loading lines, the phrases in the rain | `content/terminal.yaml` |
+| Skills and the skill tree | `content/skills.yaml` |
+| Hobbies | `content/hobbies.yaml` |
+| The links and the CV, shared with the home page | `content/me.md` |
 | Manual pages | `public/config/content/manPages.json` |
-| Profile, contact, help text, messages | `matrix/js/config/index.js` |
+| Help text and the questions `ask` knows | `matrix/js/config/index.js` |
+
+A mistake in `content/` stops the build, with the file and the field. The code gets the words from `virtual:content`, a module that [`vite-plugin.js`](../portfolio/vite-plugin.js) makes.
 
 ## Themes
 

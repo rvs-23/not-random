@@ -104,7 +104,7 @@ What went wrong while building this site, why, and what the code does about it. 
 
 ## Build and hosting
 
-**Unknown addresses showed the home page.** Cloudflare Pages does that when there is no `404.html`, so the build writes one. Even a missing JSON file came back as a page with status 200, which is why [`dataLoader.js`](../matrix/js/controller/dataLoader.js) checks that `paper.json` is JSON.
+**Unknown addresses showed the home page.** Cloudflare Pages does that when there is no `404.html`, so the build writes one. Before that, even a missing JSON file came back as a page with status 200.
 
 **A dead link reached the live site.** Cloudflare only runs the build, not the tests. What must never ship is checked in [`check-dist.mjs`](../tests/check-dist.mjs), which is part of the build.
 

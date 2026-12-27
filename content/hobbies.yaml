@@ -1,0 +1,47 @@
+# What `hobbies` shows: an area, what is in it, and details under that.
+
+name: Hobbies & Interests
+children:
+  - name: Music
+    aliases: [tunes, sound]
+    children:
+      - name: Guitar
+        children:
+          - Learning & Practice (e.g., FrontRow, Theory)
+          - Playing Songs
+          - Exploring Music Theory
+      - name: John Mayer
+        children:
+          - Listening (Discography, Live Shows)
+          - Watching Interviews & Performances (Current Mood)
+
+  - name: Comedy
+    children:
+      - Learning Stand-up (e.g., BKR Frontrow course)
+
+  - name: Cognitive & Strategy
+    children:
+      - Chess
+      - name: Geography
+        children:
+          - GeoGuessr
+          - Learning about Countries
+
+  - name: Health & Fitness
+    aliases: [wellbeing]
+    children:
+      - Workout Routines (e.g., Athlean X)
+      - Swimming
+
+  - name: Food
+    aliases: [cuisine, gastronomy]
+    children:
+      - Exploring Cuisines & Restaurants
+
+  - name: Public Speaking
+    children:
+      - Toastmasters
+
+  - name: Entertainment
+    children:
+      - Watchlist (Movies & TV Shows)

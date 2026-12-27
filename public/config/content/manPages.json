@@ -17,7 +17,7 @@
     "examples": [
       "skills             - Shows the summary of key skills."
     ],
-    "notes": "Data is sourced from 'public/config/content/skills.json'."
+    "notes": "Data is sourced from 'content/skills.yaml'."
   },
   "skilltree": {
     "name": "skilltree - Interactively explore a hierarchy of technical skills.",
@@ -29,7 +29,7 @@
       "skilltree se       - Shows skills under Software Engineering.",
       "skilltree ai       - Shows skills under AI & Machine Learning."
     ],
-    "notes": "Refer to 'public/config/content/skills.json' for defined names and aliases."
+    "notes": "Refer to 'content/skills.yaml' for defined names and aliases."
   },
   "hobbies": {
     "name": "hobbies - List hobbies and interests.",
