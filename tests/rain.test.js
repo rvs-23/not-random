@@ -65,6 +65,29 @@ describe("the rain itself", () => {
     return field;
   };
 
+  it("fills an empty screen from one drop in the middle, until it is as bright as full rain", () => {
+    const make = (empty) => {
+      const field = new RainField({ config: rainJson.defaultConfig, glyphs: "ab", random: seededRandom("fill"), empty });
+      field.resize(80, 56);
+      return field;
+    };
+    const light = (field) => field.grid.flat().reduce((sum, c) => sum + c.brightness, 0);
+    const litColumns = (field) => field.grid.flatMap((col, i) => (col.some((c) => c.brightness > 0) ? [i] : []));
+    const [empty, full] = [make(true), make(false)];
+    expect(light(empty)).toBe(0);
+    let average = 0;
+    for (let i = 1; i <= 16 * 60; i++) {
+      for (const field of [empty, full]) field.tick(i * TICK_MS);
+      if (i === 50) {
+        expect(litColumns(empty)).toHaveLength(1);
+        expect(Math.abs(litColumns(empty)[0] - 40)).toBeLessThan(3);
+      }
+      if (i > 8 * 60) average += light(empty) / light(full) / (8 * 60);
+    }
+    expect(average).toBeGreaterThan(0.8);
+    expect(average).toBeLessThan(1.2);
+  });
+
   it("lights only what falls after a theme change in the new colours", () => {
     const field = fall(3);
     const lit = () => field.grid.flat().filter((c) => c.brightness > 0.05);
@@ -195,6 +218,17 @@ describe("the engine", () => {
     fonts[0]();
     await first;
     expect(engine._run).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts empty only when asked, and never when the rain stands still", async () => {
+    const startsEmpty = async (motion, extras) => {
+      const engine = engineWith({ _startGen: 0, motion, extras: new Set(extras), activeConfig: rainJson.defaultConfig, glyphs: "ab", sentientPhrases: [], canvas: {}, ctx: {}, clock: { time: 0 }, sound: {}, async _loadFont() {}, _measure() {} });
+      await engine.setup(0);
+      return engine.field.empty;
+    };
+    expect(await startsEmpty(true, [])).toBe(false);
+    expect(await startsEmpty(true, ["startempty"])).toBe(true);
+    expect(await startsEmpty(false, ["startempty"])).toBe(false);
   });
 
   it("answers false, and doesn't throw, when it can't start", async () => {

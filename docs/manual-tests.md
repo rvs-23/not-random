@@ -49,6 +49,7 @@ Go through it once on a computer and once on a phone. Nothing should flicker, ju
 | `rain ripple`, then press Enter a few times | A soft round wave from a new place each time, never behind the terminal |
 | `rain focus`, then type | The rain dims around the terminal, and comes back when you stop |
 | `rain themefall`, then pick a theme | The new colour comes down with the rain |
+| `rain startempty on`, then reload | One drop falls down the middle of an empty screen. Then the rain picks up, and the screen is full after about six seconds |
 | `rain sound on`, then try each preset | Soft notes that follow the falling streams, different for each preset. Silence in another tab |
 | `rain reset` | The usual rain. Every extra is off, and the sound too |
 

@@ -56,7 +56,7 @@ Type `help` for the list and `help <command>` for a command's manual. Those two 
 
 `/matrix/?theme=amber&preset=storm&font=combined` opens with that look, and `share` makes such a link ([`share.js`](../matrix/js/commands/share.js)). A part that is left out is the default one. Names that don't exist are ignored, and nothing is saved until the visitor changes the rain or the theme.
 
-Theme, rain preset, rain font, rain size, rain motion, three [extras](#extras) (`themefall`, `focus`, `ripple`), opacity, text size and window size are remembered in `localStorage`, all through [`settings.js`](../matrix/js/settings.js). Gravity, glyph speed, the torch and the sound last until the page closes.
+Theme, rain preset, rain font, rain size, rain motion, four [extras](#extras) (`themefall`, `focus`, `ripple`, `startempty`), opacity, text size and window size are remembered in `localStorage`, all through [`settings.js`](../matrix/js/settings.js). Gravity, glyph speed, the torch and the sound last until the page closes.
 
 Older names still work but are not offered: `man`, `search`, `screenshot`, `toggleterm`. They are listed as `ALIASES` in `0_index.js`.
 
@@ -129,6 +129,7 @@ Small touches, all off until someone turns them on. `rain` lists them.
 | `rain themefall` | A new theme comes down with the streams. What is already lit keeps its colours until it fades: each cell knows which theme it was lit in, and `draw.js` draws the older ones with the old pictures |
 | `rain focus` | The rain dims around the terminal while you type ([`reaction.js`](../matrix/js/rain/reaction.js)) |
 | `rain ripple` | Enter lets a drop fall somewhere in the rain: a few faint rings spread, a little darker in between ([`reaction.js`](../matrix/js/rain/reaction.js)) |
+| `rain startempty` | The rain starts on an empty screen: one bright stream in the middle, then more and more, until it is full after about six seconds ([`field.js`](../matrix/js/rain/field.js)). So it does whenever the rain starts anew: when the page opens, and with a new preset, font or size |
 
 ### Its sound
 
