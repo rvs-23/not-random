@@ -37,6 +37,14 @@ const light = (page, x, y) =>
     [x, y],
   );
 
+test("a screen reader finds the heading, the terminal and the input", async ({ page }) => {
+  await open(page);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(main.getByRole("log", { name: "Terminal output" })).toBeVisible();
+  await expect(main.getByRole("textbox", { name: "Terminal command input" })).toBeVisible();
+});
+
 test("the rain falls, and a command answers", async ({ page }) => {
   await open(page);
   const before = await rain(page);
