@@ -62,7 +62,7 @@ export default class RainEngine {
     this.bloom = new Bloom();
     this.sound = new RainSound();
 
-    /** Kept by refreshColors(), because reading them from the stylesheet is slow. Null until then. */
+    // Kept by refreshColors(), because reading them from the stylesheet is slow. start() calls it first.
     this.themeColors = null;
     this.colorLUT = null;
 
@@ -262,10 +262,9 @@ export default class RainEngine {
   }
 
   /** Paint the rain, then the torch over all of it, so that no glow shines through the dark. */
-  renderFrame(themeColors) {
-    const { dpr } = this;
+  renderFrame() {
+    const { dpr, themeColors } = this;
     const { font, lineH, colW } = this.activeConfig;
-    if (!this.colorLUT) this.colorLUT = rainPalette(themeColors);
     const still = !this.falling;
     const fading = drawField(this.ctx, this.field, {
       sprites: this.sprites,
@@ -310,15 +309,13 @@ export default class RainEngine {
   }
 
   setTorch(on) {
-    this.torch = !!on;
+    this.torch = on;
     if (!this.animationId) this._repaint();
-    return this.torch;
   }
 
   /** Draw the current state once, outside the loop. */
   _repaint() {
-    if (!this.field || !this.ctx) return;
-    this.renderFrame(this.themeColors || getCurrentThemeColors());
+    if (this.field && this.ctx) this.renderFrame();
   }
 
   /** While the rain stands still there is no loop, so the torch repaints as it moves. */
@@ -366,7 +363,7 @@ export default class RainEngine {
       this.field.tick(this.clock.tick());
       this.reaction.tick(this.clock.time);
     }
-    if (ticks) this.renderFrame(this.themeColors || getCurrentThemeColors());
+    if (ticks) this.renderFrame();
   };
 
   /** Make new rain and let it fall, or draw one picture if it stands still. Never throws; false if it failed. */
@@ -381,7 +378,7 @@ export default class RainEngine {
       if (gen !== this._startGen) return true;
 
       if (!this.falling) {
-        this.renderFrame(this.themeColors || getCurrentThemeColors());
+        this.renderFrame();
         return true;
       }
       // Opened in a background tab: it falls once the tab is shown.
@@ -417,33 +414,21 @@ export default class RainEngine {
     this.motion ||= null;
     this._useFontSet("classic");
     void this.start();
-    return { success: true, message: "Rain reset to defaults." };
   }
 
-  /** Swap the whole config for the preset's, and start again. The font set, the extras and the motion stay. */
-  applyPreset(presetName) {
-    const preset = own(this.presets, presetName);
-    if (!preset)
-      return { success: false, message: `Unknown preset: '${presetName}'.` };
-
-    const config = preset.isReset ? this.defaultConfig : preset.config;
-    if (config) {
-      this.activeConfig = { ...config };
-      this._useFontSet(this.activeFontSet);
-      this.activePresetName = presetName;
-      this.sound.follow(presetName);
-
-      void this.start();
-
-      return {
-        success: true,
-        message: `Preset '${presetName}' applied successfully.`,
-      };
-    }
-    return {
-      success: false,
-      message: `Preset '${presetName}' is misconfigured.`,
-    };
+  /**
+   * Swap the whole config for the preset's, and start again. The font set, the extras and the motion stay.
+   * @param {string} name
+   * @returns {boolean} False if there is no such preset.
+   */
+  applyPreset(name) {
+    if (!own(this.presets, name)) return false;
+    this.activePresetName = name;
+    this.activeConfig = { ...this.presetConfig };
+    this._useFontSet(this.activeFontSet);
+    this.sound.follow(name);
+    void this.start();
+    return true;
   }
 
   /** The device asks for less motion. */
@@ -492,7 +477,6 @@ export default class RainEngine {
     let parsedValue = value;
     if (rule.type === "int") parsedValue = parseInt(value, 10);
     if (rule.type === "float") parsedValue = parseFloat(value);
-    if (rule.type === "bool") parsedValue = value === true || value === "true";
 
     if (
       Number.isNaN(parsedValue) ||
@@ -556,23 +540,12 @@ export default class RainEngine {
   /**
    * Switch the glyphs and their font, and start again.
    * @param {string} name - A key of `fontSets` in rain.json.
-   * @returns {{ success: boolean, message: string }}
+   * @returns {boolean} False if there is no such font set.
    */
   setFontSet(name) {
-    const fontSet = own(this.fontSets, name);
-    if (!fontSet) {
-      return {
-        success: false,
-        message: `Unknown font set: '${name}'.`,
-      };
-    }
-
+    if (!own(this.fontSets, name)) return false;
     this._useFontSet(name);
     void this.start();
-
-    return {
-      success: true,
-      message: `Font set '${name}' applied. ${fontSet.description}`,
-    };
+    return true;
   }
 }

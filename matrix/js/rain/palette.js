@@ -34,7 +34,7 @@ export function parseColorRGB(str, fallback) {
 }
 
 /** Channels are 0 to 255, and are rounded and clamped. */
-export function rgbToHex(r, g, b) {
+function rgbToHex(r, g, b) {
   const h = (n) => {
     const v = n < 0 ? 0 : n > 255 ? 255 : Math.round(n);
     return v < 16 ? "0" + v.toString(16) : v.toString(16);

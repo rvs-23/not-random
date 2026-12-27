@@ -351,8 +351,8 @@ describe("typed keys never resolve through the prototype chain", () => {
   it("engine setFontSet/applyPreset reject hostile keys", () => {
     const fake = { presets: rainJson.presets, fontSets: rainJson.fontSets };
     for (const key of HOSTILE) {
-      expect(RainEngine.prototype.setFontSet.call(fake, key).success).toBe(false);
-      expect(RainEngine.prototype.applyPreset.call(fake, key).success).toBe(false);
+      expect(RainEngine.prototype.setFontSet.call(fake, key)).toBe(false);
+      expect(RainEngine.prototype.applyPreset.call(fake, key)).toBe(false);
     }
   });
 });

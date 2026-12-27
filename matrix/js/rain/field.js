@@ -29,6 +29,11 @@ class Stream {
     return this.glyphs.charAt(this.randInt(this.glyphs.length));
   }
 
+  /** The brightness of its head. A phrase is dimmer than the rest. */
+  get peak() {
+    return this.isSentient ? this.opacity * 0.6 : this.opacity;
+  }
+
   /** Go back above the top, as a new stream with traits of its own. */
   reset(CFG) {
     // Depth is opacity alone: every layer has the same font size.
@@ -91,11 +96,11 @@ class Stream {
       ? 1 / (1 + gravity * (this.head / this.rows))
       : 1;
 
-    if (timestamp - this.lastUpdate < this.baseSpeed * wobble * gravityMult) return false;
+    if (timestamp - this.lastUpdate < this.baseSpeed * wobble * gravityMult) return;
     this.lastUpdate = timestamp;
 
     // A stammering head waits until its next turn.
-    if (isStammerFrame && this.hasHighlight) return true;
+    if (isStammerFrame && this.hasHighlight) return;
 
     const prevHead = this.head;
     this.head++;
@@ -119,11 +124,7 @@ class Stream {
           cell.char = this.headChar;
           cell.sentient = false;
         }
-        // A phrase is dimmer than the rest.
-        cell.brightness = this.isSentient
-          ? this.opacity * 0.6
-          : this.opacity;
-
+        cell.brightness = this.peak;
       }
     }
 
@@ -131,7 +132,6 @@ class Stream {
     if (this.head - this.len >= this.rows) {
       this.reset(CFG);
     }
-    return true;
   }
 
   /** Keep the head and a few cells behind it lit against the fading, and let its character flicker. */
@@ -139,14 +139,13 @@ class Stream {
     if (this.head < 0 || this.head >= this.rows || this.del) return;
 
     grid[this.col][this.head].era = this.era;
-    const peak = this.isSentient ? this.opacity * 0.6 : this.opacity;
 
     // The square root keeps most of the glow near full brightness, as in the film.
     for (let i = 0; i <= this.headGlow; i++) {
       const r = this.head - i;
       if (r < 0 || r >= this.rows) continue;
       const t = i / (this.headGlow + 1);
-      const brightness = peak * Math.sqrt(1 - t);
+      const brightness = this.peak * Math.sqrt(1 - t);
       grid[this.col][r].brightness = Math.max(
         grid[this.col][r].brightness,
         brightness,
@@ -256,11 +255,10 @@ export class RainField {
       s.lastUpdate = this.time;
 
       if (!s.del) {
-        const peak = s.isSentient ? s.opacity * 0.6 : s.opacity;
         for (let i = 0; i <= s.len; i++) {
           const r = s.head - i;
           if (r < 0 || r >= this.rows) continue;
-          const brightness = Math.pow(decayBase, i) * peak;
+          const brightness = Math.pow(decayBase, i) * s.peak;
           if (brightness > this.grid[s.col][r].brightness) {
             this.grid[s.col][r].brightness = brightness;
           }

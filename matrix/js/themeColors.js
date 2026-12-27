@@ -11,7 +11,6 @@ export function getCurrentThemeColors() {
   const read = (/** @type {string} */ name) => styles.getPropertyValue(name).trim();
   return {
     primary: read("--primary-color") || "#0F0",
-    secondary: read("--secondary-color") || "#00FFFF",
     glow: read("--matrix-rain-glow-color") || "#9FFF9F",
     background: read("--background-color") || "#000",
   };
