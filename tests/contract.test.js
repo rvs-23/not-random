@@ -212,6 +212,32 @@ describe("theme registry ↔ themes.css", () => {
     );
     expect(missing).toEqual([]);
   });
+
+  const valueIn = (name, property) =>
+    [...themesCss.matchAll(/body\.theme-([\w-]+) \{([^}]+)\}/g)]
+      .filter(([, theme]) => theme === name)
+      .map(([, , block]) => new RegExp(`--${property}: ([^;]+);`).exec(block)?.[1])
+      .find(Boolean);
+  const channels = (hex) => {
+    const digits = hex.length === 4 ? hex.replace(/\w/g, "$&$&") : hex;
+    return digits.match(/\w\w/g).map((pair) => parseInt(pair, 16));
+  };
+  const luminance = (rgb) => {
+    const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  it.each(themes)("%s has the same main colour in both notations", (name) => {
+    expect(valueIn(name, "primary-color-rgb")).toBe(channels(valueIn(name, "primary-color")).join(", "));
+  });
+
+  it.each(themes)("%s is readable: a contrast of 4.5 or more", (name) => {
+    const behind = luminance(["r", "g", "b"].map((c) => Number(valueIn(name, `terminal-base-${c}`))));
+    for (const property of ["primary-color", "secondary-color"]) {
+      const text = luminance(channels(valueIn(name, property)));
+      expect((text + 0.05) / (behind + 0.05), property).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });
 
 describe("tab-completion contracts", () => {

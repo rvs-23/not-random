@@ -98,7 +98,7 @@ Most text is data, not code:
 
 ## Themes
 
-A theme is a set of CSS variables. To add one, add it to the `themes` registry in `matrix/js/config/index.js` and write a matching `body.theme-<name>` block in [`matrix/css/themes.css`](../matrix/css/themes.css). A test checks that every registered theme has its block. The rain reads its colours from the same variables, so it follows the theme.
+A theme is a set of CSS variables. To add one, add it to the `themes` registry in `matrix/js/config/index.js` and write a matching `body.theme-<name>` block in [`matrix/css/themes.css`](../matrix/css/themes.css). Tests check that every registered theme has its block, and that its text is readable: a contrast of 4.5 or more. The rain reads its colours from the same variables, so it follows the theme.
 
 ## The rain
 

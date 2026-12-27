@@ -44,8 +44,8 @@ body.theme-amber {
 }
 
 body.theme-crimson {
-  --primary-color: #dc143c;
-  --primary-color-rgb: 220, 20, 60;
+  --primary-color: #e8274b;
+  --primary-color-rgb: 232, 39, 75;
   --secondary-color: #ff6347;
   --hover-color: #ff4500;
   --matrix-rain-glow-color: #ff8c70;
