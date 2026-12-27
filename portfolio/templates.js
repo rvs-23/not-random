@@ -12,6 +12,9 @@ import { draftTag, formatDay, linksHtml, toolsHtml, when } from "./parts.js";
 export const SITE_URL = "https://rvs23.dev";
 const REPO_URL = "https://github.com/rvs-23/not-random/blob/main";
 
+/** Without this comment, Cloudflare rewrites every email link so that it only works with JavaScript. */
+const EMAIL_OFF = "<!--email_off-->";
+
 /**
  * What every page starts and ends with. `style`, `script` and `head` add to the shared ones.
  * A page with a `cls` brings its own header; one without a `path` claims no address.
@@ -48,6 +51,7 @@ export function shell({ title, description, path, body, ctx, cls = "", noindex =
     <script type="module" src="/portfolio/client/paper.js"></script>${script ? `\n    <script type="module" src="${script}"></script>` : ""}${head ? `\n    ${head}` : ""}
   </head>
   <body class="paper ${cls || "reading"}">
+    ${EMAIL_OFF}
     <a class="skip" href="#main">Skip to content</a>
     ${banner}
     ${
@@ -58,6 +62,7 @@ export function shell({ title, description, path, body, ctx, cls = "", noindex =
     <main id="main">
 ${body}
     </main>
+    <!--/email_off-->
   </body>
 </html>
 `;

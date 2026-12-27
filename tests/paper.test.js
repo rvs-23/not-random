@@ -551,6 +551,14 @@ describe("rendered pages", () => {
     expect([...home.matchAll(/<article class="ev[^>]* id="([^"]+)"/g)].map((m) => m[1]).sort()).toEqual([...ids].sort());
   });
 
+  it("keeps its email links as they are, on every page", () => {
+    for (const [path, html] of pages) {
+      const inside = /<!--email_off-->([\s\S]*)<!--\/email_off-->/.exec(html)?.[1] ?? "";
+      expect(html.match(/mailto:/g), path).toEqual(inside.match(/mailto:/g));
+    }
+    expect(home).toContain("mailto:");
+  });
+
   it("is a full page without a script: the name, and no id twice", () => {
     expect(home).toContain(`<h1>${content.timeline.site.name}</h1>`);
     expect(home).toMatch(/<noscript><style>[^<]*\.tl/);
