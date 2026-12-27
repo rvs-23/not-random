@@ -59,7 +59,16 @@ function showNavLinks({ user }) {
   }
 }
 
+/** The rain takes its colours and typeface from the stylesheet, and Safari runs this script without waiting for it. */
+async function stylesheetsLoaded() {
+  const links = [...document.querySelectorAll('link[rel="stylesheet"]')];
+  if (links.every((link) => link.sheet)) return;
+  // "load" also comes if one of them failed.
+  await new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+  await stylesheetsLoaded();
   initializeLoaderScreen(loader);
   const allData = await loadAllData();
 
