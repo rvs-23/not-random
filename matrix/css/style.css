@@ -45,11 +45,14 @@
   src: url("./fonts/matrix-resurrection.ttf") format("truetype");
 }
 
+/* The page takes the theme's background from `body`, so `html` must have none. */
 html {
   overflow: hidden;
+  background: none;
 }
 
 body {
+  visibility: visible;
   font-family: var(--font-mono-current);
   background-color: var(--background-color);
   color: var(--primary-color);
