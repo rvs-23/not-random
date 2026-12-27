@@ -116,7 +116,9 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **`_headers` and `_redirects` do nothing on your own computer.** Only Cloudflare reads them. Test them on a pull request's preview.
 
-**The live site isn't quite the preview.** On the real address Cloudflare also adds its analytics, rewrites the email links, and adds that bot check.
+**The live site isn't quite the preview.** On the real address Cloudflare also adds its analytics and that bot check, and it would rewrite the email links.
+
+**The email link needed JavaScript.** Cloudflare hides addresses from robots by scrambling them, and a script of its own puts them back. Every page now starts with the comment `<!--email_off-->`, which Cloudflare takes as a no ([`templates.js`](../portfolio/templates.js)).
 
 **`www.rvs23.dev` is a redirect rule in Cloudflare's dashboard,** not in this repo.
 
