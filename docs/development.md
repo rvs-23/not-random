@@ -31,12 +31,15 @@ The dev server serves the home page at http://localhost:5173/ and the terminal a
 npm run dev          # dev server with live reload
 npm test             # every test that needs no browser
 npm run test:browser # after a build: the site in Chrome's and Safari's engines
-npm run lint         # ESLint over matrix/, portfolio/, the browser tests and the two checks
+npm run lint         # ESLint over all the code
 npm run typecheck    # tsc over the files marked // @ts-check, no output
 npm run build        # dist/, then tests/check-dist.mjs
 npm run preview      # serve dist/ locally
 npm run check-links  # after a build: which outside links no longer work
+npm run pictures     # after a build: retake the pictures of the site
 ```
+
+Run `npm run pictures` in every pull request that changes how the site looks. It retakes the pictures in [`docs/images/`](images/) and the two that a chat shows for a shared link, so none of them shows an old site. The script is [`take.mjs`](images/take.mjs). It uses the browser of the [browser tests](#tests); `BROWSER_PATH` points it to another one, such as Brave.
 
 ## URL map
 

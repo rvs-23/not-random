@@ -2,7 +2,7 @@
 
 This is the terminal, just after someone typed `skilltree se`.
 
-![The terminal: a glass window with a tree of skills in green, over a screen full of falling characters](../images/terminal.webp)
+![The terminal: a glass window with a tree of skills in green, over a screen full of falling characters](../images/terminal.jpg)
 
 The file behind it is [`matrix/index.html`](../../matrix/index.html). It has about 140 lines. Search it for "Python" and you find nothing, although Python is on the screen. How can that be?
 
