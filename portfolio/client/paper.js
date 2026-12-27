@@ -4,7 +4,7 @@
  * them.
  */
 
-import { markScroller } from "./scroll.js";
+import { markEdges, markScroller } from "./scroll.js";
 
 const root = document.documentElement;
 root.classList.add("js");
@@ -38,9 +38,16 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   document.querySelectorAll(".fig, .thumb").forEach((f) => drawer.observe(f));
 }
 
-// Wide drawings and code can be scrolled by keyboard, for as long as they are wide.
+// Wide drawings and code can be scrolled by keyboard and show where there is more, for as long as they are wide.
 const wide = document.querySelectorAll(".fig-art, .prose pre");
-const resized = new ResizeObserver((list) => list.forEach((e) => markScroller(e.target)));
-wide.forEach((el) => resized.observe(el));
+const mark = (el) => {
+  markScroller(el);
+  markEdges(el);
+};
+const resized = new ResizeObserver((list) => list.forEach((e) => mark(e.target)));
+wide.forEach((el) => {
+  resized.observe(el);
+  el.addEventListener("scroll", () => markEdges(el), { passive: true });
+});
 // A font arriving can widen code without resizing its box.
-document.fonts.addEventListener("loadingdone", () => wide.forEach(markScroller));
+document.fonts.addEventListener("loadingdone", () => wide.forEach(mark));

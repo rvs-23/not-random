@@ -14,6 +14,19 @@ test("every page opens, and fits a narrow phone", async ({ page }) => {
   }
 });
 
+test("a drawing too wide for a phone fades out where there is more", async ({ page }) => {
+  const drawing = page.locator(".fig-art").first();
+  const fade = () => drawing.evaluate((el) => getComputedStyle(el).maskImage);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/nebula/");
+  await expect(drawing).toHaveCSS("--before", "0px");
+  expect(await fade()).toContain("gradient");
+  await drawing.evaluate((el) => el.scrollTo(el.scrollWidth, 0));
+  await expect(drawing).toHaveCSS("--after", "0px");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(fade).toBe("none");
+});
+
 test("an entry opens in place, and closes again", async ({ page }) => {
   await page.goto("/");
   await page.locator('.lists a[href="#nebula"]').click();
