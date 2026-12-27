@@ -4,7 +4,7 @@ The page at [rvs23.dev/matrix](https://rvs23.dev/matrix/): a command line over t
 
 ![The Matrix terminal's digital rain](images/rain.png)
 
-This covers how to use it, how it is built, and how to change it. For a slower, teaching walk through the same code, read the [primer](primer/01-the-page-and-its-skin.md). For what went wrong along the way, read the [gotchas](gotchas.md).
+This covers how to use it, how it is built, and how to change it. To understand it from scratch, read [the book](primer/README.md). For what went wrong along the way, read the [gotchas](gotchas.md).
 
 ## Contents
 
@@ -107,7 +107,7 @@ A theme is a set of CSS variables. To add one, add its name to `themes` in `matr
 
 ## The rain
 
-The code is in [`matrix/js/rain/`](../matrix/js/rain/). [`engine.js`](../matrix/js/rain/engine.js) puts the rain on screen; the falling itself is in [`field.js`](../matrix/js/rain/field.js), so a wallpaper can compose its own. It does not move letters down the screen. It keeps a fixed grid of glyphs, each with a brightness, and moves *light* down the columns: a stream lights the cell it reaches, and 30 times a second every cell fades a little, which leaves the trail. Every few ticks some cells change their glyph, all at once, which gives the shimmer. [Primer part 2](primer/02-the-terminal-and-the-rain.md) explains this step by step.
+The code is in [`matrix/js/rain/`](../matrix/js/rain/). [`engine.js`](../matrix/js/rain/engine.js) puts the rain on screen; the falling itself is in [`field.js`](../matrix/js/rain/field.js), so a wallpaper can compose its own. It does not move letters down the screen. It keeps a fixed grid of glyphs, each with a brightness, and moves *light* down the columns: a stream lights the cell it reaches, and 30 times a second every cell fades a little, which leaves the trail. Every few ticks some cells change their glyph, all at once, which gives the shimmer. [Chapter 5 of the book](primer/05-the-rain.md) explains this step by step.
 
 Time runs in ticks, 60 a second on any screen ([`clock.js`](../matrix/js/rain/clock.js)). Each glyph and its glow are drawn once and then copied ([`sprites.js`](../matrix/js/rain/sprites.js)), which keeps a full 4K screen at 60 frames a second. Those pictures stay within 150 MB, because an iPhone [runs out of canvas memory](gotchas.md#phones); large glyphs on a sharp screen are drawn smaller and stretched.
 
