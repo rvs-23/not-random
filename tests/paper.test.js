@@ -27,6 +27,16 @@ const figuresDir = join(contentDir, "figures");
 const md = (src) => renderMarkdown(src, { file: "t.md", figuresDir }).html;
 
 describe("markdown dialect", () => {
+  it("takes a drawing from its <svg> on, and refuses a file without one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "figures-"));
+    writeFileSync(join(dir, "exported.svg"), '<?xml version="1.0"?>\n<!-- by a drawing program -->\n<svg><path /></svg>\n');
+    writeFileSync(join(dir, "empty.svg"), "<!-- nothing drawn yet -->");
+    const draw = (name) => renderMarkdown(`![A drawing](figures/${name})`, { file: "t.md", figuresDir: dir }).html;
+    expect(draw("exported.svg")).toContain("<svg><path /></svg>");
+    expect(draw("exported.svg")).not.toMatch(/<\?xml|drawing program/);
+    expect(() => draw("empty.svg")).toThrow(/has no <svg>/);
+  });
+
   it("renders margin notes, callouts and small caps", () => {
     const html = md(':::margin{label="RAG"}\nLooks things up.\n:::\n\n:::tip\nHi.\n:::\n\nA [b]{.smallcaps} c.');
     expect(html).toContain('<aside class="margin-note"><p class="margin-term">RAG</p>');

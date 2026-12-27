@@ -44,7 +44,10 @@ export function loadFigureSvg(figuresDir, src, file, node) {
   } catch {
     fail(file, node, `figure '${src}' not found`);
   }
-  return svg.replace(/<\?xml[^>]*>\s*/, "").replace(/<!--[\s\S]*?-->/g, "").trim();
+  // What drawing programs write above the picture (an XML line, a comment) doesn't belong in HTML.
+  const start = svg.indexOf("<svg");
+  if (start < 0) fail(file, node, `figure '${src}' has no <svg> in it`);
+  return svg.slice(start).trim();
 }
 
 /** Turns `[x][1]` into the link or image it stands for, so the same rules apply. */
