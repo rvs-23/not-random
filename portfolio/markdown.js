@@ -5,7 +5,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { resolve, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
@@ -31,9 +31,12 @@ function fail(file, node, message) {
   throw new MarkdownError(`${file}${line ? `:${line}` : ""} — ${message}`);
 }
 
-/** An SVG from the figures folder, ready to sit in HTML. `node` is only there to name a line in the error. */
-export function loadFigureSvg(figuresDir, src, file, node) {
-  const path = resolve(figuresDir, src.replace(/^figures\//, ""));
+/**
+ * An SVG from the figures folder, ready to sit in HTML. `src` starts at `from`, and
+ * `node` is only there to name a line in the error.
+ */
+export function loadFigureSvg(figuresDir, src, file, node, from = figuresDir) {
+  const path = resolve(from, src);
   if (relative(figuresDir, path).startsWith("..")) {
     fail(file, node, `figure '${src}' is outside content/figures`);
   }
@@ -138,10 +141,11 @@ function paperDialect({ file, figuresDir, figureCounter, resolveLink }) {
       ) {
         const img = node.children[0];
         if (/^[a-z]+:|^\/\/|^\//i.test(img.url)) {
-          fail(file, img, `image '${img.url}' must be a local figures/*.svg path`);
+          fail(file, img, `image '${img.url}' must be a file in content/figures`);
         }
         const n = ++figureCounter.n;
-        const svg = loadFigureSvg(figuresDir, img.url, file, img);
+        // The path starts at the file it is written in, so that GitHub shows the picture too.
+        const svg = loadFigureSvg(figuresDir, img.url, file, img, join(figuresDir, "..", dirname(file)));
         parent.children[index] = figureNode(svg, n, img.alt || "");
         return SKIP;
       }

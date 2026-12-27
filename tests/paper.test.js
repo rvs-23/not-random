@@ -5,7 +5,7 @@
  */
 
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { describe, expect, it, vi } from "vitest";
@@ -19,6 +19,7 @@ import { SKILL_ICONS } from "../portfolio/icons.js";
 import { notePage, projectPage, feedXml, sitemapXml } from "../portfolio/templates.js";
 import { checkLink, collectLinks } from "./check-links.mjs";
 import { markEdges, markScroller } from "../portfolio/client/scroll.js";
+import { chapters, newestYear, timelineItems, twoColumns, yearRows } from "../portfolio/timeview.js";
 import { resolveMode, generate } from "../portfolio/vite-plugin.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -28,7 +29,8 @@ const md = (src) => renderMarkdown(src, { file: "t.md", figuresDir }).html;
 
 describe("markdown dialect", () => {
   it("takes a drawing from its <svg> on, and refuses a file without one", () => {
-    const dir = mkdtempSync(join(tmpdir(), "figures-"));
+    const dir = join(mkdtempSync(join(tmpdir(), "content-")), "figures");
+    mkdirSync(dir);
     writeFileSync(join(dir, "exported.svg"), '<?xml version="1.0"?>\n<!-- by a drawing program -->\n<svg><path /></svg>\n');
     writeFileSync(join(dir, "empty.svg"), "<!-- nothing drawn yet -->");
     const draw = (name) => renderMarkdown(`![A drawing](figures/${name})`, { file: "t.md", figuresDir: dir }).html;
@@ -91,6 +93,7 @@ describe("markdown dialect", () => {
     ["a misspelt label", ':::margin{lable="RAG"}\nx\n:::'],
     ["a remote image", "![x](https://example.com/a.svg)"],
     ["an image escaping figures/", "![x](../secret.svg)"],
+    ["an image not at the path written", "![x](../../figures/boundary.svg)"],
     ["a missing figure", "![x](figures/nope.svg)"],
     ["an inline image", "text ![x](figures/boundary.svg) text"],
     ["a branching mermaid chart", "```mermaid\nflowchart LR\n  A --> B\n  A --> C\n```"],
@@ -260,7 +263,10 @@ describe("wrong types and typos in content", () => {
     const dir = mkdtempSync(join(tmpdir(), "content-"));
     mkdirSync(join(dir, "entries"));
     mkdirSync(join(dir, "notes"));
-    for (const [name, raw] of Object.entries({ ...lists, ...files })) writeFileSync(join(dir, name), raw);
+    for (const [name, raw] of Object.entries({ ...lists, ...files })) {
+      mkdirSync(dirname(join(dir, name)), { recursive: true });
+      writeFileSync(join(dir, name), raw);
+    }
     return () => loadContent(dir);
   };
   const me = page({ name: "N" });
@@ -269,6 +275,11 @@ describe("wrong types and typos in content", () => {
     const load = folder({ "me.md": page({}), "entries/a.md": page({ ...facts, kind: "job" }), "entries/b.md": page({ ...facts, start: "x" }) });
     expect(message(load)).toMatch(/^me\.md:\n {2}- name[\s\S]*entries\/a\.md:\n {2}- kind[\s\S]*entries\/b\.md:\n {2}- start/);
     expect(message(folder({}))).toBe("me.md is missing");
+  });
+
+  it("rejects two entries with one name, in whatever folders", () => {
+    const load = folder({ "me.md": me, "entries/one/a.md": page(facts), "entries/two/a.md": page(facts) });
+    expect(message(load)).toBe("two entries have the same name: a");
   });
 
   it("rejects two pages with one address", () => {
@@ -395,6 +406,23 @@ describe("the terminal's lists", () => {
     ["broken YAML", "name: S\nchildren: [A\n", /^skills\.yaml:\d+: /],
   ])("stops at %s in a tree", (_what, raw, re) => {
     expect(() => parseTree("skills.yaml", raw)).toThrow(re);
+  });
+});
+
+describe("the folders of content/entries", () => {
+  it("are the chapters of the home page", () => {
+    const folderOf = Object.fromEntries(
+      readdirSync(join(contentDir, "entries"), { recursive: true, encoding: "utf8" })
+        .filter((name) => name.endsWith(".md"))
+        .map((name) => [basename(name, ".md"), dirname(name)]),
+    );
+    const { timeline } = loadContent(contentDir);
+    const folders = chapters(timelineItems(timeline.entries)).map(({ org, own, pets }) => {
+      const used = [...new Set([...own, ...pets].map((e) => folderOf[e.id]))];
+      expect(used, `${org} is spread over folders`).toHaveLength(1);
+      return used[0];
+    });
+    expect(new Set(folders).size, "two chapters share a folder").toBe(folders.length);
   });
 });
 
@@ -609,8 +637,7 @@ describe("the falling light", async () => {
   });
 });
 
-describe("the shape of the home page", async () => {
-  const { chapters, newestYear, timelineItems, twoColumns, yearRows } = await import("../portfolio/timeview.js");
+describe("the shape of the home page", () => {
   const entry = (id, kind, org, start, end) => ({ id, kind, label: org, start, end });
   const items = timelineItems([
     entry("school", "study", "School", "2017-05", "2020-05"),

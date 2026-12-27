@@ -5,7 +5,7 @@
  */
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
 
 const MONTH = /^\d{4}(-(0[1-9]|1[0-2]))?$/; // a bare year will do
@@ -165,13 +165,13 @@ export function parseSite(raw, contentDir = "") {
 const asDate = (v) => (Number.isInteger(v) ? String(v) : v);
 
 /**
- * Reads one entry, or throws. The file's name is its id. Text below the facts makes
- * a walkthrough, a page of its own at /<id>/, returned as `page` (else null).
+ * Reads one entry, or throws. The file's name is its id, whatever folder it is in.
+ * Text below the facts makes a walkthrough, a page of its own at /<id>/, returned as `page` (else null).
  */
 export function parseEntry(name, raw, contentDir = "") {
   const file = `entries/${name}`;
   const errors = [];
-  const id = ENTRY_FILE.exec(name)?.[1];
+  const id = ENTRY_FILE.exec(basename(name))?.[1];
   check(errors, id, "the file name must be kebab-case.md");
   check(errors, !RESERVED_IDS.includes(id) && !id?.startsWith("note-"), `the name '${id}' is used by the page itself`);
   const { facts, text } = readFacts(file, raw);
@@ -303,9 +303,12 @@ function attempt(errors, read) {
   }
 }
 
+/** Every .md file under `dir`, by name. Its folders are only there to keep things findable. */
 function readFolder(dir, errors, read) {
   if (!existsSync(dir)) return [];
-  const names = readdirSync(dir).filter((name) => name.endsWith(".md"));
+  const names = readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((name) => name.endsWith(".md"))
+    .sort((a, b) => (basename(a) < basename(b) ? -1 : 1));
   return names.map((name) => attempt(errors, () => read(name, readFileSync(join(dir, name), "utf8")))).filter(Boolean);
 }
 
@@ -326,9 +329,11 @@ export function loadContent(contentDir) {
   const notes = readFolder(join(contentDir, "notes"), errors, (name, raw) => parseNote(name, raw, join(contentDir, "..")));
   const projects = parsed.map((p) => p.page).filter(Boolean);
 
-  const slugs = [...notes, ...projects].map((n) => n.slug);
-  const dupes = slugs.filter((x, i) => slugs.indexOf(x) !== i);
-  if (dupes.length) errors.push(`two pages want the same address: ${dupes.join(", ")}`);
+  const twice = (list) => list.filter((x, i) => list.indexOf(x) !== i).join(", ");
+  const names = twice(parsed.map((p) => p.entry.id));
+  const slugs = twice([...notes, ...projects].map((n) => n.slug));
+  if (names) errors.push(`two entries have the same name: ${names}`);
+  else if (slugs) errors.push(`two pages want the same address: ${slugs}`);
 
   if (errors.length) throw new ContentError(errors.join("\n"));
   notes.sort((a, b) => b.date.localeCompare(a.date));
