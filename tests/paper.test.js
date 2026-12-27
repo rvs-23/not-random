@@ -1,8 +1,7 @@
 /**
  * @file tests/paper.test.js
- * The paper site's build contract: the Markdown dialect fails loudly, content
- * validates, and the release modes hold. Links are checked on the built site,
- * by tests/check-dist.mjs.
+ * The portfolio: its Markdown, the rules for content, the release modes and the
+ * shape of the home page. check-dist.mjs checks the links on the built site.
  */
 
 import { fileURLToPath } from "node:url";
@@ -342,7 +341,7 @@ describe("release mode", () => {
     expect(() => resolveMode("yes")).toThrow(/PAPER_PUBLISH/);
   });
 
-  // A throwaway output dir, so tests never touch a dev server's pages.
+  // A folder of its own, so a running dev server keeps its pages.
   const outDir = () => mkdtempSync(join(tmpdir(), "paper-"));
 
   it("writes the home page and each walkthrough in preview", () => {
@@ -355,7 +354,7 @@ describe("release mode", () => {
 });
 
 describe("a finished site (no drafts)", () => {
-  // A small site of its own, so the strict path is tested before launch too.
+  // A small site of its own, because the real one still has drafts.
   const site = mkdtempSync(join(tmpdir(), "paper-site-"));
   mkdirSync(join(site, "content", "notes"), { recursive: true });
   mkdirSync(join(site, "content", "projects"));

@@ -1,4 +1,7 @@
-/** What the terminal's commands print and change, without a browser. */
+/**
+ * @file tests/commands.test.js
+ * What the terminal's commands print and change, without a browser.
+ */
 
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";

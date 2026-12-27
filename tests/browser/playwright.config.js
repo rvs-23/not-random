@@ -1,4 +1,7 @@
-/** Real browsers against the built site: `npm run test:browser`. */
+/**
+ * @file tests/browser/playwright.config.js
+ * Real browsers against the built site: `npm run test:browser`.
+ */
 
 import { defineConfig, devices } from "@playwright/test";
 

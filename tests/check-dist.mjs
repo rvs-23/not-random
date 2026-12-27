@@ -1,9 +1,7 @@
 /**
  * @file tests/check-dist.mjs
- * Post-build check (npm postbuild): dist/ is a whole site. The home page and
- * every listed page exist, no page is orphaned, every internal link lands
- * somewhere, no page breaks the security policy, the feed is valid, and the
- * terminal is intact at /matrix/.
+ * Runs after every build, and stops one that must not ship: a missing or orphan
+ * page, a dead link, a draft in production, a file the security policy blocks.
  */
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";

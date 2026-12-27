@@ -1,4 +1,8 @@
-// The rain: its clock, its icons, and the wallpapers made of it.
+/**
+ * @file tests/rain.test.js
+ * The rain: its clock, what it does for the terminal, its memory, and wallpapers.
+ */
+
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { readWallpaperArgs } from "../matrix/js/commands/wallpaper.js";

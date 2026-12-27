@@ -1,4 +1,7 @@
-/** The terminal's scenes, keys, history and output, on a stand-in page. */
+/**
+ * @file tests/terminal.test.js
+ * The terminal's scenes, keys, history and output, on a stand-in page.
+ */
 
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import bluepill from "../matrix/js/commands/bluepill.js";

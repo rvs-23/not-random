@@ -1,7 +1,7 @@
 /**
  * @file tests/check-links.mjs
- * Requests every outside link on the built pages (npm run check-links, after a
- * build). Run by hand: other sites come and go, so it must not stop a build.
+ * Requests every outside link on the built pages. Run by hand, after a build
+ * (npm run check-links): other sites come and go, so it must not stop a build.
  */
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -13,7 +13,7 @@ const REFUSED = [401, 403, 429, 999];
 const AT_ONCE = 4;
 const TIMEOUT_MS = 15000;
 
-/** Each http(s) link in `pages` (path → HTML), with the pages it is on. */
+/** Each http(s) link in `pages` (pairs of path and HTML), with the pages it is on. */
 export function collectLinks(pages) {
   const links = new Map();
   for (const [page, html] of pages) {
@@ -25,7 +25,7 @@ export function collectLinks(pages) {
   return links;
 }
 
-/** HEAD, then GET for the servers that won't answer it. */
+/** Tries HEAD, then GET for servers that won't answer it. "refused" may still work for a person. */
 export async function checkLink(url, request = fetch) {
   let status;
   let reason;

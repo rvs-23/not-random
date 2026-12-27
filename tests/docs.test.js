@@ -1,4 +1,7 @@
-/** Every link in the docs leads to a file, and every #anchor to a heading. */
+/**
+ * @file tests/docs.test.js
+ * Every link in the docs leads to a file, and every #anchor to a heading.
+ */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

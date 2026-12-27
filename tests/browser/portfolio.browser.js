@@ -1,3 +1,8 @@
+/**
+ * @file tests/browser/portfolio.browser.js
+ * The portfolio: its pages, entries, timeline and fretboard.
+ */
+
 import { readFileSync } from "node:fs";
 import { expect, test } from "./page.js";
 

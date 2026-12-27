@@ -1,3 +1,8 @@
+/**
+ * @file tests/browser/terminal.browser.js
+ * The terminal: its rain, a few commands, a wallpaper, and a phone.
+ */
+
 import { readFileSync } from "node:fs";
 import { devices } from "@playwright/test";
 import { expect, test } from "./page.js";

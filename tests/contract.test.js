@@ -1,9 +1,7 @@
 /**
  * @file tests/contract.test.js
- * Contract smoke test: boots the real command registry and config files and
- * asserts the cross-file contracts that have historically drifted (missing
- * man pages, help entries, preset shape, completion lists). Pure Node — no
- * DOM, no rendering; the visual side is covered by preview verification.
+ * What has to agree across files: commands, help, manual pages, presets, themes
+ * and Tab. It reads the real files, without a page.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -118,8 +116,7 @@ describe("command registry ↔ help", () => {
 
 describe("rain.json shape", () => {
   const { defaultConfig, presets, fontSets, validationRules } = rainJson;
-  // Colours and font family are engine/theme-owned at runtime; presets and
-  // validation rules must not carry them (the v1.1.0 preset-desync bug class).
+  // These come from the theme and the font set, never from a preset.
   const engineOwned = ["headCol", "fontFamily"];
   const knownKeys = new Set([...Object.keys(defaultConfig), "gravityAccel"]);
 
@@ -153,8 +150,6 @@ describe("rain.json shape", () => {
   });
 
   it("every non-reset preset carries every tunable defaultConfig key", () => {
-    // Presets are self-contained — no inheritance — so a missing key would
-    // reach the render path as undefined (the stale-cache NaN family).
     const tunable = Object.keys(defaultConfig).filter(
       (k) => !engineOwned.includes(k),
     );
@@ -197,8 +192,7 @@ describe("rain.json shape", () => {
   });
 
   it("the font sets the code references exist", () => {
-    // classic = engine default (constructor + resetToDefaults);
-    // combined/resurrections = documented `rain font` options.
+    // The engine starts with classic. The manual names the other two.
     for (const name of ["classic", "combined", "resurrections"]) {
       expect(fontSets).toHaveProperty(name);
     }
@@ -285,7 +279,6 @@ describe("tab-completion contracts", () => {
 describe("typed keys never resolve through the prototype chain", () => {
   const HOSTILE = ["constructor", "__proto__", "toString", "hasOwnProperty"];
 
-  // Runs a command with a fake context and returns everything it printed.
   const run = (cmd, args, extra = {}) => {
     const out = [];
     const context = {
