@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file player.js
+ * @file matrix/js/rain/sound/player.js
  * Turns the sound of the rain on and off. Silent until someone asks.
  */
 
@@ -44,6 +44,7 @@ export class RainSound {
     if (this.on) this.play(preset);
   }
 
+  /** Fades out. */
   stop() {
     if (!this.#playing || !this.#ctx) return;
     const { out } = this.#playing;

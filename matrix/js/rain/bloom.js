@@ -1,17 +1,15 @@
 // @ts-check
 /**
- * @file bloom.js
- * The soft light around everything bright: a blurred copy of the frame, added
- * on top. It blurs by shrinking the frame in steps and enlarging it again,
- * which is fast and works in every browser (Safari has no canvas filters).
+ * @file matrix/js/rain/bloom.js
+ * The soft light around everything bright. It blurs the frame by shrinking it in
+ * steps and enlarging it again, because Safari has no canvas filters.
  */
 
 /** How far to shrink, per pixel of blur, to match `blur()` in CSS. */
 const SHRINK = 1.8;
 
 export class Bloom {
-  /** Ever smaller canvases, each at most half the one before. */
-  /** @type {CanvasRenderingContext2D[]} */
+  /** Canvases from large to small, each half the size of the one before. @type {CanvasRenderingContext2D[]} */
   #steps = [];
   #made = "";
 
@@ -37,7 +35,7 @@ export class Bloom {
     this.#steps = [];
   }
 
-  /** Expects `ctx` to be in device pixels. */
+  /** Adds the glow to a finished frame. Expects `ctx` to be in device pixels. */
   add(ctx, radius, intensity) {
     if (radius <= 0 || intensity <= 0) return;
     const { width, height } = ctx.canvas;

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file reaction.js
+ * @file matrix/js/rain/reaction.js
  * How the rain answers the terminal, when asked to: `rain focus` dims it around
  * the terminal while someone types, `rain ripple` lets a drop fall on Enter.
  */
@@ -12,7 +12,7 @@ const QUIET_MS = 1200;
 const DROP_MS = 1900;
 const DROP_SPEED = 0.42;
 
-/** Someone holding Enter gets this many at once. */
+/** Commands sent one right after the other get this many at once. */
 const MOST_DROPS = 6;
 
 /**
@@ -60,12 +60,12 @@ export class Reaction {
     this.#drops = [...this.#drops, { x, y, start: time }].slice(-MOST_DROPS);
   }
 
-  /** Back quickly, and in again slowly. */
+  /** The rain dims quickly, and comes back slowly. */
   tick(/** @type {number} */ time) {
     this.#quiet += time < this.#quietUntil ? (1 - this.#quiet) * 0.12 : -this.#quiet * 0.03;
   }
 
-  /** @returns {Answer | null} */
+  /** Null when the terminal asks nothing of the rain. @returns {Answer | null} */
   now(/** @type {number} */ time) {
     const quiet = this.#box && this.#quiet > 0.01 ? { box: this.#box, amount: this.#quiet } : null;
     this.#drops = this.#drops.filter(({ start }) => time - start < DROP_MS);

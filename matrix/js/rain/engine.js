@@ -26,10 +26,7 @@ const FONT_WAIT_MS = 1500;
 
 export default class RainEngine {
   constructor(rainConfig, sentientPhrases = []) {
-    // Fail loud-but-clear if rain.json never loaded (404 / offline / bad JSON):
-    // dataLoader returns {} on failure, which would otherwise blow up below with
-    // a cryptic "cannot set property of undefined". The caller catches this and
-    // disables rain rather than freezing the whole app on the loader screen.
+    // dataLoader gives {} when rain.json didn't load. main.js catches this, and the terminal opens without rain.
     if (
       !rainConfig ||
       typeof rainConfig.defaultConfig !== "object" ||
@@ -43,7 +40,6 @@ export default class RainEngine {
       document.getElementById("matrix-canvas")
     );
     this.ctx = this.canvas?.getContext("2d");
-    // Defensive copy — never mutate the shared parsed-JSON object in place.
     this.defaultConfig = { ...rainConfig.defaultConfig };
     this.presets = rainConfig.presets || {};
     this.validationRules = rainConfig.validationRules || {};
@@ -51,18 +47,13 @@ export default class RainEngine {
     this.activePresetName = "default";
     this.fontSets = rainConfig.fontSets || {};
 
-    // Schema sanity for whatever config actually reached this browser (a stale
-    // CDN/HTTP-cache copy included) — turns the silent-visual-death family
-    // (blank font, NaN rain) into a loud boot error that main.js catches.
     this._validateConfig();
 
     this._useFontSet("classic");
     /** The rain itself. Null until setup(). @type {RainField | null} */
     this.field = null;
     this.animationId = null;
-    // Monotonic token: each start() claims one. start() bails after its async
-    // setup() if a newer start() has superseded it, so overlapping calls (boot
-    // applyPreset + boot start, or a resize mid-setup) never spawn two rAF loops.
+    // start() waits for a font. Each call takes a number and gives up if a newer one came, so two loops never run.
     this._startGen = 0;
     this.sentientPhrases = sentientPhrases;
     this.dpr = window.devicePixelRatio || 1;
@@ -71,43 +62,33 @@ export default class RainEngine {
     this.bloom = new Bloom();
     this.sound = new RainSound();
 
-    /**
-     * Cached resolved theme colours + the brightness→colour LUT derived from
-     * them. Both are rebuilt only on palette change (refreshColors, which the
-     * `theme` command calls on every switch), so the render loop reads these
-     * instead of calling getComputedStyle ~60×/s. Null until first refresh.
-     */
+    /** Kept by refreshColors(), because reading them from the stylesheet is slow. Null until then. */
     this.themeColors = null;
     this.colorLUT = null;
 
     this._swell = { start: -Infinity, ms: SWELL_MS, tint: "" };
 
-    /**
-     * What the visitor turned on. Everything is off to begin with.
-     * @type {Set<"themefall" | "focus" | "ripple">}
-     */
+    /** What the visitor turned on. @type {Set<"themefall" | "focus" | "ripple">} */
     this.extras = new Set();
     /** The last theme's glyphs, until the rain lit in them has faded. @type {GlyphSprites | null} */
     this.before = null;
     this.reaction = new Reaction();
 
-    /** The canvas takes no pointer events, so the torch tracks it on `window`. */
+    // The canvas takes no pointer events, so the torch listens on `window`.
     this.light = new Torch();
     this.torch = false;
     this.torchRadius = 160;
-    this.torchRadiusUser = null; // px override, or null = auto (scales w/ viewport)
+    this.torchRadiusUser = null; // in px; null fits it to the window
     this.pointerX = window.innerWidth / 2;
     this.pointerY = window.innerHeight / 2;
-    this.pointerInside = true; // false when the pointer leaves the window → dark
+    this.pointerInside = true;
     this._onPointer = (e) => {
       this.pointerX = e.clientX;
       this.pointerY = e.clientY;
       this.pointerInside = true;
       this._repaintIfStill();
     };
-    // relatedTarget null → the pointer left the window entirely (not just an
-    // element boundary). window blur covers tab/app switches. A lifted finger
-    // also "leaves", but there the light stays where it was.
+    // No relatedTarget: it left the window, not just an element. A lifted finger leaves too, but its light stays.
     this._onPointerLeave = (e) => {
       if (!e.relatedTarget && e.pointerType !== "touch") this._onBlur();
     };
@@ -127,12 +108,7 @@ export default class RainEngine {
     window.addEventListener("resize", this._handleResize, { passive: true });
     this._watchPixelRatio();
 
-    /**
-     * Pause the loop while the tab is hidden — rAF is throttled but the work
-     * isn't free, and there's nothing to see. Resume only if *we* paused it,
-     * so an intentionally-stopped engine (reduced motion, failed start) is
-     * never force-started by a tab switch.
-     */
+    // The loop rests while the tab is hidden. Rain that stood still before stays still after.
     this._pausedByVisibility = false;
     this._onVisibility = () => {
       this.sound.pause(document.hidden);
@@ -143,7 +119,6 @@ export default class RainEngine {
         }
       } else if (this._pausedByVisibility) {
         this._pausedByVisibility = false;
-        // Grid and streams are intact, so no setup() is needed.
         this._run();
       }
     };
@@ -157,13 +132,7 @@ export default class RainEngine {
     this._calm.addEventListener("change", () => this._followMotion());
   }
 
-  /**
-   * Boot-time schema validation for the loaded rain config. Hand-rolled (~30
-   * lines, zero deps) rather than a schema library — the Vitest contract test
-   * guards the repo's own data at dev time; this guards whatever config a
-   * visitor's browser actually loaded. Throws with a precise message; the
-   * constructor's caller already degrades to terminal-without-rain.
-   */
+  /** Throws if rain.json can't be drawn. The browser may hold an older copy than the one the tests saw. */
   _validateConfig() {
     const fail = (msg) => {
       throw new Error(`RainEngine config invalid: ${msg}`);
@@ -183,12 +152,10 @@ export default class RainEngine {
       }
     }
 
-    // Colours and font family are engine/theme-owned at runtime; a preset
-    // carrying them would desync theme or font state (the v1.1.0 bug class).
+    // These come from the theme and the font set. In a preset they would undo the visitor's choice.
     const engineOwned = ["headCol", "fontFamily"];
     const knownKeys = new Set([...Object.keys(this.defaultConfig), "gravityAccel"]);
-    // Presets are self-contained (no inheritance from defaultConfig), so a
-    // missing tunable key would leave it undefined → NaN in the render path.
+    // A preset inherits nothing, so a missing key would reach the drawing as NaN.
     const tunableKeys = Object.keys(this.defaultConfig).filter(
       (key) => !engineOwned.includes(key),
     );
@@ -254,7 +221,7 @@ export default class RainEngine {
     ]);
   }
 
-  /** Size the canvas and the grid to the window and its pixels. */
+  /** Size the canvas and the grid to the window. Clears the canvas. */
   _measure() {
     const { innerWidth, innerHeight } = window;
     const CFG = this.activeConfig;
@@ -265,8 +232,7 @@ export default class RainEngine {
     this.canvas.style.height = `${innerHeight}px`;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    // Column width: the widest glyph, or the font size (CJK glyphs are about
-    // square), plus a 10% gap.
+    // The widest glyph, but no less than the font size, and a gap of 10%.
     this.ctx.font = `${CFG.font}px ${CFG.fontFamily}`;
     const widths = [...this.glyphs.slice(0, 30)].map((g) => this.ctx.measureText(g).width);
     CFG.colW = Math.max(CFG.font, ...widths) * 1.1;
@@ -276,12 +242,11 @@ export default class RainEngine {
       Math.max(1, Math.ceil(innerHeight / (CFG.font * CFG.lineH))),
     );
 
-    // Torch radius: the user's own, or scaled to the window.
     this.torchRadius =
       this.torchRadiusUser ?? Math.max(90, Math.min(innerWidth, innerHeight) * 0.15);
   }
 
-  /** @param {number} gen - Of the start() that asked. A newer one makes this one pointless. */
+  /** Load the font and make a new field. @param {number} gen - The number of the start() that asked. */
   async setup(gen) {
     if (!this.canvas || !this.ctx) return;
     await this._loadFont();
@@ -296,8 +261,7 @@ export default class RainEngine {
     this._measure();
   }
 
-  /** Paint one full frame: the rain, then the torch veil LAST so nothing
-   *  (bloom, glows) bleeds through the dark. */
+  /** Paint the rain, then the torch over all of it, so that no glow shines through the dark. */
   renderFrame(themeColors) {
     const { dpr } = this;
     const { font, lineH, colW } = this.activeConfig;
@@ -328,7 +292,6 @@ export default class RainEngine {
     });
   }
 
-  /** Turn one of the extras on or off. */
   setExtra(name, on) {
     if (on) this.extras.add(name);
     else this.extras.delete(name);
@@ -346,7 +309,6 @@ export default class RainEngine {
     this.reaction.ripple(somewhere(terminal.getBoundingClientRect(), screen), this.clock.time);
   }
 
-  /** Toggle torch/spotlight mode. Repaints once if the loop is stopped. */
   setTorch(on) {
     this.torch = !!on;
     if (!this.animationId) this._repaint();
@@ -359,12 +321,12 @@ export default class RainEngine {
     this.renderFrame(this.themeColors || getCurrentThemeColors());
   }
 
-  /** With reduced motion there is no loop, so the torch repaints as it moves. */
+  /** While the rain stands still there is no loop, so the torch repaints as it moves. */
   _repaintIfStill() {
     if (this.torch && !this.animationId && !document.hidden) this._repaint();
   }
 
-  /** Set the torch radius in px (overrides the viewport-scaled default). */
+  /** In CSS px. It stays when the window changes size. */
   setTorchRadius(px) {
     this.torchRadiusUser = px;
     this.torchRadius = px;
@@ -407,43 +369,30 @@ export default class RainEngine {
     if (ticks) this.renderFrame(this.themeColors || getCurrentThemeColors());
   };
 
+  /** Make new rain and let it fall, or draw one picture if it stands still. Never throws; false if it failed. */
   async start() {
     this.stop();
-    // start() owns resuming from here: a stale pause flag would let a
-    // visibilitychange mid-setup() enter loop() alongside ours (2x rain).
+    // Else coming back to the tab while the font loads would start the old rain.
     this._pausedByVisibility = false;
     try {
       const gen = ++this._startGen;
-      // No repaint: the grid is about to be rebuilt by setup(), so a frame
-      // of the old grid here would be thrown away.
       this.refreshColors({ repaint: false });
       await this.setup(gen);
-      // A newer start() ran while we awaited setup() — let it own the loop.
       if (gen !== this._startGen) return true;
 
       if (!this.falling) {
-        // setup() already pre-illuminates a full field, so one static
-        // renderFrame() reads as paused rain rather than a blank canvas.
-        // refreshColors() ran above, so the cached colours are current.
         this.renderFrame(this.themeColors || getCurrentThemeColors());
         return true;
       }
-      // Started in a hidden tab (link opened in background): don't spin the
-      // loop unseen — mark it paused so visibilitychange resumes it on view.
+      // Opened in a background tab: it falls once the tab is shown.
       if (document.hidden) {
         this._pausedByVisibility = true;
         return true;
       }
-      // setup() already scatters + pre-illuminates a full field. Combined with
-      // starting once the fonts are in (main.js), the rain runs behind the loader and is
-      // already established/mid-stream when the loader's fade-out reveals it — so
-      // there's no startup "burst". No canvas fade needed.
       this._run();
       return true;
     } catch (err) {
-      // start() is fire-and-forget from every call site (resize, presets, font
-      // switches) — an uncaught rejection here would kill the rain with no
-      // trace. Fail loud but recoverable: log, stop cleanly, never throw.
+      // Most callers don't wait, so nobody would hear of an error thrown here.
       console.error("RainEngine start failed:", err);
       this.stop();
       return false;
@@ -457,25 +406,21 @@ export default class RainEngine {
     }
   }
 
+  /** Everything back as it came, except that rain someone started keeps falling. */
   resetToDefaults() {
     this.activeConfig = { ...this.defaultConfig };
     this.activePresetName = "default";
     this.sound.follow("default");
-    this.torch = false; // reset clears torch/spotlight mode
-    this.torchRadiusUser = null; // and its custom radius
+    this.torch = false;
+    this.torchRadiusUser = null;
     this.extras.clear();
-    this.motion ||= null; // rain that someone started keeps falling
+    this.motion ||= null;
     this._useFontSet("classic");
     void this.start();
     return { success: true, message: "Rain reset to defaults." };
   }
 
-  /**
-   * Apply a named preset. Presets are self-contained (each carries its full
-   * config), so this assigns the config directly — no inheritance from
-   * defaultConfig — then rebuilds the grid via start() (which also applies the
-   * current theme colours). The "default" preset resets to defaultConfig.
-   */
+  /** Swap the whole config for the preset's, and start again. The font set, the extras and the motion stay. */
   applyPreset(presetName) {
     const preset = own(this.presets, presetName);
     if (!preset)
@@ -483,17 +428,11 @@ export default class RainEngine {
 
     const config = preset.isReset ? this.defaultConfig : preset.config;
     if (config) {
-      // Presets are self-contained — every preset carries its full config, so
-      // use it directly with NO inheritance from defaultConfig (tuning the
-      // default can never leak into a preset). Colours come from refreshColors()
-      // (theme) and the font from the set in use.
       this.activeConfig = { ...config };
       this._useFontSet(this.activeFontSet);
       this.activePresetName = presetName;
       this.sound.follow(presetName);
 
-      // Presets define structural params (font/density/lineH), so always
-      // rebuild the grid; start() also applies the theme colours.
       void this.start();
 
       return {
@@ -545,6 +484,7 @@ export default class RainEngine {
     return !preset || preset.isReset ? this.defaultConfig : preset.config;
   }
 
+  /** Set one key, checked against `validationRules`. Some keys show only after start(). Returns whether it was valid. */
   updateParameter(param, value) {
     const rule = this.validationRules[param];
     if (!rule) return false;
@@ -579,25 +519,18 @@ export default class RainEngine {
     return { height: age < 0.12 ? age / 0.12 : (1 - age) / 0.88, tint };
   }
 
-  /**
-   * @param {{ repaint?: boolean }} [opts] - `repaint: false` skips the static
-   *   repaint (start() rebuilds the grid right after).
-   */
+  /** Call after every change of theme. @param {{ repaint?: boolean }} [opts] - start() is about to draw anyway. */
   refreshColors({ repaint = true } = {}) {
     const themeColors = getCurrentThemeColors();
     if (repaint && this.animationId && this.extras.has("themefall")) this._keepBefore();
     else this._dropBefore();
-    // Cache the resolved colours so the render path (loop/renderGrid) never
-    // re-reads getComputedStyle; this is the only place they're refreshed.
     this.themeColors = themeColors;
     this.activeConfig.headCol = themeColors.glow;
     this.colorLUT = rainPalette(themeColors);
-    // No loop running (reduced motion / paused): repaint the static frame so a
-    // theme switch recolours the visible rain instead of leaving stale colours.
     if (repaint && !this.animationId) this._repaint();
   }
 
-  /** Rain that is lit now keeps its colours until it fades. The new ones come down with the streams. */
+  /** For `rain themefall`: what is lit now keeps its colours until it fades. */
   _keepBefore() {
     // Changed again before a frame was drawn: the screen still shows the one before.
     if (this.sprites.unused) return;
@@ -621,8 +554,8 @@ export default class RainEngine {
   }
 
   /**
-   * Switch the glyph set and font used by the rain.
-   * @param {string} name - Font set key: "classic", "resurrections", or "combined"
+   * Switch the glyphs and their font, and start again.
+   * @param {string} name - A key of `fontSets` in rain.json.
    * @returns {{ success: boolean, message: string }}
    */
   setFontSet(name) {

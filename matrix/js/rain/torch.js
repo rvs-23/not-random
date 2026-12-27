@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file torch.js
+ * @file matrix/js/rain/torch.js
  * The light of `rain torch`: the rain goes dark, except around a warm lantern
  * that follows the pointer. Where it has been, the dark takes a moment to return.
  */

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file wallpaper.js
+ * @file matrix/js/rain/wallpaper.js
  * Rain composed for one picture. It runs unseen for a few seconds in the shape
  * of the picture, so nothing is cropped, and the same seed makes the same one.
  */
@@ -60,7 +60,7 @@ function writePhrase(field, phrase, random) {
   });
 }
 
-/** @returns {HTMLCanvasElement} */
+/** `width` and `height` are device pixels. Throws if the browser can't draw that many. @returns {HTMLCanvasElement} */
 export function composeWallpaper({ width, height, scale, seed, config, glyphs, phrases, colors }) {
   // Whole columns and rows, stretched by a hair to end exactly at the edges.
   const cols = Math.max(1, Math.round(width / (config.colW * scale)));

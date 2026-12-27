@@ -1,10 +1,8 @@
 // @ts-check
 /**
- * @file sprites.js
- * Pictures of every glyph with its glow, at each step of brightness.
- *
- * A glow (canvas `shadowBlur`) is slow to draw, and a full screen has
- * thousands of glyphs. So each one is drawn once here, then copied.
+ * @file matrix/js/rain/sprites.js
+ * Pictures of every glyph with its glow, at each step of brightness. A glow
+ * (canvas `shadowBlur`) is slow, so each is drawn once here and then copied.
  */
 
 /** Steps of brightness. Opacity stays continuous, so the steps don't show. */
@@ -30,7 +28,7 @@ const LETTERS = 60;
 
 /**
  * How much smaller than asked to draw the pictures, so that all of them fit.
- * 1 is full size, which every preset gets. Only very large glyphs go below it.
+ * 1 is full size. Large glyphs go below it, and on a 3x phone some presets do.
  */
 export function shrinkToFit(/** @type {number} */ size, /** @type {number} */ glyphs) {
   return Math.min(1, Math.sqrt(BUDGET / ((glyphs + LETTERS) * LEVELS * size ** 2 * 4)));
@@ -72,6 +70,7 @@ export class GlyphSprites {
     return this.#slots.size === 0;
   }
 
+  /** Throw the pictures away. They are drawn again as they are needed. */
   clear() {
     // Give the memory back now: phones have little of it for canvases.
     for (const { page } of this.#slots.values()) page.width = 0;

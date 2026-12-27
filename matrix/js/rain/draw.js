@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file draw.js
+ * @file matrix/js/rain/draw.js
  * One picture of a rain field, on any canvas at any size: the screen, or a
  * wallpaper.
  */
@@ -20,6 +20,7 @@ const SWELL = 0.3;
 const QUIET = { reach: 260, most: 0.6 };
 
 /**
+ * Paints over the whole canvas: the characters, then their bloom and glows.
  * @param {CanvasRenderingContext2D} ctx
  * @param {import("./field.js").RainField} field
  * @param {object} look
@@ -66,11 +67,11 @@ export function drawField(ctx, field, look) {
       if (b <= 0.01) continue;
 
       if (live) {
-        // Ghost flicker: dim cells occasionally spike brighter for one frame
+        // Now and then a dim cell flares up for one frame.
         if (b > 0.05 && b < 0.25 && Math.random() < 0.006) {
           b += 0.15 + Math.random() * 0.1;
         }
-        // Temporal dithering, against bands in the dark
+        // A little noise hides the bands in dark gradients.
         strength += (Math.random() - 0.5) * 0.02;
       }
 
@@ -140,14 +141,14 @@ function drawSheen(/** @type {CanvasRenderingContext2D} */ ctx, /** @type {impor
   ctx.restore();
 }
 
-/** The burst's layers: tight core (fast decay), mid bloom, wide halo. */
+/** A landing's glow, from its core to its halo. `halfLife` is in ms. */
 const LANDING_LAYERS = [
   { size: 0.3, strength: 0.5, halfLife: 80 },
   { size: 0.7, strength: 0.2, halfLife: 140 },
   { size: 1.5, strength: 0.06, halfLife: 220 },
 ];
 
-/** Elliptical glow where streams hit the bottom, fading like phosphor. */
+/** A flat glow where each stream hit the bottom. */
 function drawLandings(ctx, field, { colors, cell, scale }) {
   const { landingGlow, landingGlowSize = 60 } = field.config;
   field.landings = field.landings.filter((l) => field.time - l.birth <= 600);
@@ -167,7 +168,6 @@ function drawLandings(ctx, field, { colors, cell, scale }) {
       grad.addColorStop(0.5, colors.primary);
       grad.addColorStop(1, "transparent");
 
-      // Wider than tall
       ctx.setTransform(scale, 0, 0, scale * 0.4, (col + 0.5) * cell.width, ctx.canvas.height);
       ctx.globalAlpha = alpha;
       ctx.fillStyle = grad;

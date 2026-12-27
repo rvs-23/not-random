@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file clock.js
+ * @file matrix/js/rain/clock.js
  * The rain's own time. It moves in ticks, 60 a second, whatever the screen
  * does: a 120 Hz screen draws every other frame, a slow computer catches up.
  */
@@ -37,6 +37,7 @@ export class RainClock {
     return ticks;
   }
 
+  /** Moves the rain on by one tick. Returns its new time. */
   tick() {
     this.time += TICK_MS;
     return this.time;

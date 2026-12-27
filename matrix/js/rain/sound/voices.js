@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file voices.js
+ * @file matrix/js/rain/sound/voices.js
  * What each preset sounds like. They all play the same glass, the way the comet
  * does. A preset only sets how fast, how high, how long and how loud.
  */
@@ -31,7 +31,6 @@ const FAINTEST = 0.03;
 const TICK_GAP = /** @type {const} */ ([0.045, 0.075]);
 
 /**
- * How a preset plays the comet's notes.
  * @typedef {object} Style
  * @property {number} volume
  * @property {number} singers - The most streams heard at once.
