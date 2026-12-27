@@ -17,8 +17,8 @@ How to set up the repo, run the checks, and ship. The two halves of the site hav
 You need Node.js 22.13 or newer, in an even version (22, 24, 26). `.nvmrc` names the one that GitHub and Cloudflare use.
 
 ```bash
-git clone https://github.com/rvs-23/rv-portfolio-matrix.git
-cd rv-portfolio-matrix
+git clone https://github.com/rvs-23/not-random.git
+cd not-random
 npm install
 npm run dev
 ```

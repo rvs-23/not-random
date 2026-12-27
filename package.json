@@ -1,5 +1,5 @@
 {
-  "name": "rv-portfolio-matrix",
+  "name": "not-random",
   "version": "1.1.1",
   "type": "module",
   "description": "Personal site: a career timeline, with a Matrix terminal at /matrix (vanilla JS + Vite).",
