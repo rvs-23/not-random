@@ -7,7 +7,7 @@
 
 import { calm, falling, fitCanvas, glyphsReady, kanaTrail, whileVisible } from "./light.js";
 import { isPaused, pauseButton } from "./pause.js";
-import { pluck } from "./sound.js";
+import { pluck, startAudio } from "./sound.js";
 
 const $ = (selector) => document.querySelector(selector);
 const board = $(".board");
@@ -80,7 +80,7 @@ const strum = strings.map((s, i) =>
     move: (at) => (s.head = at),
     pass({ el }) {
       el.classList.add("is-lit");
-      setTimeout(() => el.classList.remove("is-lit"), 200);
+      setTimeout(() => el.classList.remove("is-lit"), 1100); // as long as it fades in fretboard.css
       ring(s, 0.3);
     },
   }),
@@ -117,6 +117,7 @@ soundButton.addEventListener("click", () => {
   sound = !sound;
   soundButton.setAttribute("aria-pressed", String(sound));
   tell();
+  if (sound) setTimeout(startAudio, 50); // once the button has changed
 });
 
 const detailOf = (entry) => says.querySelector(`[data-for="${entry.dataset.id}"]`);
@@ -157,12 +158,24 @@ function open(entry) {
   if (!flat.matches && top > innerHeight * 0.4) scrollBy({ top: top - innerHeight * 0.2, behavior: calm ? "auto" : "smooth" });
 }
 
+/** The entry under a plain click. With a key held, the link opens as on any page. */
+const entryAt = (ev) => (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey ? null : ev.target.closest(".entry"));
+const pick = (entry) => (entry === held ? shut() : open(entry));
+
+// Like a string, a note answers the press. A finger's may be the start of a
+// scroll, so that one waits for the click, as the keyboard does.
+let pressed = null;
+board.addEventListener("pointerdown", (ev) => {
+  pressed = ev.pointerType === "mouse" && ev.button === 0 ? entryAt(ev) : null;
+  if (!pressed) return;
+  pick(pressed);
+  if (held) setTimeout(() => says.focus({ preventScroll: true })); // the browser focuses the link first
+});
 board.addEventListener("click", (ev) => {
-  const entry = ev.target.closest(".entry");
-  if (!entry || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  const entry = entryAt(ev);
+  if (!entry) return;
   ev.preventDefault();
-  if (entry === held) shut();
-  else open(entry);
+  if (ev.detail === 0 || entry !== pressed) pick(entry); // 0: no pointer was involved
 });
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") shut({ andReturn: true });

@@ -37,3 +37,20 @@ test("the checkbox swaps the lists for the timeline", async ({ page }) => {
   await expect(page.locator("#timeline")).toBeVisible();
   await expect(page.locator(".lists")).toBeHidden();
 });
+
+test("a note on the fretboard answers the press, not the release", async ({ page }) => {
+  await page.goto("/fretboard/");
+  const [first, second] = [page.locator(".entry").nth(0), page.locator(".entry").nth(1)];
+  const words = page.locator(".detail:visible");
+  await first.locator(".note").hover();
+  await page.mouse.down();
+  await expect(words).toHaveCount(1);
+  await page.mouse.up();
+  await expect(words).toHaveCount(1); // the click that follows must not close it
+  await expect(page.locator(".says")).toBeFocused();
+  await second.press("Enter");
+  await expect(second).toHaveAttribute("aria-current", "true");
+  await expect(first).not.toHaveAttribute("aria-current");
+  await second.locator(".note").click();
+  await expect(words).toHaveCount(0);
+});

@@ -93,6 +93,8 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **Text on a walkthrough page sits in the wrong place.** The page has three columns: the date, the text and the margin. Text goes in the middle one, margin notes in the last.
 
+**The fretboard felt slow to click.** A click only counts when the mouse is let go, about 90 ms after the press. Notes now answer `pointerdown`, for a mouse only: a finger that goes down may be about to scroll. The browser focuses the pressed link after that event, so moving the focus elsewhere has to wait for a `setTimeout`.
+
 ## Build and hosting
 
 **Unknown addresses showed the home page.** Cloudflare Pages does that when there is no `404.html`. For the same reason, a missing JSON file can come back as a page with status 200, so the loader checks the content type.

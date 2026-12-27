@@ -5,10 +5,15 @@
 
 let audio;
 
-/** Plays a MIDI note. Call it from a click: browsers allow no sound before one. */
-export function pluck(midi) {
+/** Starting takes up to 200 ms, so do it before the first note. Browsers allow it only after a click. */
+export function startAudio() {
   audio ??= new AudioContext();
   void audio.resume();
+}
+
+/** Plays a MIDI note. */
+export function pluck(midi) {
+  startAudio();
   const rate = audio.sampleRate;
   const period = Math.round(rate / (440 * 2 ** ((midi - 69) / 12)));
   const buffer = audio.createBuffer(1, rate * 2, rate);

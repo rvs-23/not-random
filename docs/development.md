@@ -103,7 +103,7 @@ npm test
 
 The tests render the real `content/` folder, so an invalid entry fails `npm test` as well as the build. A dead internal link fails the build.
 
-`npm run test:browser` opens the built site in two browsers: an entry, the timeline, a few commands, the torch, a wallpaper, a narrow phone. It adds the security policy from `public/_headers`, and any error on a page fails the test. The first time, run `npx playwright install chromium webkit` to get the browsers. The tests are in [`tests/browser/`](../tests/browser/).
+`npm run test:browser` opens the built site in two browsers: an entry, the timeline, a note on the fretboard, a few commands, the torch, a wallpaper, a narrow phone. It adds the security policy from `public/_headers`, and any error on a page fails the test. The first time, run `npx playwright install chromium webkit` to get the browsers. The tests are in [`tests/browser/`](../tests/browser/).
 
 GitHub runs lint, type check, `npm test` and the build on every PR ([checks.yml](../.github/workflows/checks.yml)). What only a person can judge is in [manual-tests.md](manual-tests.md).
 
