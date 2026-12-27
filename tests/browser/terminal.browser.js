@@ -40,6 +40,19 @@ test("the rain falls, and a command answers", async ({ page }) => {
   await expect(output(page)).toContainText("whoami");
 });
 
+test("the rain carries on when the page comes back, announced or not", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  const still = await rain(page);
+  await page.waitForTimeout(1200);
+  expect(await rain(page)).toBe(still);
+  await page.evaluate(() => delete document.hidden);
+  await expect.poll(() => rain(page)).not.toBe(still);
+});
+
 test("text can be selected and copied", async ({ page }) => {
   await open(page);
   await type(page, "whoami");

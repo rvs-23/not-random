@@ -148,6 +148,8 @@ export default class RainEngine {
       }
     };
     document.addEventListener("visibilitychange", this._onVisibility);
+    // A phone can come back without saying so.
+    setInterval(() => this._pausedByVisibility && this._onVisibility(), 1000);
 
     /** Whether the rain falls, once the visitor has said so. Null leaves it to the device. @type {boolean | null} */
     this.motion = null;
