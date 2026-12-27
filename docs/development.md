@@ -42,9 +42,9 @@ npm run check-links  # after a build: which outside links no longer work
 
 | URL | What | Source |
 |---|---|---|
-| `/` | The home page | Generated from `content/timeline.json` |
-| `/<slug>/` | A walkthrough or note | Generated from `content/projects/` or `content/notes/` |
-| `/fretboard/` | The entries on a guitar neck. Hidden: `noindex`, linked from nowhere | Generated from `content/timeline.json` |
+| `/` | The home page | Generated from `content/me.md` and `content/entries/` |
+| `/<slug>/` | A walkthrough or note | Generated from `content/entries/` or `content/notes/` |
+| `/fretboard/` | The entries on a guitar neck. Hidden: `noindex`, linked from nowhere | Generated from the same files as the home page |
 | `/matrix/` | The terminal | `matrix/index.html` |
 | `/feed.xml` | RSS of the notes | Generated |
 | `/sitemap.xml`, `/robots.txt` | The home page, walkthroughs and notes, for search engines. Not in preview | Generated |

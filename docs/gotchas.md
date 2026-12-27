@@ -78,13 +78,15 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **`.generated/` is wiped on every run.** Edit `content/` or `portfolio/`, never the files in it.
 
-**A misspelt key stops the build.** That is on purpose: `"draf": true` would ship a draft as finished. A new field must be added to `KEYS` in [`content.js`](../portfolio/content.js).
+**A misspelt key stops the build.** That is on purpose: `draf: true` would ship a draft as finished. A new field must be added to `KEYS` in [`content.js`](../portfolio/content.js).
+
+**"Nested mappings are not allowed" in an entry.** A sentence with a colon stands on a plain line of its facts, and YAML reads the colon as a new field. Put `>-` after the field's name and the sentence below it, indented.
 
 **A `:::` block without its closing `:::`** used to swallow the rest of the page. It stops the build.
 
-**An entry sits lower than expected.** A bare year sorts as January, so `"2023"` comes below `"2023-03"`.
+**An entry sits lower than expected.** A bare year sorts as January, so `2023` comes below `2023-03`.
 
-**The newest year is 2027 until 2028 begins,** then the year of the build. Anything still `"present"` sits there. It is set in [`timeview.js`](../portfolio/timeview.js).
+**The newest year is 2027 until 2028 begins,** then the year of the build. Anything still `present` sits there. It is set in [`timeview.js`](../portfolio/timeview.js).
 
 **A year on the timeline shows the wrong digits.** They shuffle for a moment, the first time the light passes. That is the design.
 
