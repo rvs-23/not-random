@@ -67,10 +67,6 @@ coverage/
 
 # Linting & Formatting config artifacts
 .eslintcache
-.prettiercache
-.prettierignore
-.prettierrc
-.prettierrc.*
 .stylelintignore
 .stylelintrc
 .stylelintrc.*
