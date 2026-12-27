@@ -6,7 +6,7 @@ label: Pet project
 icon: terminal
 skills: [JavaScript, Canvas 2D, CSS, Vite]
 thumb: rain.svg
-repo: https://github.com/rvs-23/rv-portfolio-matrix
+repo: https://github.com/rvs-23/not-random
 summary: >-
   A command line over falling-code rain, in plain JavaScript. It is still here, at
   /matrix.
@@ -35,4 +35,4 @@ About sixty times a second the loop decays the grid, mutates a few glyphs, advan
 
 ## Going deeper
 
-Two longer primers in the repo walk through the code for someone who can program but is new to the web: [the page and its skin](https://github.com/rvs-23/rv-portfolio-matrix/blob/main/docs/primer/01-the-page-and-its-skin.md) (HTML and CSS) and [the terminal and the rain](https://github.com/rvs-23/rv-portfolio-matrix/blob/main/docs/primer/02-the-terminal-and-the-rain.md) (the JavaScript).
+Two longer primers in the repo walk through the code for someone who can program but is new to the web: [the page and its skin](https://github.com/rvs-23/not-random/blob/main/docs/primer/01-the-page-and-its-skin.md) (HTML and CSS) and [the terminal and the rain](https://github.com/rvs-23/not-random/blob/main/docs/primer/02-the-terminal-and-the-rain.md) (the JavaScript).

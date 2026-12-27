@@ -1,6 +1,6 @@
-# rv-portfolio-matrix
+# not-random
 
-My personal site, [rvs23.dev](https://rvs23.dev/): work, study and projects, with walkthroughs for the projects worth explaining.
+rvs23 is not random. This is my personal site, [rvs23.dev](https://rvs23.dev/): work, study and projects, with walkthroughs for the projects worth explaining.
 
 ![The home page: the name Rishav Sharma spelled in a field of katakana and digits, with work, study and projects listed by chapter below](docs/images/home.png)
 

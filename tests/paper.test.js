@@ -445,7 +445,7 @@ describe("a finished site (no drafts)", () => {
     const { result } = build("review");
     const html = notePage(first, { mode: "review", site: result.site, notes: [first, note("two", "docs/primer/02-b.md")] });
     const links = [...html.split('<div class="prose">')[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    expect(links.slice(0, 4)).toEqual(["/two/#top", "https://github.com/rvs-23/rv-portfolio-matrix/blob/main/docs/gotchas.md", "/x/", "https://a.example"]);
+    expect(links.slice(0, 4)).toEqual(["/two/#top", "https://github.com/rvs-23/not-random/blob/main/docs/gotchas.md", "/x/", "https://a.example"]);
   });
 
   it("feed, sitemap and the terminal's index list the same pages", () => {

@@ -10,7 +10,7 @@ import { esc } from "./escape.js";
 import { draftTag, formatDay, linksHtml, toolsHtml, when } from "./parts.js";
 
 export const SITE_URL = "https://rvs23.dev";
-const REPO_URL = "https://github.com/rvs-23/rv-portfolio-matrix/blob/main";
+const REPO_URL = "https://github.com/rvs-23/not-random/blob/main";
 
 /**
  * What every page starts and ends with. `style`, `script` and `head` add to the shared ones.
