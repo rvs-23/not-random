@@ -978,9 +978,7 @@ body.crt-mode #matrix-canvas {
 
 .output-manpage-header {
   font-weight: bold;
-  color: var(
-    --primary-color
-  );
+  color: var(--primary-color);
   margin-top: 0.8em;
   margin-bottom: 0.3em;
   text-transform: uppercase;
