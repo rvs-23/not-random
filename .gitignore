@@ -94,7 +94,7 @@ assets_local/
 media/
 
 # misc
-*.tgz                 # Packaged modules
+*.tgz
 
 
 # Claude Code local session config
