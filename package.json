@@ -10,8 +10,9 @@
     "postbuild": "node tests/check-dist.mjs",
     "preview": "vite preview",
     "check-links": "node tests/check-links.mjs",
-    "lint": "eslint \"matrix/js/**/*.js\" \"portfolio/**/*.js\" \"tests/browser/*.js\" tests/check-dist.mjs tests/check-links.mjs",
-    "lint:fix": "eslint \"matrix/js/**/*.js\" \"portfolio/**/*.js\" \"tests/browser/*.js\" tests/check-dist.mjs tests/check-links.mjs --fix",
+    "pictures": "node docs/images/take.mjs",
+    "lint": "eslint \"matrix/js/**/*.js\" \"portfolio/**/*.js\" \"tests/browser/*.js\" tests/*.mjs docs/images/take.mjs",
+    "lint:fix": "eslint \"matrix/js/**/*.js\" \"portfolio/**/*.js\" \"tests/browser/*.js\" tests/*.mjs docs/images/take.mjs --fix",
     "test": "vitest run",
     "test:browser": "playwright test -c tests/browser",
     "typecheck": "tsc --noEmit"
