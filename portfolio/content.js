@@ -191,7 +191,7 @@ export function parseEntry(name, raw, contentDir = "") {
   check(errors, facts.skills === undefined || (Array.isArray(facts.skills) && facts.skills.every(isStr)), "skills must be a list of words");
   need(
     "logo",
-    e.logo === undefined || (/^[a-z0-9-]+\.(svg|png)$/.test(e.logo) && existsSync(join(contentDir, "logos", e.logo))),
+    e.logo === undefined || (/^[a-z0-9-]+\.(svg|png|webp)$/.test(e.logo) && existsSync(join(contentDir, "logos", e.logo))),
     `logo '${e.logo}' must be a file in content/logos`,
   );
   checkIcon(errors, "", e.icon, contentDir);

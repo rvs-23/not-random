@@ -1,0 +1,10 @@
+The logos belong to their owners. They stand beside the entries about them, and nowhere else.
+
+codeyoung.webp         codeyoung.com
+delhi-university.webp  the crest from the logo on du.ac.in, drawn from the vector on Wikipedia
+ontologize.svg         Ontologize
+osmania.webp           Wikipedia
+packt.svg              Simple Icons, CC0 1.0. https://simpleicons.org
+swissre.svg            swissre.com
+
+A WebP is 144 pixels on its longest side, three times the largest size a page shows.

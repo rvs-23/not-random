@@ -1,10 +1,10 @@
 ---
 name: Rishav Sharma
 motto: I like to teach. I like to build.
-dek: Teacher, Palantir & AIP Engineer, Data Scientist
+dek: Teacher, and engineer of all things AI, AIP and Palantir
 description: >-
-  Rishav Sharma — teacher, data scientist, Palantir & AIP engineer. Work, study and
-  projects, with walkthroughs.
+  Rishav Sharma, teacher and engineer of all things AI, AIP and Palantir. Work, study
+  and projects, with walkthroughs.
 links:
   - label: GitHub
     href: https://github.com/rvs-23

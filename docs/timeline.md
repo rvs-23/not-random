@@ -90,7 +90,7 @@ The header comes from [`content/me.md`](../content/me.md): `name`, `motto`, `lin
 | `title` | yes | The entry's name. |
 | `summary` | yes | One line. |
 | `subtitle` | no | The line under the title on the entry's own page. Without it, that page shows the summary. |
-| `logo` | no | A file in `content/logos/` (`.svg` or `.png`). Shown beside the entry. |
+| `logo` | no | A file in `content/logos/`: an `.svg`, or else a `.webp` or `.png` of 144 pixels. Say where it comes from in `SOURCES.txt`. Shown beside the entry. |
 | `icon` | no | A file in `content/icons/`, named without `.svg`. Used when there is no logo. |
 | `skills` | no | A list. Shown for jobs and degrees, and on the walkthrough page. Some have an icon, from the list in [`icons.js`](../portfolio/icons.js). |
 | `walkthrough` | no | An `https://` article elsewhere. For a page on this site, [write it below the facts](#write-a-walkthrough). |

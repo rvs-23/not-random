@@ -4,7 +4,7 @@ kind: study
 start: 2017-05
 end: 2020-05
 label: Osmania University · Bhavans College
-logo: osmania.png
+logo: osmania.webp
 skills: [Mathematics, Statistics, Computer science]
 summary: >-
   Three subjects side by side, which is close to the recipe for data science.
