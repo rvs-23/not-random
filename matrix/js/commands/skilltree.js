@@ -31,7 +31,6 @@ export default function skillTreeCommand(args, context) {
     let pathFound = true;
 
     for (const part of pathParts) {
-      if (!part) continue;
       let foundNodeInChildren = null;
       if (currentNode.children) {
         foundNodeInChildren = currentNode.children.find((child) => {

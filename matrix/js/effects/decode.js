@@ -6,6 +6,9 @@
 
 const GLYPHS = "アァカサタナハマヤャラワガザダバパ0123456789ABCDEF";
 
+/** When the last character starts to settle: 0 is with the first, 1 is at the very end. */
+const STAGGER = 0.65;
+
 export function prefersReducedMotion() {
   return Boolean(
     globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
@@ -18,12 +21,11 @@ export function prefersReducedMotion() {
  * @param {string} text - Plain text, not HTML.
  * @param {object} [opts]
  * @param {number} [opts.duration] - In ms.
- * @param {number} [opts.stagger] - 0 settles every character together, 1 one after the other.
  * @param {AbortSignal} [opts.signal] - Aborting shows the final text at once.
  * @returns {Promise<void>}
  */
 export function decodeReveal(element, text, opts = {}) {
-  const { duration = 1000, stagger = 0.65, signal } = opts;
+  const { duration = 1000, signal } = opts;
   if (prefersReducedMotion() || signal?.aborted) {
     element.textContent = text;
     return Promise.resolve();
@@ -57,9 +59,8 @@ export function decodeReveal(element, text, opts = {}) {
           continue;
         }
 
-        const charDelay = (i / len) * stagger;
-        const charProgress =
-          charDelay >= 1 ? progress : Math.max(0, (progress - charDelay) / (1 - charDelay));
+        const charDelay = (i / len) * STAGGER;
+        const charProgress = Math.max(0, (progress - charDelay) / (1 - charDelay));
 
         if (charProgress >= 1) {
           output += chars[i];

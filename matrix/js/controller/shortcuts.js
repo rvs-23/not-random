@@ -30,13 +30,6 @@ export function setCrtMode(active) {
   document.body.classList.toggle("crt-mode", crtModeActive);
 }
 
-function toggleCrtMode(activate) {
-  setCrtMode(typeof activate === "boolean" ? activate : !crtModeActive);
-  if (typeof onCrtToggleFeedback === "function") {
-    onCrtToggleFeedback(crtModeActive);
-  }
-}
-
 function konamiKeydownHandler(e) {
   if (!konamiCodeSequence.length) return;
   const key = e.key.toLowerCase();
@@ -51,26 +44,16 @@ function konamiKeydownHandler(e) {
   // Keeps the last "a" out of the input; the "b" and any recalled history go too.
   e.preventDefault();
   if (commandInputElement) commandInputElement.value = beforeArrows;
-  toggleCrtMode();
+  setCrtMode(!crtModeActive);
+  onCrtToggleFeedback(crtModeActive);
   recordEgg("konami");
 }
 
 function globalKeydownHandler(e) {
-  const key = e.key;
-
-  if (e.ctrlKey && (key === "\\" || key === "|")) {
+  if (e.ctrlKey && (e.key === "\\" || e.key === "|")) {
     e.preventDefault();
     toggleTerminalVisibility();
-    return;
-  }
-
-  if (
-    document.activeElement === commandInputElement ||
-    document.activeElement.tagName === "A"
-  ) {
-    if (key === "Escape" && document.activeElement === commandInputElement) {
-      commandInputElement.blur();
-    }
-    return;
+  } else if (e.key === "Escape" && document.activeElement === commandInputElement) {
+    commandInputElement.blur();
   }
 }

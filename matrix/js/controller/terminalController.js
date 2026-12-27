@@ -6,7 +6,7 @@
 
 import { escapeHtml, isTouch, own } from "../utils.js";
 import { recordEgg } from "../eggs.js";
-import { decodeReveal } from "../effects/decode.js";
+import { decodeReveal, prefersReducedMotion } from "../effects/decode.js";
 import { ALIASES, HIDDEN_COMMANDS } from "../commands/0_index.js";
 import { themes } from "../config/index.js";
 import { problem } from "../print.js";
@@ -22,11 +22,12 @@ const state = {
   elements: { output: null, input: null, container: null },
   // `draft` is the unsent line, kept while the arrows walk through old ones.
   history: { entries: [], index: 0, draft: "" },
-  terminal: { visible: true, opacity: 0.8 },
+  // `opacity` is the default, which a reset goes back to.
+  terminal: { visible: true, opacity: 0 },
   lastCommand: null, // the echoed line of the last command run
   // Tab: the names it offers, the matches for what was typed, which comes next, and the line it last wrote.
   completion: { names: [], matches: [], next: 0, wrote: null },
-  config: { user: { userName: "User" }, welcomeMsg: "Welcome!" },
+  welcomeMsg: "",
   commands: {},
   getContext: () => ({}),
 };
@@ -47,9 +48,7 @@ export function initializeTerminalController(
   state.elements.container = document.getElementById("contentContainer");
 
   const termConfig = config.config.terminal;
-  state.terminal.opacity =
-    termConfig.initialOpacity ?? state.terminal.opacity;
-  state.config.user = config.config.user || state.config.user;
+  state.terminal.opacity = termConfig.initialOpacity;
 
   state.commands = commands;
   state.getContext = commandContextFunc;
@@ -64,9 +63,9 @@ export function initializeTerminalController(
     String(state.terminal.opacity),
   );
 
-  const plainNameArt = `<span class="ascii-name">${(state.config.user.name || "USER").toUpperCase()}</span>`;
+  const plainNameArt = `<span class="ascii-name">${config.config.user.name.toUpperCase()}</span>`;
   const welcomeText = `Type 'help' for commands. Toggle terminal: Ctrl + \\ or nav bar icon.`;
-  state.config.welcomeMsg = `${plainNameArt}\n${welcomeText}`;
+  state.welcomeMsg = `${plainNameArt}\n${welcomeText}`;
 
   if (state.elements.input) {
     state.elements.input.addEventListener("keydown", handleCommandInputKeydown);
@@ -359,10 +358,10 @@ async function processCommand(fullCommandText) {
 let pendingWelcomeDecode = null;
 
 function displayInitialWelcomeMessage(animate = false) {
-  if (!state.elements.output || !state.config.welcomeMsg) return;
+  if (!state.elements.output) return;
 
   // Its first line is the name, the rest the tagline.
-  const [nameHtml, ...taglineParts] = state.config.welcomeMsg.split("\n");
+  const [nameHtml, ...taglineParts] = state.welcomeMsg.split("\n");
   const tagline = taglineParts.join(" ");
   const wrapper = appendToTerminal(
     `${nameHtml}<br/><span class="welcome-tagline"></span>`,
@@ -374,10 +373,7 @@ function displayInitialWelcomeMessage(animate = false) {
   if (!taglineEl) return;
   taglineEl.textContent = tagline;
 
-  const reduce = window.matchMedia?.(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  if (animate && !reduce) {
+  if (animate && !prefersReducedMotion()) {
     // The loading screen still hides it: playWelcomeDecode() runs this later. The line keeps its place until then.
     taglineEl.style.visibility = "hidden";
     pendingWelcomeDecode = async () => {
@@ -455,7 +451,7 @@ function onToggleAnimationEnd(container, finish) {
     pendingToggleEnd = null;
   }
   // With reduced motion there is no animation, so its end never comes.
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+  if (prefersReducedMotion()) {
     finish();
     return;
   }
