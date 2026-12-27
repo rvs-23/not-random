@@ -15,7 +15,7 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **The rain froze on an iPhone with large characters.** Each character is kept as a picture, and `rain font combined` with `rain size 40` needed 585 MB of them. An iPhone gives all canvases together roughly 384 MB, then answers `getContext()` with `null`. The pictures now stay under 150 MB ([`sprites.js`](../matrix/js/rain/sprites.js)). A canvas that is no longer needed gets `width = 0`, because Safari is slow to give the memory back by itself.
 
-**The rain stood still, and it looked broken.** The phone had Reduce Motion on. The still picture was meant for that, but nothing said so. Now the terminal says why and offers **Start the rain**.
+**The rain stood still, and it looked broken.** The phone had Reduce Motion on. The still picture was meant for that, but nothing said so. Now the terminal says why and offers **Start the rain**, also after `reset`, which forgets that you started it.
 
 **The keyboard opened by itself.** Any `input.focus()` opens it. Use `focusInput()` from the controller, which does nothing on a phone. Only a tap on the input line opens the keyboard.
 
@@ -107,7 +107,7 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **The browser console shows one blocked script on every page.** Cloudflare adds its bot check to each page, and the security policy in [`_headers`](../public/_headers) allows no inline scripts. It is harmless.
 
-**Pressing a link leaves a 503 in the console.** Cloudflare's Speed Brain asks the browser to fetch the next page early, then refuses, because the page isn't in its cache. The page itself still opens. It is harmless, and can be turned off in Cloudflare's dashboard.
+**Pressing a link leaves a 503 in the console.** Cloudflare's Speed Brain asks the browser to fetch the next page early, then refuses, because the page isn't in its cache. The page itself still opens. It is harmless, and it is turned off in Cloudflare's dashboard.
 
 **A script or picture from another site doesn't load.** The same policy blocks it. Keep files on this site, or add the address to `_headers`.
 

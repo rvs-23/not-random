@@ -153,7 +153,7 @@ describe("rain", () => {
     expect(back.falling).toBe(true);
     expect(whyStill(back)).toBe("");
 
-    run(rainCommand, "reset", { rainEngine });
+    expect(run(rainCommand, "reset", { rainEngine })).toMatch(/data-run="rain motion on"/);
     expect(rainEngine.falling).toBe(false);
     expect(load("motion")).toBeNull();
   });
