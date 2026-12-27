@@ -79,6 +79,7 @@ Turn on Reduce Motion in the system settings, then reload.
 | Open `/` | The name in the field, standing still |
 | Open `/matrix/` | Still rain, with a line that says why and a **Start the rain** button |
 | Press **Start the rain** | The rain falls, also after a reload |
+| Type `reset` | The rain stands still again, with the line and the button |
 
 ## Fretboard, `/fretboard/`
 

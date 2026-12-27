@@ -7,6 +7,7 @@ import { setCrtMode } from "../controller/shortcuts.js";
 import { clearEggs } from "../eggs.js";
 import { done } from "../print.js";
 import { forgetAll } from "../settings.js";
+import { whyStill } from "./rain.js";
 
 export default function resetCommand(_args, context) {
   const { appendToTerminal, terminalController, rainEngine } = context;
@@ -19,5 +20,5 @@ export default function resetCommand(_args, context) {
   rainEngine?.sound.stop();
   rainEngine?.resetToDefaults(); // reads the theme's colours, so it comes after
 
-  appendToTerminal(done("Everything is back to the defaults."));
+  appendToTerminal(done("Everything is back to the defaults.", rainEngine ? whyStill(rainEngine) : ""));
 }

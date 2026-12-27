@@ -229,7 +229,7 @@ const PARTS = {
     rain.resetToDefaults();
     rain.sound.stop();
     remember(rain);
-    return done("The rain is back to its defaults.");
+    return done("The rain is back to its defaults.", whyStill(rain));
   },
 };
 

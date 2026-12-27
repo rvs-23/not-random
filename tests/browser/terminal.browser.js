@@ -74,6 +74,8 @@ test("with less motion the rain stands still, until asked", async ({ page }) => 
   expect(await rain(page)).toBe(still);
   await page.getByRole("button", { name: "Start the rain" }).click();
   await expect.poll(() => rain(page)).not.toBe(still);
+  await type(page, "reset"); // forgets that it was asked, and says so
+  await expect(output(page).locator("> :last-child")).toContainText("Start the rain");
 });
 
 test.describe("on a phone", () => {
