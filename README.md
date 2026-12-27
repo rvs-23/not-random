@@ -4,38 +4,66 @@ My personal site, [rvs23.dev](https://rvs23.dev/): work, study and projects, wit
 
 ![The home page: the name Rishav Sharma spelled in a field of katakana and digits, with work, study and projects listed by chapter below](docs/images/home.png)
 
-## How it reads
+The name is spelled by a field of random characters. None of them ever moves; each one only gets darker or paler as light falls down the columns. Point at anything on the page and the field spells that instead.
 
-The name is spelled by a field of random characters. None of them ever moves; each one only gets darker or paler, and light falls down the columns. Point at anything on the page and the field spells that instead.
+Below it, everything is grouped by chapter: each job or degree, with the pet projects from that time. Click a line to read more, or tick **Timeline** to see it all year by year. A project with more to say links to a walkthrough, a page of its own with hand-drawn figures.
 
-Below it, everything is grouped by chapter: each job or degree, with the pet projects from that time. Click a line to read more. Tick **Timeline** to see the same things year by year, work on the left, projects and learning on the right.
+Behind another door, at `/matrix/`, the same person is a command line over the digital rain.
 
-A project with more to say links to a walkthrough: a page of its own, written in Markdown, with hand-drawn SVG figures.
+## Architecture
 
-## How it is made
+The portfolio and the terminal share one repo, one build and one deploy, but no page code.
 
-The pages are static HTML, generated at build time from a handful of files:
-
-```
-content/
-  timeline.json         The header, the links, and every dated entry
-  projects/             One Markdown walkthrough per project page
-  notes/                Dated notes (none yet: the first one makes the folder)
-  figures/              SVG figures
-  logos/  icons/        Organisation logos, and icons for the rest
-portfolio/              The code that builds the pages, their styles and fonts
-  client/               The little that runs in the browser
+```mermaid
+flowchart LR
+    content["<b>content/</b><br/>timeline and<br/>walkthroughs"] --> portfolio["<b>portfolio/</b><br/>writes the pages"]
+    matrix["<b>matrix/</b><br/>the terminal"] --> vite
+    portfolio --> vite["<b>Vite</b><br/>bundles both,<br/>then a last check"]
+    vite --> host["<b>Cloudflare</b><br/>serves the files<br/>at rvs23.dev"]
 ```
 
-There is no framework and no backend. These pages load nothing from elsewhere except Cloudflare's visitor analytics. Everything can be read without JavaScript. The text is set in Alegreya Sans, the characters in M PLUS.
+Each half has a diagram of its own: [how a page is made](docs/timeline.md#at-a-glance), and [how the terminal works](docs/matrix.md#at-a-glance).
+
+- **Only files.** No server and no database, so there is nothing to keep running.
+- **No framework, and no runtime dependencies.** Everything in `package.json` is for building and testing.
+- **The portfolio is finished at build time.** Its scripts only add to a page that already reads from top to bottom.
+- **Mistakes stop the build.** A wrong field, a dead internal link or a missing page is named, and nothing ships.
+- **Nothing is loaded from elsewhere,** except Cloudflare's visitor count. A security policy blocks the rest.
+- **The two halves meet in one file.** The build writes `paper.json`, so the terminal can link to the portfolio's pages.
+
+## Run it
+
+You need Node.js 22.13 or newer.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173/ and http://localhost:5173/matrix/
+npm test         # everything that needs no browser
+npm run build    # writes dist/, then checks it
+```
+
+Every change is a pull request. GitHub lints, tests and builds it, and Cloudflare gives it a preview of its own. Merging to `main` puts it live.
+
+## Folders
+
+| Folder | What is in it |
+|---|---|
+| `content/` | What the portfolio says |
+| `portfolio/` | The code that turns it into pages. `client/` is the little that runs in the browser |
+| `matrix/` | The terminal, whole: page, code, styles |
+| `public/` | Files served as they are: preview pictures, security headers, the terminal's settings |
+| `tests/` | Tests, and the check that ends every build |
+| `docs/` | The pages below |
 
 ## Docs
 
-- [docs/timeline.md](docs/timeline.md): add an entry, write a walkthrough, draw a figure, and how a page is generated.
-- [docs/development.md](docs/development.md): setup, commands, tests, release modes and deployment.
-- [docs/gotchas.md](docs/gotchas.md): what went wrong while building it, and how it was fixed.
-- [docs/manual-tests.md](docs/manual-tests.md): what to look at before a release.
+| Read | When you want to |
+|---|---|
+| [timeline.md](docs/timeline.md) | Add an entry, write a walkthrough, draw a figure, or see how a page is made |
+| [matrix.md](docs/matrix.md) | Use or change the terminal: commands, themes, the rain |
+| [development.md](docs/development.md) | Set up, test, release and deploy |
+| [gotchas.md](docs/gotchas.md) | Know what went wrong before, and how it was fixed |
+| [manual-tests.md](docs/manual-tests.md) | Look the site over before a release |
+| [The primer](docs/primer/01-the-page-and-its-skin.md) | Learn how the terminal works, from scratch |
 
 Licensed under the [MIT License](LICENSE). Fonts and icons keep their own licences, beside the files.
-
-<sub>There is [another door](docs/matrix.md).</sub>
