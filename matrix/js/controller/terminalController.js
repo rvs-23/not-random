@@ -19,7 +19,7 @@ const MAX_HISTORY = 100;
 const MAX_BLOCKS = 300;
 
 const state = {
-  elements: { output: null, input: null, container: null },
+  elements: { output: null, input: null, ghost: null, container: null },
   // `draft` is the unsent line, kept while the arrows walk through old ones.
   history: { entries: [], index: 0, draft: "" },
   // `opacity` is the default, which a reset goes back to.
@@ -45,6 +45,7 @@ export function initializeTerminalController(
 ) {
   state.elements.output = document.getElementById("terminal-output");
   state.elements.input = document.getElementById("command-input");
+  state.elements.ghost = document.getElementById("command-ghost");
   state.elements.container = document.getElementById("contentContainer");
 
   const termConfig = config.config.terminal;
@@ -71,6 +72,13 @@ export function initializeTerminalController(
     state.elements.input.addEventListener("input", () => {
       state.getContext().rainEngine?.hush(state.elements.container);
       state.completion.wrote = null;
+      showGhost();
+    });
+    // Pressing it must not take the focus from the line, or a phone closes its keyboard.
+    state.elements.ghost.addEventListener("pointerdown", (e) => e.preventDefault());
+    state.elements.ghost.addEventListener("click", () => {
+      complete();
+      state.elements.input.focus();
     });
   }
   // Names in the output that run when tapped (print.js).
@@ -212,6 +220,12 @@ function handleCommandInputKeydown(e) {
     return;
   }
 
+  if (e.key === "ArrowRight" && state.elements.ghost.textContent) {
+    const { value, selectionStart } = state.elements.input;
+    if (selectionStart === value.length && complete()) e.preventDefault();
+    return;
+  }
+
   if (e.key === "Enter") {
     e.preventDefault();
     if (state.elements.input.disabled) return;
@@ -228,6 +242,7 @@ function handleCommandInputKeydown(e) {
 function setInput(text) {
   state.elements.input.value = text;
   state.completion.wrote = null;
+  showGhost();
 }
 
 /** A line back or forward. After the newest comes the one not sent yet. */
@@ -266,7 +281,17 @@ function complete() {
   if (!matches.length) return false;
   const before = input.value.slice(0, input.value.lastIndexOf(" ") + 1);
   input.value = completion.wrote = before + matches[completion.next++ % matches.length];
+  showGhost();
   return true;
+}
+
+/** Once a word has begun, shows faintly what Tab would add to it. A line too long for the window shows nothing. */
+function showGhost() {
+  const { input, ghost } = state.elements;
+  const typed = input.value.slice(input.value.lastIndexOf(" ") + 1);
+  const fits = input.scrollWidth <= input.clientWidth;
+  ghost.textContent = typed && fits ? (completionsFor(input.value)[0] ?? "").slice(typed.length) : "";
+  ghost.style.setProperty("--typed", String(input.value.length));
 }
 
 /** Everything the word being typed could be, before what is typed of it counts. */

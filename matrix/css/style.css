@@ -474,14 +474,21 @@ body {
   }
 }
 
+.prompt-input {
+  position: relative;
+  flex-grow: 1;
+  overflow: hidden;
+  font-family: var(--font-mono-current);
+}
+
 #command-input {
+  width: 100%;
   background-color: transparent;
   border: none;
   outline: none;
   color: var(--primary-color);
-  font-family: var(--font-mono-current);
-  font-size: 1em;
-  flex-grow: 1;
+  font: inherit;
+  padding: 0;
   caret-color: var(--primary-color);
   transition:
     color 0.3s ease,
@@ -489,7 +496,23 @@ body {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  padding-right: 0.2em;
+}
+
+/* What Tab would add, right after the last letter: every character is 1ch wide. */
+#command-ghost {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--typed, 0) * 1ch);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary-color);
+  font: inherit;
+  opacity: 0.45;
+}
+
+#command-ghost:empty,
+#command-input:disabled + #command-ghost {
+  display: none;
 }
 
 #terminal-output::-webkit-scrollbar {
@@ -964,8 +987,12 @@ body.crt-mode #matrix-canvas {
   }
 
   /* Below 16px, an iPhone zooms the page when the input is tapped. */
-  #command-input {
+  .prompt-input {
     font-size: 16px;
+  }
+
+  #command-ghost {
+    padding-right: 2em;
   }
 }
 

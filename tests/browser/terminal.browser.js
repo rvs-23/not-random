@@ -141,6 +141,16 @@ test.describe("on a phone", () => {
   const { viewport, userAgent, hasTouch, deviceScaleFactor } = devices["iPhone SE"];
   test.use({ viewport, userAgent, hasTouch, deviceScaleFactor });
 
+  test("a tap on the faint letters finishes the word", async ({ page }) => {
+    await open(page);
+    await page.locator("#command-input").tap();
+    await page.keyboard.type("hob");
+    await page.locator("#command-ghost").tap();
+    await expect(page.locator("#command-input")).toHaveValue("hobbies");
+    await expect(page.locator("#command-input")).toBeFocused();
+    await expect(page.locator("#command-ghost")).toBeHidden();
+  });
+
   test("the terminal fits, and the keyboard stays closed", async ({ page }) => {
     await open(page);
     const box = await page.locator(".content-container").boundingBox();
