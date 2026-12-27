@@ -7,8 +7,6 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 
-// A folder each, so a build never disturbs a running dev server.
-const outName = (dev) => (dev ? ".generated/dev" : ".generated/build");
 import { loadContent, listDrafts } from "./content.js";
 import { homePage } from "./home.js";
 import { fretboardPage } from "./fretboard.js";
@@ -22,6 +20,9 @@ import {
 } from "./templates.js";
 
 const MODES = new Set(["preview", "production"]);
+
+/** A folder each, so a build never disturbs a running dev server. */
+const outName = (dev) => (dev ? ".generated/dev" : ".generated/build");
 
 /** The release mode from PAPER_PUBLISH: "review" when it is unset. docs/development.md says what each does. */
 export function resolveMode(value = process.env.PAPER_PUBLISH) {

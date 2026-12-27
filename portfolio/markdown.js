@@ -200,12 +200,12 @@ function figureNode(svg, n, caption) {
 
 /**
  * @param {string} source
- * @param {{ file: string, figuresDir: string, figureStart?: number, ownPage?: boolean, resolveLink?: (url: string) => string }} opts
+ * @param {{ file: string, figuresDir: string, ownPage?: boolean, resolveLink?: (url: string) => string }} opts
  *   `ownPage` gives headings ids, which could clash on a page shared with other entries.
- * @returns {{ html: string, figures: number }}
+ * @returns {{ html: string }}
  */
-export function renderMarkdown(source, { file, figuresDir, figureStart = 0, ownPage = false, resolveLink }) {
-  const figureCounter = { n: figureStart };
+export function renderMarkdown(source, { file, figuresDir, ownPage = false, resolveLink }) {
+  const figureCounter = { n: 0 };
   const svgs = [];
   const processor = unified()
     .use(remarkParse)
@@ -232,5 +232,5 @@ export function renderMarkdown(source, { file, figuresDir, figureStart = 0, ownP
     /<!--svg:(\d+)-->/g,
     (_, i) => svgs[Number(i)],
   );
-  return { html, figures: figureCounter.n - figureStart };
+  return { html };
 }
