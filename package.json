@@ -12,7 +12,6 @@
     "check-links": "node tests/check-links.mjs",
     "lint": "eslint \"matrix/js/**/*.js\" \"portfolio/**/*.js\" \"tests/browser/*.js\" tests/check-dist.mjs tests/check-links.mjs",
     "lint:fix": "eslint \"matrix/js/**/*.js\" \"portfolio/**/*.js\" \"tests/browser/*.js\" tests/check-dist.mjs tests/check-links.mjs --fix",
-    "format": "prettier --write .",
     "test": "vitest run",
     "test:browser": "playwright test -c tests/browser",
     "typecheck": "tsc --noEmit"
@@ -23,7 +22,6 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "gray-matter": "^4.0.3",
-    "prettier": "^3.10.3",
     "rehype-stringify": "^10.0.1",
     "remark-directive": "^4.0.0",
     "remark-gfm": "^4.0.1",
