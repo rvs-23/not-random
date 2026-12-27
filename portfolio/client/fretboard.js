@@ -1,8 +1,7 @@
 /**
  * @file portfolio/client/fretboard.js
- * Draws the strings, lets them ring, runs katakana along them, and opens the
- * entry behind a note. Where everything sits is read back from the page, so
- * the layout stays in fretboard.css.
+ * Draws the strings, lets them ring, and opens the entry behind a note. Where
+ * things sit is read from the page, so the layout stays in fretboard.css.
  */
 
 import { calm, falling, fitCanvas, glyphsReady, kanaTrail, whileVisible } from "./light.js";
@@ -18,8 +17,6 @@ const flat = matchMedia("(min-width: 62rem)");
 
 const strings = [...document.querySelectorAll(".string")].map((label) => ({ label, gauge: Number(label.dataset.gauge), place: 0, rung: -Infinity, force: 0, head: null }));
 const notes = [...document.querySelectorAll(".entry")].map((el) => ({ el, string: strings[el.dataset.string], at: 0 }));
-
-// The strings.
 
 const canvas = document.createElement("canvas");
 canvas.setAttribute("aria-hidden", "true");
@@ -103,8 +100,6 @@ if (!calm) {
     }),
   );
 }
-
-// Picking a note.
 
 let held = null;
 let sound = false;

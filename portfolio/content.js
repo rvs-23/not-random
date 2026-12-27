@@ -1,16 +1,14 @@
 /**
  * @file portfolio/content.js
- * Loads and validates everything the paper site renders: content/timeline.json
- * (header + dated entries), content/projects/*.md (walkthroughs) and
- * content/notes/*.md (writing, which joins the timeline at render time). Every problem is
- * collected and thrown together, so one build run lists all of them.
+ * Loads and checks content/: the timeline, the walkthroughs and the notes. The
+ * mistakes are collected, so that one run lists them all.
  */
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import matter from "gray-matter";
 
-const MONTH = /^\d{4}(-(0[1-9]|1[0-2]))?$/; // "2024" or "2024-10"
+const MONTH = /^\d{4}(-(0[1-9]|1[0-2]))?$/; // a bare year will do
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A real calendar day, not just the right shape ("2026-02-30" is not). */
 const isDay = (d) => DAY.test(d ?? "") && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
@@ -120,9 +118,7 @@ function checkEntry(errors, where, entry, contentDir) {
   for (const key of ["label", "title", "summary"]) {
     need(key, isStr(e[key]), `${where}.${key} is required`);
   }
-  // The organisation an entry belongs to, when its label says more than that.
   check(errors, e.org === undefined || isStr(e.org), `${where}.org must be a non-empty string`);
-  // A short tag set before the label, e.g. "Explainer".
   check(errors, e.tag === undefined || isStr(e.tag), `${where}.tag must be a non-empty string`);
   check(errors, e.body === undefined || isStr(e.body), `${where}.body must be a non-empty string`);
   check(
@@ -138,14 +134,12 @@ function checkEntry(errors, where, entry, contentDir) {
     );
   }
   checkIcon(errors, where, e.icon, contentDir);
-  // A walkthrough is either one of our pages (/<slug>/) or an article elsewhere.
   check(
     errors,
     e.walkthrough === undefined || /^(\/[a-z0-9-]+\/$|https:\/\/)/.test(e.walkthrough),
     `${where}.walkthrough must be /<slug>/ or an https URL`,
   );
   check(errors, e.repo === undefined || /^https:\/\//.test(e.repo), `${where}.repo must be an https URL`);
-  // A small inline figure: a file in content/figures, or a pipeline drawn from data.
   if (e.thumb !== undefined) {
     const t = e.thumb;
     check(
@@ -168,7 +162,8 @@ function checkEntry(errors, where, entry, contentDir) {
   }
   check(errors, e.draft === undefined || typeof e.draft === "boolean", `${where}.draft must be boolean`);
 }
-/** Validate the parsed timeline.json; returns it unchanged or throws. */
+
+/** Checks what timeline.json holds. Returns it unchanged, or throws. */
 export function validateTimeline(data, contentDir = "") {
   const errors = [];
   if (isObject(data?.site)) {
@@ -195,10 +190,10 @@ export function validateTimeline(data, contentDir = "") {
   if (errors.length) throw new ContentError(`timeline.json:\n  - ${errors.join("\n  - ")}`);
   return data;
 }
+
 /**
- * Parse + validate one note file. A note may borrow its body from a Markdown
- * file elsewhere in the repo (`source: docs/primer/01-….md`), so a primer is
- * written once and published as-is; its leading `# Title` is dropped.
+ * Reads one note, or throws. With a `source`, its body is that Markdown file of
+ * the repo, without the `# Title` at its top.
  */
 export function parseNote(file, raw, repoRoot) {
   const errors = [];
@@ -207,7 +202,7 @@ export function parseNote(file, raw, repoRoot) {
   const { data, content } = matter(raw);
   checkKeys(errors, file, data, KEYS.note);
   const { rest: text, need } = checkText(errors, `${file}: `, data, TEXT.page);
-  // gray-matter turns bare YAML dates into Date objects; normalise to string.
+  // YAML turns a date without quotes into a Date.
   const date =
     data.date instanceof Date ? data.date.toISOString().slice(0, 10) : data.date;
   need("title", isStr(text.title), `${file}: title is required`);
@@ -232,14 +227,14 @@ export function parseNote(file, raw, repoRoot) {
     date,
     summary: data.summary,
     draft: data.draft === true,
-    // Short notes expand in place on the home page instead of getting their own page.
+    // A short note is read in the timeline, and has no page of its own.
     inline: data.inline === true,
     source: data.source ? String(data.source) : null,
     body,
   };
 }
 
-/** Parse one project walkthrough (content/projects/<slug>.md). */
+/** Reads one walkthrough, or throws. */
 export function parseProject(file, raw) {
   const errors = [];
   const m = PROJECT_FILE.exec(file);
@@ -295,7 +290,7 @@ function badTokenLine(raw, message) {
   return bad < 0 ? undefined : bad + 1;
 }
 
-/** Load everything under `contentDir`. Notes are sorted newest first. */
+/** Everything under `contentDir`, with the newest note first. Throws if anything is wrong. */
 export function loadContent(contentDir) {
   const timeline = validateTimeline(readJson(join(contentDir, "timeline.json"), "timeline.json"), contentDir);
   const errors = [];
@@ -325,7 +320,8 @@ export function loadContent(contentDir) {
   notes.sort((a, b) => b.date.localeCompare(a.date));
   return { timeline, notes, projects };
 }
-/** Every draft still in the content, for the production gate. */
+
+/** What is still a draft, in words for an error message. */
 export function listDrafts({ timeline, notes, projects = [] }) {
   const site = timeline.site.draft ? ["site header"] : [];
   return [

@@ -13,12 +13,10 @@ export const SITE_URL = "https://rvs23.dev";
 const REPO_URL = "https://github.com/rvs-23/rv-portfolio-matrix/blob/main";
 
 /**
- * Shared <head> and body wrapper. `style` and `script` are a page's own files,
- * on top of the shared ones; `head` is anything else it needs there. A page
- * with a `cls` of its own brings its own header; the rest are for reading. A page without a `path` has no address of its own.
+ * What every page starts and ends with. `style`, `script` and `head` add to the shared ones.
+ * A page with a `cls` brings its own header; one without a `path` claims no address.
  */
 export function shell({ title, description, path, body, ctx, cls = "", noindex = false, style, script, head = "", fonts = ["AlegreyaSans-Regular", "AlegreyaSans-Bold"] }) {
-  // Only a preview build hides from search engines and says so.
   const preview = ctx.mode === "preview";
   const robots = preview || noindex ? `\n    <meta name="robots" content="noindex" />` : "";
   const banner = preview
@@ -85,8 +83,8 @@ export function notFoundPage(ctx) {
 }
 
 /**
- * Links written relative to a note's source file: another published source
- * becomes its note URL, any other repo path points at GitHub.
+ * For a note borrowed from a file: a link to another borrowed file leads to its
+ * note, any other to the file on GitHub.
  */
 function noteLinkResolver(note, notes) {
   if (!note.source) return undefined;
@@ -158,7 +156,7 @@ export function projectPage(project, ctx) {
   });
 }
 
-/** RSS 2.0 over the published notes. */
+/** RSS 2.0. A note without a page of its own links to its place in the timeline. */
 export function feedXml(notes, ctx) {
   const x = (s) => esc(s).replace(/'/g, "&apos;");
   const items = notes

@@ -1,7 +1,7 @@
 /**
  * @file portfolio/parts.js
- * Small pieces of HTML that more than one page uses. Every content string is
- * escaped here or comes out of renderMarkdown, which rejects raw HTML.
+ * Small pieces of HTML that more than one page uses. What comes from content/ is
+ * escaped here, or goes through renderMarkdown, which refuses raw HTML.
  */
 
 import { renderMarkdown, loadFigureSvg } from "./markdown.js";
@@ -11,7 +11,7 @@ import { iconSvg, SKILL_ICONS } from "./icons.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "2026-07-05" → "5 Jul 2026", without locale surprises ("Sept"). */
+/** "2026-07-05" as "5 Jul 2026", the same in every locale. */
 export function formatDay(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
@@ -32,17 +32,19 @@ export function years(e) {
   return from === to ? from : `${from} – ${to}`;
 }
 
+/** "in review" for a draft. Empty in production, where nothing is one. */
 export function draftTag(item, ctx) {
   return item.draft && ctx.mode !== "production" ? `&ensp;<span class="draft-tag">in review</span>` : "";
 }
 
+/** Markdown inside a page. `where` names it in an error. */
 export function md(src, ctx, where) {
   return renderMarkdown(src, { file: where, figuresDir: ctx.figuresDir }).html;
 }
 
 const relAttr = (href) => (/^https?:/.test(href) ? ` rel="noopener"` : "");
 
-/** Rv's links, each with its icon when it has one. */
+/** Links in a row, each with its icon if it has one. */
 export function linksHtml(links, ctx) {
   if (!links?.length) return "";
   const items = links.map(
@@ -51,16 +53,13 @@ export function linksHtml(links, ctx) {
   return `<p class="links">${items.join("")}</p>`;
 }
 
-/**
- * What stands beside an entry: the organisation's logo, else an icon. The
- * logo's root-relative src lets Vite fingerprint the file on build.
- */
+/** What stands beside an entry: its logo, or else its icon. Vite finds the logo by the full path. */
 export function markHtml(e, ctx) {
   if (e.logo) return `<img class="logo" src="/content/logos/${esc(e.logo)}" alt="" width="28" height="28" decoding="async" />`;
   return e.icon ? iconSvg(ctx.iconsDir, e.icon) : "";
 }
 
-/** The skills an entry used, each with its icon when it has one. */
+/** The skills an entry used, each with its icon if it has one. */
 export function toolsHtml(e, ctx) {
   if (!e.skills?.length) return "";
   const items = e.skills.map((s) => `<li>${SKILL_ICONS[s] ? iconSvg(ctx.iconsDir, SKILL_ICONS[s]) : ""}${esc(s)}</li>`);

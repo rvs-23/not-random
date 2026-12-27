@@ -1,8 +1,7 @@
 /**
  * @file portfolio/home.js
- * The home page: Signal (the name in a field of characters, then the entries by
- * chapter) and, behind a checkbox, the timeline. All of it is here as plain
- * HTML. The script only draws the field and opens entries in place.
+ * The home page: the name, the entries by chapter and, behind a checkbox, the
+ * timeline. It is all here as HTML; client/home.js only adds to it.
  */
 
 import { chapters, isMain, newestYear, orgOf, timelineItems, twoColumns, yearRows } from "./timeview.js";

@@ -1,8 +1,7 @@
 /**
  * @file portfolio/client/signal.js
- * A field of random characters that spells a phrase. No character ever moves:
- * each cell only gets darker or paler, and light falls down the columns, as in
- * the terminal's rain. Cells inside the phrase stay dark.
+ * A field of random characters that spells a phrase. None of them moves: light
+ * falls down the columns, and the cells inside the phrase stay dark.
  */
 
 import { calm, GLYPH_FONT, KANA, whileVisible } from "./light.js";
@@ -28,8 +27,8 @@ function twoLines(text) {
 }
 
 /**
- * Starts the field on a canvas that already has its size. While it is still,
- * a new phrase simply appears.
+ * Starts the field on a canvas that the page has given a size. While it stands
+ * still, a new phrase simply appears.
  * @returns {{ spell(text: string): void, pause(on: boolean): void }}
  */
 export function signal(canvas, phrase, paused = false) {

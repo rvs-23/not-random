@@ -1,27 +1,13 @@
 /**
  * @file portfolio/vite-plugin.js
- * Builds the paper site (the home page, walkthroughs, notes) inside the normal
- * Vite build, so a local build and a Cloudflare build are the same command.
- * The Matrix terminal is a plain source page at /matrix/.
- *
- * Release mode — PAPER_PUBLISH:
- *   unset        → "review": everything ships; drafts are tagged "in review"
- *   "preview"    → the same, plus a banner and noindex (Cloudflare Preview)
- *   "production" → strict: a draft in timeline.json or a walkthrough fails
- *                  the build; draft notes are left out
- *
- * Generated HTML is written to <root>/.generated/build/ (.generated/dev/ for the dev
- * server; both gitignored), wiped on every
- * run so a deleted note can't leave a stale page behind. Vite names an HTML
- * entry's output after its path under the root, so the bundle step moves each
- * page up to the site root, and the dev server maps URLs the same way.
+ * Writes the portfolio's pages before Vite builds or serves them, and what goes
+ * beside them: the feed, the sitemap, the redirects and the terminal's index.
  */
 
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 
-// Dev and build write to different folders, so a build never disturbs the
-// pages a running dev server is serving.
+// A folder each, so a build never disturbs a running dev server.
 const outName = (dev) => (dev ? ".generated/dev" : ".generated/build");
 import { loadContent, listDrafts } from "./content.js";
 import { homePage } from "./home.js";
@@ -37,6 +23,7 @@ import {
 
 const MODES = new Set(["preview", "production"]);
 
+/** The release mode from PAPER_PUBLISH: "review" when it is unset. docs/development.md says what each does. */
 export function resolveMode(value = process.env.PAPER_PUBLISH) {
   if (value && !MODES.has(value)) {
     throw new Error(`PAPER_PUBLISH must be "preview" or "production", got "${value}"`);
@@ -45,8 +32,8 @@ export function resolveMode(value = process.env.PAPER_PUBLISH) {
 }
 
 /**
- * Render every page to disk. Returns the generated file paths plus the data
- * the bundle step needs (feed, terminal index).
+ * Writes every page to `outDir`, after wiping it. Returns their paths, and what the
+ * feed and the terminal's index need.
  */
 export function generate({
   root,
@@ -59,7 +46,7 @@ export function generate({
   // run leaves the last pages intact.
   const content = loadContent(join(root, "content"));
   if (mode === "production") {
-    // Draft notes are simply left out of production; anything else blocks it.
+    // A draft note is left out. Any other draft stops the build.
     const drafts = listDrafts({ ...content, notes: [] });
     if (drafts.length) {
       throw new Error(`PAPER_PUBLISH=production but drafts remain: ${drafts.join(", ")}`);
@@ -99,7 +86,7 @@ export function generate({
   return { files: pages.map(([f]) => f), notes, projects: content.projects, site: ctx.site };
 }
 
-/** The small index the terminal's `about` / `notes` commands read. */
+/** What the terminal's `about` and `notes` read. */
 export function terminalIndex(notes, projects = []) {
   return {
     about: "/",
@@ -113,7 +100,7 @@ export function terminalIndex(notes, projects = []) {
   };
 }
 
-/** Cloudflare's _redirects: retired recruiter paths go home. */
+/** Cloudflare's _redirects, for an old address that was shared. */
 const REDIRECTS = "/recruiter   /   301\n/recruiter/  /   301\n";
 
 export default function paperPlugin() {
@@ -155,7 +142,7 @@ export default function paperPlugin() {
       server.watcher.on("add", regenerate);
       server.watcher.on("unlink", regenerate);
 
-      // Pages are served from the site root; build-only artefacts are served live.
+      // Pages from the site root, and the two files that only a build writes.
       server.middlewares.use((req, res, next) => {
         const [path, query] = req.url.split("?");
         const out = outName(true);
@@ -188,7 +175,7 @@ export default function paperPlugin() {
         emit("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
       }
 
-      // Move each page from .generated/build/ up to the site root.
+      // Vite names a page after its path in the repo, so each one moves up to the site root.
       for (const [key, asset] of Object.entries(bundle)) {
         const OUT = outName(false);
         if (!key.startsWith(`${OUT}/`) || !key.endsWith(".html")) continue;

@@ -1,9 +1,5 @@
-/*
- * portfolio/fretboard.css — /fretboard/. The neck lies flat from 62rem up, where
- * each entry sits at its place in time; below that it stands upright, and each
- * entry gets a fret of its own with its words beside it. Strings are plain
- * lines until the script draws them.
- */
+/* portfolio/fretboard.css: /fretboard/. From 62rem up the neck lies flat, with each entry at its place in time.
+ * Below that it stands upright, with a fret for each entry. */
 
 @font-face { font-family: "Jost"; font-weight: 400; font-display: swap; src: url("./fonts/Jost-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Jost"; font-weight: 500; font-display: swap; src: url("./fonts/Jost-Medium.woff2") format("woff2"); }
@@ -238,8 +234,6 @@ body.fretboard {
   .board { print-color-adjust: exact; }
   .entry { break-inside: avoid; }
 }
-
-/* Forced colours */
 
 /* Shadows are dropped here, so the note in use gets an outline. */
 @media (forced-colors: active) {

@@ -4,6 +4,7 @@
  * only the light does.
  */
 
+/** The visitor asked for less motion. Read once: a change counts from the next page. */
 export const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Half-width katakana, from M PLUS 1p; digits come from M PLUS 1 Code. */
@@ -15,9 +16,8 @@ export const glyphsReady = () =>
   Promise.allSettled(["400", "700"].map((weight) => document.fonts.load(`${weight} 16px ${GLYPH_FONT}`, "ｱ0")));
 
 /**
- * Calls `frame(now)` on every animation frame while `el` is on screen. A tab
- * in the background gets no frames, so nothing runs there either. Returns a
- * function that pauses it, or lets it run again.
+ * Calls `frame(now)` on every animation frame while `el` is on screen. Returns a
+ * function that pauses it (true), or lets it run again (false).
  */
 export function whileVisible(el, frame, paused = false) {
   let id = 0;
@@ -41,10 +41,8 @@ export function whileVisible(el, frame, paused = false) {
 }
 
 /**
- * A light that falls along a track, 0 to 1, again and again. Returns the
- * function to call each frame. `move(at)` gets the light's place; `pass(mark)`
- * fires as it crosses a mark's `at`. Time that passes without frames (paused,
- * or out of sight) doesn't count, so the light goes on from where it was.
+ * A light that falls along a track, 0 to 1, again and again. Returns the function to call each frame.
+ * `move(at)` gets its place, `pass(mark)` each mark it crosses. After a pause it goes on from where it was.
  */
 export function falling({ marks, seconds, rest, delay = 0, move, pass }) {
   let start = null;
@@ -64,9 +62,8 @@ export function falling({ marks, seconds, rest, delay = 0, move, pass }) {
 }
 
 /**
- * Katakana along a line, with a long, soft trail behind the head. Each sits in
- * its own cell, `step` apart, and only its light changes. `point` turns a
- * distance along the line into a place on the canvas.
+ * Katakana along a line, `step` px apart, with a trail behind the head. `point`
+ * turns a distance along the line into a place on the canvas.
  */
 export function kanaTrail(c, { head, length, now, seed = 0, size = 14, step = 13, trail = 13, point }) {
   c.save();
