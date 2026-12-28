@@ -49,6 +49,8 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **On a slow connection the rain was green, whatever the theme.** Safari runs a module script without waiting for the stylesheet, so there were no colours to read yet, and no rain font either. `main.js` now waits for it.
 
+**The page was bare and white while the stylesheet was on its way.** Safari shows what it has. A few lines of style inside [`index.html`](../matrix/index.html) keep it black and hidden until the real ones arrive.
+
 **Two rains fell at once.** `start()` waits for a font, so a second call can overtake the first. Each call takes a number and gives up when a newer one exists. Always `await` it, or mark it with `void`; lint checks this.
 
 **Changing the theme twice in a row stopped it.** With `rain themefall`, the old colours are copied from the last theme's pictures. If nothing had been drawn yet, that copied from an empty canvas, which throws.

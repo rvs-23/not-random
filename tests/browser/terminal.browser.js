@@ -61,8 +61,12 @@ test("the rain waits for a slow stylesheet", async ({ page }) => {
     await new Promise((resolve) => setTimeout(resolve, 600));
     await route.continue();
   });
-  await page.goto("/matrix/?theme=inferno");
+  const look = () => page.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).visibility]);
+  await page.goto("/matrix/?theme=inferno", { waitUntil: "commit" });
+  await page.waitForSelector("#contentContainer", { state: "attached" });
+  expect(await look(), "a black page until then").toEqual(["rgb(0, 0, 0)", "hidden"]);
   await expect(page.locator("#loading-screen")).toHaveClass(/hidden/);
+  expect(await look(), "then the theme's background").toEqual(["rgba(0, 0, 0, 0)", "visible"]);
   const { red, green } = await page.locator("#matrix-canvas").evaluate((canvas) => {
     const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
     const sum = { red: 0, green: 0 };
@@ -82,6 +86,7 @@ test("the terminal still starts if the stylesheet fails", async ({ browser }) =>
   await open(page);
   await type(page, "whoami");
   await expect(output(page)).toContainText("whoami");
+  await expect(page.locator("#terminal-output")).toBeVisible();
   await page.close();
 });
 

@@ -62,9 +62,12 @@ function showNavLinks({ user }) {
 /** The rain takes its colours and typeface from the stylesheet, and Safari runs this script without waiting for it. */
 async function stylesheetsLoaded() {
   const links = [...document.querySelectorAll('link[rel="stylesheet"]')];
-  if (links.every((link) => link.sheet)) return;
+  // index.html hides the page until style.css shows it. Safari has a `sheet` even for a file that failed.
+  const styled = () => getComputedStyle(document.body).visibility === "visible";
+  if (links.every((link) => link.sheet) && styled()) return;
   // "load" also comes if one of them failed.
   await new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+  if (!styled()) document.getElementById("until-styled")?.remove(); // a bare page beats a black one
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
