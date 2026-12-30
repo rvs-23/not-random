@@ -17,7 +17,7 @@ const CARD = `
   .field { height: 414px !important; margin: 0 !important; }
   .says { margin-top: 34px !important; }
   .motto { font-size: 50px !important; }
-  body::after { content: "rvs23.dev"; position: absolute; right: 62px; bottom: 52px; font-size: 27px; color: #5f636c; }
+  body::after { content: "rvs23.dev"; position: absolute; right: 62px; bottom: 52px; font-size: 27px; color: var(--quiet); }
 `;
 
 /** A page where chance always starts from the same seed, and time only passes in `pass`. */

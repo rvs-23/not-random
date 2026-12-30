@@ -7,7 +7,7 @@
 import { esc } from "./escape.js";
 
 const LINE = `class="d" pathLength="1"`;
-const CHAR_W = 6.5; // M PLUS 1 Code at 13px
+const CHAR_W = 7.8; // Google Sans Code at 13px
 const H = 40;
 
 function arrowHead(x, y, dir) {

@@ -27,6 +27,7 @@
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
+    "rv-design-tokens": "file:vendor/rv-design-tokens-0.1.0.tgz",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0",
     "unified": "^11.0.5",

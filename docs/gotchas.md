@@ -104,6 +104,8 @@ What went wrong while building this site, why, and what the code does about it. 
 
 **The text jumped while its font loaded.** The font shown first was wider, so lines broke elsewhere. A stand-in with `size-adjust` has nearly the same width ([`paper.css`](../portfolio/paper.css)). Its bold needs `local("Arial-BoldMT")` as well as `local("Arial Bold")`: browsers know it by different names.
 
+**The Close button did nothing.** The name stands behind the drawn field, invisible. In a wider font it took two lines, hung over the words below and caught the clicks. Its size in [`home.css`](../portfolio/home.css) has to keep it on one line, so check it again with every new font.
+
 **The focus ring was there, but invisible.** An outline without a colour takes the text's colour, which is white on the black notes. Name the colour.
 
 **Text on a walkthrough page sits in the wrong place.** The page has three columns: the date, the text and the margin. Text goes in the middle one, margin notes in the last.

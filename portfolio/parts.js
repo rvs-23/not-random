@@ -32,6 +32,9 @@ export function years(e) {
   return from === to ? from : `${from} – ${to}`;
 }
 
+/** A date inside a sentence, set the way the pages set dates. */
+export const dated = (text) => `<span class="date">${text}</span>`;
+
 /** "in review" for a draft. Empty in production, where nothing is one. */
 export function draftTag(item, ctx) {
   return item.draft && ctx.mode !== "production" ? `&ensp;<span class="draft-tag">in review</span>` : "";
@@ -80,7 +83,7 @@ export function goHtml(e) {
 
 /** "Swiss Re, 2023 – 2024", with its tag and whether it is in review. */
 export function whereHtml(e, ctx) {
-  return `<p class="where">${e.tag ? `<span class="tag">${esc(e.tag)}</span>&ensp;` : ""}${esc(e.label)}, ${when(e)}${draftTag(e, ctx)}</p>`;
+  return `<p class="where">${e.tag ? `<span class="tag">${esc(e.tag)}</span>&ensp;` : ""}${esc(e.label)}, ${dated(when(e))}${draftTag(e, ctx)}</p>`;
 }
 
 /** The text of a short note, which has no page of its own. */
