@@ -11,6 +11,9 @@ export const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const KANA = [..."ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ"];
 export const GLYPH_FONT = '"M PLUS 1 Code", "M PLUS 1p", monospace';
 
+/** Colours by their job. Every page has them in its head (look.js). */
+export const [PAGE, INK, FIELD] = ["page", "ink", "field"].map((job) => getComputedStyle(document.documentElement).getPropertyValue(`--${job}`).trim());
+
 /** Resolves once the characters can be drawn, or can't be loaded at all. */
 export const glyphsReady = () =>
   Promise.allSettled(["400", "700"].map((weight) => document.fonts.load(`${weight} 16px ${GLYPH_FONT}`, "ｱ0")));
@@ -80,10 +83,10 @@ export function kanaTrail(c, { head, length, now, seed = 0, size = 14, step = 13
     // The head keeps changing; behind it, each cell keeps the character it got.
     const pick = i ? Math.imul(cell * 97 + seed * 1013 + 1, 2654435761) >>> 8 : Math.floor(now / 140) * 13 + seed;
     c.globalAlpha = Math.min(1, 2.5 * left);
-    c.fillStyle = "#fff"; // the line gives way to the character
+    c.fillStyle = PAGE; // the line gives way to the character
     c.fillRect(x - step / 2, y - size / 2, step, size);
     c.globalAlpha = 0.8 * left;
-    c.fillStyle = "#11131a";
+    c.fillStyle = INK;
     c.fillText(KANA[pick % KANA.length], x, y);
   }
   c.restore();

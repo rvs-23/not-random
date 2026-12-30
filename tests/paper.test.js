@@ -615,6 +615,8 @@ describe("terminal commands for the paper site", async () => {
 
 describe("the falling light", async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  vi.stubGlobal("document", { documentElement: null });
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
   const { falling } = await import("../portfolio/client/light.js");
   vi.unstubAllGlobals();
 
@@ -642,6 +644,15 @@ describe("the falling light", async () => {
     expect(seen).toEqual({ at: 0.3, passed: ["top"] });
     run(60_020, 60_240);
     expect(seen.passed).toEqual(["top", "middle"]);
+  });
+});
+
+describe("colours", () => {
+  it("come from the design system, never from a stylesheet or script", () => {
+    const files = readdirSync(join(root, "portfolio"), { recursive: true }).filter((f) => /\.(css|js)$/.test(f));
+    const own = files.filter((f) => /#[\da-f]{3,8}\b(?=[;,"' )])|\b(rgb|hsl)a?\(/i.test(readFileSync(join(root, "portfolio", f), "utf8")));
+    expect(files.length).toBeGreaterThan(20);
+    expect(own).toEqual([]);
   });
 });
 

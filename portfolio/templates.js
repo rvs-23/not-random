@@ -7,7 +7,8 @@
 import { posix } from "node:path";
 import { renderMarkdown } from "./markdown.js";
 import { esc } from "./escape.js";
-import { draftTag, formatDay, linksHtml, toolsHtml, when } from "./parts.js";
+import { COLOURS } from "./look.js";
+import { dated, draftTag, formatDay, linksHtml, toolsHtml, when } from "./parts.js";
 
 export const SITE_URL = "https://rvs23.dev";
 const REPO_URL = "https://github.com/rvs-23/not-random/blob/main";
@@ -19,7 +20,7 @@ const EMAIL_OFF = "<!--email_off-->";
  * What every page starts and ends with. `style`, `script` and `head` add to the shared ones.
  * A page with a `cls` brings its own header; one without a `path` claims no address.
  */
-export function shell({ title, description, path, body, ctx, cls = "", noindex = false, style, script, head = "", fonts = ["AlegreyaSans-Regular", "AlegreyaSans-Bold"] }) {
+export function shell({ title, description, path, body, ctx, cls = "", noindex = false, style, script, head = "", fonts = ["AnekLatin", "Spectral-LightItalic"] }) {
   const preview = ctx.mode === "preview";
   const robots = preview || noindex ? `\n    <meta name="robots" content="noindex" />` : "";
   const banner = preview
@@ -47,6 +48,7 @@ export function shell({ title, description, path, body, ctx, cls = "", noindex =
     <link rel="icon" href="/portfolio/icon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/portfolio/icon-180.png" />
     ${fonts.map((f) => `<link rel="preload" href="/portfolio/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin />`).join("\n    ")}
+    <style>${COLOURS}</style>
     <link rel="stylesheet" href="/portfolio/paper.css" />${style ? `\n    <link rel="stylesheet" href="${style}" />` : ""}
     <script type="module" src="/portfolio/client/paper.js"></script>${script ? `\n    <script type="module" src="${script}"></script>` : ""}${head ? `\n    ${head}` : ""}
   </head>
@@ -115,7 +117,7 @@ export function notePage(note, ctx) {
   const email = ctx.site.links?.find((l) => l.href.startsWith("mailto:"));
   const body = `      <article class="post">
         <header class="post-head">
-          <p class="kicker"><time datetime="${note.date}">${formatDay(note.date)}</time> · Notes${draftTag(note, ctx)}</p>
+          <p class="kicker"><time class="date" datetime="${note.date}">${formatDay(note.date)}</time> · Notes${draftTag(note, ctx)}</p>
           <h1 class="post-title">${esc(note.title)}</h1>
           <p class="dek">${esc(note.summary)}</p>
         </header>
@@ -144,7 +146,7 @@ export function projectPage(project, ctx) {
   ].filter(Boolean);
   const body = `      <article class="post">
         <header class="post-head">
-          <p class="kicker">${esc(entry ? `${entry.label} · ${when(entry)}` : "Project")}${draftTag(project, ctx)}</p>
+          <p class="kicker">${entry ? `${esc(entry.label)} · ${dated(when(entry))}` : "Project"}${draftTag(project, ctx)}</p>
           <h1 class="post-title">${esc(project.title)}</h1>
           <p class="dek">${esc(project.summary)}</p>
           ${entry ? toolsHtml(entry, ctx) : ""}

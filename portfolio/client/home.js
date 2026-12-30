@@ -7,7 +7,7 @@
 import { calm, glyphsReady } from "./light.js";
 import { startLine } from "./line.js";
 import { isPaused, pauseButton } from "./pause.js";
-import { signal } from "./signal.js";
+import { nameFont, signal } from "./signal.js";
 
 const $ = (selector) => document.querySelector(selector);
 const field = $(".field");
@@ -26,7 +26,7 @@ function spell(text) {
 }
 
 async function drawField() {
-  await Promise.all([glyphsReady(), document.fonts.load('700 40px "Alegreya Sans"').catch(() => {})]);
+  await Promise.all([glyphsReady(), document.fonts.load(nameFont(40)).catch(() => {})]);
   const canvas = document.createElement("canvas");
   if (!canvas.getContext("2d")) return; // the plain name stays
   canvas.setAttribute("aria-hidden", "true");

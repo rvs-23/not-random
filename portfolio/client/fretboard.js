@@ -4,7 +4,7 @@
  * things sit is read from the page, so the layout stays in fretboard.css.
  */
 
-import { calm, falling, fitCanvas, glyphsReady, kanaTrail, whileVisible } from "./light.js";
+import { calm, FIELD, falling, fitCanvas, glyphsReady, kanaTrail, whileVisible } from "./light.js";
 import { isPaused, pauseButton } from "./pause.js";
 import { pluck, startAudio } from "./sound.js";
 
@@ -40,7 +40,7 @@ function draw(now) {
   const long = flat.matches ? W : H;
   const point = (at, across) => (flat.matches ? [at, across] : [across, at]);
   c.clearRect(0, 0, W, H);
-  c.strokeStyle = "#a3a6ad";
+  c.strokeStyle = FIELD;
   strings.forEach((s, i) => {
     const age = (now - s.rung) / 1000;
     const swing = age < 2 ? s.force * 16 * Math.exp(-4 * age) * Math.sin(age * 85) : 0;

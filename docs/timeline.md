@@ -13,6 +13,7 @@ The pages at `/`, `/<slug>/` and `/fretboard/`: what they show, how to change wh
 - [Notes](#notes)
 - [Drafts](#drafts)
 - [How a page is generated](#how-a-page-is-generated)
+- [Colours and fonts](#colours-and-fonts)
 - [Where to change what](#where-to-change-what)
 
 ## At a glance
@@ -137,7 +138,7 @@ Figures are hand-written SVG files in `content/figures/`, inlined into the page 
 
 - Use `stroke="currentColor"` and no fills, so the figure follows the page's ink.
 - Give a path `class="d"` and `pathLength="1"` to have it draw itself in when it scrolls into view. Readers who ask for reduced motion see it complete.
-- `class="soft"` draws a stroke in the hairline grey; `class="fill"` fills a shape with ink.
+- `class="soft"` draws a stroke in the grey of thin lines; `class="fill"` fills a shape with ink.
 - Text inside a figure uses `class="fig-label"` (mono) or `class="fig-note"` (italic).
 
 ## Notes
@@ -163,11 +164,21 @@ Mark anything unfinished with `draft: true`: an entry with its walkthrough, a no
 [`portfolio/vite-plugin.js`](../portfolio/vite-plugin.js) runs the first three steps at the start of every dev and build run, and the last one during a build.
 
 1. **Load and validate.** [`content.js`](../portfolio/content.js) reads `me.md`, the entries and the notes, checks every field, and lists the mistakes of all files at once.
-2. **Render.** [`home.js`](../portfolio/home.js), [`fretboard.js`](../portfolio/fretboard.js) and [`templates.js`](../portfolio/templates.js) build the pages as template strings, from the pieces in [`parts.js`](../portfolio/parts.js). [`timeview.js`](../portfolio/timeview.js) works out the chapters and year rows. [`markdown.js`](../portfolio/markdown.js) turns Markdown into HTML through unified, remark and rehype; [`figures.js`](../portfolio/figures.js) draws pipeline figures.
+2. **Render.** [`home.js`](../portfolio/home.js), [`fretboard.js`](../portfolio/fretboard.js) and [`templates.js`](../portfolio/templates.js) build the pages as template strings, from the pieces in [`parts.js`](../portfolio/parts.js). [`timeview.js`](../portfolio/timeview.js) works out the chapters and year rows. [`markdown.js`](../portfolio/markdown.js) turns Markdown into HTML through unified, remark and rehype; [`figures.js`](../portfolio/figures.js) draws pipeline figures. [`look.js`](../portfolio/look.js) puts the colours in the head of every page.
 3. **Write.** The plugin writes the pages, and a `404.html`, to `.generated/build/` at the repo root (`.generated/dev/` for the dev server, so a build never disturbs a running one). Git ignores both folders. Each run wipes its own first, so a deleted page cannot linger.
 4. **Bundle.** The plugin hands the pages to Vite, which puts a fingerprint in the name of each CSS, script, font and logo file. Then the plugin moves each page to the site root and adds `feed.xml`, `_redirects` and, except in preview, `sitemap.xml` and `robots.txt`.
 
 In dev, the plugin answers `/` and `/<slug>/` with the files in `.generated/dev/`, and writes them again when anything in `content/` or `portfolio/` changes.
+
+## Colours and fonts
+
+The pages use my design system. It is packed in `vendor/` and installed like any other package, for the build only.
+
+- **Colours** go by their job: `var(--ink)` for text, `var(--quiet)` for dates, `var(--link)` for links inside text. A stylesheet or script never holds a colour itself, and a test makes sure of it. Drawings use the page's ink, and other people's logos keep their own colours.
+- **Fonts:** Anek Latin for words, Spectral for dates and figure numbers, Google Sans Code for code. The field of characters uses M PLUS 1 Code and M PLUS 1p, and the fretboard Jost. Each file is cut down to the characters the site needs.
+- **A new version of the design system:** put its file in `vendor/`, run `npm install -D ./vendor/<file>`, and delete the old one.
+
+The terminal has its own colours and fonts, and takes nothing from here.
 
 ## Where to change what
 
@@ -179,7 +190,8 @@ In dev, the plugin answers `/` and `/<slug>/` with the files in `.generated/dev/
 | The HTML of the home page, or of the fretboard | `portfolio/home.js`, `portfolio/fretboard.js` |
 | Links, dates, tags, tools | `portfolio/parts.js` |
 | Which skill has an icon | `portfolio/icons.js`, and the SVG in `content/icons/` |
-| Colours, fonts, walkthrough pages | `portfolio/paper.css`, and the font files in `portfolio/fonts/` |
+| Colours | Nothing here: they come from the design system, see [below](#colours-and-fonts). `portfolio/look.js` lists the ones in use |
+| Fonts, text sizes, walkthrough pages | `portfolio/paper.css`, and the font files in `portfolio/fonts/` |
 | How the home page or the fretboard looks | `portfolio/home.css`, `portfolio/fretboard.css` |
 | The field of characters, the falling light | `portfolio/client/signal.js`, `line.js`, `light.js` |
 | The Pause button | `portfolio/client/pause.js` |

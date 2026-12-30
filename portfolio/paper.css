@@ -3,28 +3,20 @@
 
 /* Fonts */
 
-@font-face { font-family: "Alegreya Sans"; font-weight: 400; font-display: swap; src: url("./fonts/AlegreyaSans-Regular.woff2") format("woff2"); }
-@font-face { font-family: "Alegreya Sans"; font-weight: 400; font-style: italic; font-display: swap; src: url("./fonts/AlegreyaSans-Italic.woff2") format("woff2"); }
-@font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url("./fonts/AlegreyaSans-Bold.woff2") format("woff2"); }
-@font-face { font-family: "M PLUS 1 Code"; font-weight: 400; font-display: swap; src: url("./fonts/MPLUS1Code-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Anek Latin"; font-weight: 400 600; font-display: swap; src: url("./fonts/AnekLatin.woff2") format("woff2"); }
+@font-face { font-family: "Anek Latin"; font-weight: 400 600; font-display: swap; src: url("./fonts/AlegreyaSans-Arrows.woff2") format("woff2"); unicode-range: U+2190-2199; } /* Anek has no arrows */
+@font-face { font-family: "Spectral"; font-weight: 300; font-style: italic; font-display: swap; src: url("./fonts/Spectral-LightItalic.woff2") format("woff2"); }
+@font-face { font-family: "Google Sans Code"; font-weight: 400; font-display: swap; src: url("./fonts/GoogleSansCode-Regular.woff2") format("woff2"); }
 
-/* Shown while Alegreya Sans loads: about as wide, so hardly a line moves when it arrives. */
-@font-face { font-family: "Alegreya Sans Stand-in"; font-weight: 400; src: local("Arial"), local("Roboto"); size-adjust: 85.8%; }
-@font-face { font-family: "Alegreya Sans Stand-in"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"); size-adjust: 83.2%; }
+/* Shown while Anek loads: about as wide, so hardly a line moves when it arrives. */
+@font-face { font-family: "Anek Stand-in"; font-weight: 400 500; src: local("Arial"), local("Roboto"); size-adjust: 93.4%; }
+@font-face { font-family: "Anek Stand-in"; font-weight: 600; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"); size-adjust: 89.9%; }
 
-/* Tokens */
+/* Fonts and widths. The colours are in look.js. */
 
 :root {
-  --paper: #fff;
-  --ink: #11131a;
-  --ink-2: #2a2d36;
-  --ink-3: #3f434c;
-  --muted: #5f636c;
-  --hairline: #d9d9d7;
-  --surface: #f5f5f4;
-
-  --sans: "Alegreya Sans", "Alegreya Sans Stand-in", "Gill Sans", Optima, ui-sans-serif, system-ui, sans-serif;
-  --mono: "M PLUS 1 Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* code and figure labels only */
+  --sans: "Anek Latin", "Anek Stand-in", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Google Sans Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* code and figure labels only */
 
   --date: 9.5rem;
   --text: 35rem;
@@ -47,10 +39,10 @@ html {
 
 body.paper {
   margin: 0;
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 1.15rem; /* the face is small on its body */
+  font-size: 1.1875rem;
   line-height: 1.5;
   font-kerning: normal;
   text-rendering: optimizeLegibility;
@@ -63,8 +55,8 @@ body.paper {
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--line);
+  color: var(--ink);
 }
 
 a {
@@ -72,7 +64,7 @@ a {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
-  text-decoration-color: var(--hairline);
+  text-decoration-color: var(--line);
   transition: text-decoration-color 0.15s;
 }
 
@@ -81,7 +73,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -94,11 +86,22 @@ a:hover {
   left: 1rem;
   top: 0.5rem;
   z-index: 10;
-  background: var(--paper);
+  background: var(--page);
   padding: 0.25rem 0.5rem;
 }
 
 /* Small pieces */
+
+/* Slanted, like the dates in my PDFs. The face is small on its body. */
+.date,
+.fig-no {
+  font-family: "Spectral", Georgia, serif;
+  font-size: 1.08em;
+  font-style: italic;
+  font-weight: 300;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+}
 
 .icon {
   display: block;
@@ -110,19 +113,19 @@ a:hover {
 .kicker {
   margin: 0;
   font-size: 1rem;
-  color: var(--muted);
+  color: var(--quiet);
 }
 
 .tag,
 .draft-tag {
   display: inline-block;
   padding: 0 0.45em;
-  border: 1px solid var(--hairline);
-  border-radius: 4px;
-  font-size: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.4;
-  color: var(--muted);
+  color: var(--quiet);
 }
 
 .draft-tag { border-style: dashed; border-color: currentColor; }
@@ -139,7 +142,7 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
-  color: var(--ink-2);
+  color: var(--ink);
   text-decoration-color: transparent;
 }
 
@@ -149,9 +152,9 @@ a:hover {
 .preview-banner {
   margin: 0;
   padding: 0.25rem 1rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.95rem;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 1rem;
   text-align: center;
 }
 
@@ -171,7 +174,7 @@ a:hover {
   padding: 0;
   list-style: none;
   font-size: 1rem;
-  color: var(--ink-3);
+  color: var(--quiet);
 }
 
 .tools li {
@@ -182,8 +185,10 @@ a:hover {
 
 .dek {
   margin: 0.15rem 0 0;
-  color: var(--muted);
+  color: var(--quiet);
 }
+
+.post-title + .dek { margin-top: 0.75rem; }
 
 /* Walkthrough pages */
 
@@ -216,19 +221,19 @@ a:hover {
   z-index: 5;
   align-items: center;
   padding-block: 0.8rem 0.7rem;
-  background: var(--paper);
+  background: var(--page);
   border-bottom: 1px solid transparent;
   transition: border-color 0.2s;
 }
 
 .runhead.is-stuck,
 html:not(.js) .runhead {
-  border-bottom-color: var(--hairline);
+  border-bottom-color: var(--line);
 }
 
 .runhead-name {
   grid-column: date-start / date-end;
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -242,10 +247,10 @@ html:not(.js) .runhead {
 .margin-note {
   margin: 0 0 1rem;
   padding-top: 0.45rem;
-  border-top: 1px solid var(--hairline);
-  font-size: 0.95rem;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
   line-height: 1.4;
-  color: var(--muted);
+  color: var(--quiet);
 }
 
 .margin-note p {
@@ -253,8 +258,8 @@ html:not(.js) .runhead {
 }
 
 .margin-term {
-  font-weight: 700;
-  color: var(--ink-2);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 /* Inside running prose (notes), a margin note floats out into the rail. */
@@ -295,12 +300,12 @@ html:not(.js) .runhead {
 .fig-note {
   font-style: italic;
   font-size: 14px;
-  fill: var(--muted) !important;
+  fill: var(--quiet) !important;
 }
 
 .fig-art .soft,
 .thumb .soft {
-  stroke: var(--hairline);
+  stroke: var(--line);
 }
 
 .fig-art .fill,
@@ -313,12 +318,7 @@ html:not(.js) .runhead {
   margin-top: 0.75rem;
   font-size: 1rem;
   line-height: 1.45;
-  color: var(--muted);
-}
-
-.fig-no {
-  font-style: italic;
-  color: var(--ink-2);
+  color: var(--quiet);
 }
 
 /* Figures draw themselves in once, only when JS runs and motion is welcome. */
@@ -362,18 +362,19 @@ html:not(.js) .runhead {
 
 .post-title {
   margin: 0.8rem 0 0;
-  font-size: clamp(2rem, 1.5rem + 2.2vw, 2.9rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .post-foot {
   margin-top: 3rem;
   padding: 1.25rem 0 5rem;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--line);
   font-size: 1rem;
-  color: var(--muted);
+  color: var(--quiet);
 }
 
 .post-foot p {
@@ -401,34 +402,33 @@ html:not(.js) .runhead {
   margin-top: 0.3em;
 }
 
-/* A link in running text is found by its underline alone, so it has to show. */
-.reading .prose a { text-decoration-color: var(--muted); }
+.reading .prose a { color: var(--link); text-decoration-color: var(--underline); }
 .reading .prose a:hover { text-decoration-color: currentColor; }
 
 .prose h2 {
-  margin: 2.4em 0 0.6em;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  margin: 1.6em 0 0.5em;
+  font-size: 1.875rem;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .prose h3 {
-  margin: 1.8em 0 0.5em;
-  font-size: 1.08rem;
-  font-weight: 700;
+  margin: 1.5em 0 0.4em;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.25;
 }
 
 .prose strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .prose code {
   overflow-wrap: anywhere;
   font-family: var(--mono);
-  font-size: 0.86em;
+  font-size: 0.82em;
   padding: 0.08em 0.3em;
-  background: var(--surface);
+  background: var(--sheet);
   border-radius: 2px;
 }
 
@@ -436,9 +436,9 @@ html:not(.js) .runhead {
   margin: 1.4em 0;
   padding: 1rem 1.1rem;
   overflow-x: auto;
-  background: var(--surface);
-  font-size: 0.82rem;
-  line-height: 1.55;
+  background: var(--sheet);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 /* On wide screens long code may run on into the empty margin rail. */
@@ -451,7 +451,7 @@ html:not(.js) .runhead {
   :is(.fig-art, .prose pre)[tabindex]:not(:focus-visible) {
     --left: clamp(0px, var(--before, 0px), 3rem);
     --right: clamp(0px, var(--after, 0px), 3rem);
-    mask-image: linear-gradient(to right, transparent, #000 var(--left), #000 calc(100% - var(--right)), transparent);
+    mask-image: linear-gradient(to right, transparent, black var(--left), black calc(100% - var(--right)), transparent);
   }
 }
 
@@ -470,22 +470,22 @@ html:not(.js) .runhead {
 }
 
 .prose th {
-  font-weight: 700;
+  font-weight: 500;
   text-align: left;
 }
 
 .prose th,
 .prose td {
   padding: 0.45em 0.8em 0.45em 0;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 
 .prose blockquote {
   margin: 1.5em 0;
   padding-left: 1rem;
-  border-left: 1px solid var(--ink);
-  color: var(--ink-2);
+  border-left: 1px solid var(--line);
+  color: var(--ink);
 }
 
 .prose .epigraph {
@@ -499,13 +499,12 @@ html:not(.js) .runhead {
 .prose .callout {
   margin: 1.5em 0;
   padding: 0.7rem 0 0.2rem;
-  border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--hairline);
+  border-block: 1px solid var(--line);
 }
 
 .prose .callout::before {
   display: block;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .prose .callout-note::before { content: "Note"; }
@@ -516,7 +515,7 @@ html:not(.js) .runhead {
   margin: 2.5em auto;
   width: 3rem;
   border: 0;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--line);
 }
 
 .prose .sc {
@@ -528,9 +527,9 @@ html:not(.js) .runhead {
 .prose .footnotes {
   margin-top: 3em;
   padding-top: 1em;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--line);
   font-size: 1rem;
-  color: var(--muted);
+  color: var(--quiet);
 }
 
 /* Narrow screens */
@@ -555,7 +554,7 @@ html:not(.js) .runhead {
     margin: 0 0 1rem;
     padding: 0.1rem 0 0.1rem 0.9rem;
     border-top: 0;
-    border-left: 1px solid var(--hairline);
+    border-left: 1px solid var(--line);
   }
 
   /* Keep figure labels legible: scroll sideways rather than shrink. */
@@ -577,7 +576,7 @@ html:not(.js) .runhead {
   }
 
   body.paper {
-    background: #fff;
+    background: var(--page);
     font-size: 10pt;
   }
 
@@ -607,6 +606,6 @@ html:not(.js) .runhead {
   .prose a[href^="http"]::after {
     content: " (" attr(href) ")";
     font-size: 0.8em;
-    color: var(--muted);
+    color: var(--quiet);
   }
 }

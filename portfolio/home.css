@@ -1,14 +1,15 @@
 /* portfolio/home.css: the home page. The Timeline box swaps the lists for the
  * timeline in CSS alone, so it works before any script has run. */
 
-/* These files hold katakana and digits only. */
+/* The field's characters. These files hold katakana and digits only. */
+@font-face { font-family: "M PLUS 1 Code"; font-weight: 400; font-display: swap; src: url("./fonts/MPLUS1Code-Digits-Regular.woff2") format("woff2"); unicode-range: U+30-39; }
 @font-face { font-family: "M PLUS 1 Code"; font-weight: 700; font-display: swap; src: url("./fonts/MPLUS1Code-Digits-SemiBold.woff2") format("woff2"); unicode-range: U+30-39; }
 @font-face { font-family: "M PLUS 1p"; font-weight: 400; font-display: swap; src: url("./fonts/MPLUS1p-Kana-Regular.woff2") format("woff2"); unicode-range: U+FF71-FF9D; }
 @font-face { font-family: "M PLUS 1p"; font-weight: 700; font-display: swap; src: url("./fonts/MPLUS1p-Kana-Bold.woff2") format("woff2"); unicode-range: U+FF71-FF9D; }
 
 body.home {
-  font-size: 1.09rem;
-  line-height: 1.4;
+  font-size: 1.0625rem;
+  line-height: 1.45;
 }
 
 .home main {
@@ -26,7 +27,7 @@ body.home {
 
 .home ul { list-style: none; }
 
-.quiet { color: var(--muted); }
+.quiet { color: var(--quiet); }
 
 .home .links { gap: 0.25rem 1.2rem; justify-content: flex-end; }
 
@@ -52,8 +53,8 @@ body.home {
   inset: 0;
   display: flex;
   align-items: center;
-  font-size: clamp(4.2rem, 15vw, 13rem);
-  font-weight: 700;
+  font-size: clamp(4.2rem, 14vw, 11.8rem); /* one line, or it covers what is below */
+  font-weight: 600;
   line-height: 0.9;
   letter-spacing: -0.01em;
 }
@@ -75,11 +76,11 @@ body.home {
 
 .says > * { max-width: 62rem; }
 .says h3,
-.motto { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.motto { font-size: 1.625rem; font-weight: 500; line-height: 1.2; }
 .motto + p { margin-top: 0.3rem; }
 .motto .draft-tag { vertical-align: middle; }
 
-.where { color: var(--muted); }
+.where { color: var(--quiet); }
 
 .go {
   display: flex;
@@ -98,7 +99,7 @@ body.home {
   color: var(--ink);
   font: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--hairline);
+  text-decoration-color: var(--line);
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
@@ -125,14 +126,14 @@ body.home {
   width: 1.05rem;
   height: 1.05rem;
   margin: 0;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 2px;
   cursor: pointer;
 }
 
 .swap input:checked {
   background: var(--ink);
-  box-shadow: inset 0 0 0 2.5px var(--paper);
+  box-shadow: inset 0 0 0 2.5px var(--page);
 }
 
 @media screen {
@@ -164,10 +165,10 @@ body.home {
   gap: 1rem;
   margin-bottom: 0.25rem;
   padding-bottom: 0.3rem;
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--field);
 }
 
-.head h2 { font-size: 1.35rem; font-weight: 700; line-height: 1.15; }
+.head h2 { font-size: 1.375rem; font-weight: 500; line-height: 1.15; }
 .chapter h3 { margin-top: 0.5rem; }
 
 .row {
@@ -176,27 +177,20 @@ body.home {
   gap: 0 0.8rem;
   align-items: center;
   margin-inline: -0.5rem;
-  padding: 0.18rem 0.5rem;
+  padding: 0.2rem 0.5rem;
   line-height: 1.35;
   text-decoration: none;
 }
 
+.row b { font-weight: 500; }
 .row .logo { width: 1.5rem; height: 1.5rem; }
 .row .icon { width: 1.4rem; height: 1.4rem; }
 
-.row:is(:focus-visible, [aria-current]) {
-  outline: 0;
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.row:is(:focus-visible, [aria-current]) .quiet { color: #c9cbd1; }
-.row:is(:focus-visible, [aria-current]) .logo { border-radius: 3px; background: var(--paper); }
+.row:is(:focus-visible, [aria-current]) { background: var(--hover); }
+.row:focus-visible { outline-offset: 0; }
 
 @media (hover: hover) {
-  .row:hover { background: var(--ink); color: var(--paper); }
-  .row:hover .quiet { color: #c9cbd1; }
-  .row:hover .logo { border-radius: 3px; background: var(--paper); }
+  .row:hover { background: var(--hover); }
 }
 
 /* The timeline */
@@ -206,7 +200,7 @@ body.home {
   --year: 5.5rem;
   --gap: 2.2rem;
   --arm: calc(var(--gap) + var(--year) / 2);
-  --line: #c4c6cb;
+  --track: var(--field);
   position: relative;
   margin-top: 1rem;
   line-height: 1.38;
@@ -219,7 +213,7 @@ body.home {
   left: 50%;
   width: 2px;
   margin-left: -1px;
-  background: var(--line);
+  background: var(--track);
 }
 
 .spine canvas {
@@ -236,7 +230,7 @@ body.home {
 }
 
 .stretch > * { grid-row: 1; }
-.heads { padding-bottom: 0.5rem; font-weight: 700; }
+.heads { padding-bottom: 0.5rem; font-weight: 500; }
 .left,
 .heads :first-child { grid-column: 1; text-align: right; }
 .right,
@@ -248,10 +242,9 @@ body.home {
   align-self: start;
   justify-self: center;
   padding: 0.1rem 0.3rem 0.3rem;
-  background: var(--paper);
-  color: #6f737b;
-  font-size: 1.75rem;
-  font-weight: 700;
+  background: var(--page);
+  color: var(--quiet);
+  font-size: 1.95rem;
   line-height: 1.1;
   transition: color 1.6s;
 }
@@ -279,7 +272,7 @@ body.home {
   top: var(--y);
   width: calc(var(--arm) - 0.8rem);
   height: 1px;
-  background: var(--line);
+  background: var(--track);
 }
 
 .node {
@@ -290,15 +283,15 @@ body.home {
   height: calc(2 * var(--r));
   border-radius: 50%;
   background: var(--ink);
-  box-shadow: 0 0 0 3px var(--paper);
+  box-shadow: 0 0 0 3px var(--page);
   transition: box-shadow 1.2s;
 }
 
 .ev.main { --y: 1.45rem; }
-.main .node { --r: 7.5px; border: 3px solid var(--ink); background: var(--paper); }
-.ev.is-lit .node { box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px #11131a38; transition-duration: 0.05s; }
+.main .node { --r: 7.5px; border: 3px solid var(--ink); background: var(--page); }
+.ev.is-lit .node { box-shadow: 0 0 0 3px var(--page), 0 0 0 9px var(--line); transition-duration: 0.05s; }
 
-.ev:target .node { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+.ev:target .node { box-shadow: 0 0 0 3px var(--page), 0 0 0 5px var(--ink); }
 
 .right .ev::before { left: calc(-1 * var(--arm)); }
 .right .node { left: calc(-1 * var(--arm) - var(--r)); }
@@ -314,7 +307,7 @@ body.home {
 .main .mark .icon { width: 2.3rem; height: 2.3rem; }
 .main .mark .logo { width: 2.7rem; height: 2.7rem; }
 
-.ev h3 { font-size: 1.28rem; font-weight: 700; line-height: 1.2; }
+.ev h3 { font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
 .ev.main h3 { font-size: 1.75rem; line-height: 1.12; }
 .home h3 a { text-decoration-color: transparent; }
 .home h3 a:hover { text-decoration-color: currentColor; }
@@ -343,9 +336,10 @@ body.home {
 @media (max-width: 56rem) {
   .home .links { justify-content: flex-start; }
   .field { height: 15.5rem; }
-  .home h1 { font-size: clamp(4.2rem, 24vw, 9rem); }
+  .home h1 { font-size: clamp(4.2rem, 24vw, 8.5rem); }
   .says { min-height: 12.5rem; }
-  .motto { font-size: 1.4rem; }
+  .says h3,
+  .motto { font-size: 1.375rem; }
   .lists { grid-template-columns: minmax(0, 1fr); }
   .row { grid-template-columns: 6.9rem 1.6rem minmax(0, 1fr); }
 

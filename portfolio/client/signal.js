@@ -4,15 +4,17 @@
  * falls down the columns, and the cells inside the phrase stay dark.
  */
 
-import { calm, GLYPH_FONT, KANA, whileVisible } from "./light.js";
+import { calm, GLYPH_FONT, INK, KANA, whileVisible } from "./light.js";
 
 const GLYPHS = [...KANA, ..."0123456789"];
-const INK = "17,19,26";
 const TONES = 12; // steps from blank to full ink
 const FPS = 30;
 const SMALL = 700; // px: below this the cells are smaller and the noise paler
 
 const randomGlyph = () => Math.floor(Math.random() * GLYPHS.length);
+
+/** The font of the name, as big as it is asked for. */
+export const nameFont = (px) => `600 ${px}px "Anek Latin", sans-serif`;
 
 /** The most even split of a phrase into two lines, or one line if it has one word. */
 function twoLines(text) {
@@ -46,8 +48,9 @@ export function signal(canvas, phrase, paused = false) {
     const a = atlas.getContext("2d");
     a.textAlign = "center";
     a.textBaseline = "middle";
+    a.fillStyle = INK;
     for (let t = 1; t < TONES; t++) {
-      a.fillStyle = `rgba(${INK},${t / (TONES - 1)})`;
+      a.globalAlpha = t / (TONES - 1);
       a.font = `${t > TONES * 0.6 ? 700 : 400} ${ch * 0.98}px ${GLYPH_FONT}`;
       GLYPHS.forEach((g, i) => a.fillText(g, (i + 0.5) * cw, (t + 0.5) * ch));
     }
@@ -59,15 +62,14 @@ export function signal(canvas, phrase, paused = false) {
     const p = document.createElement("canvas");
     [p.width, p.height] = [Math.round(((cols * cw) / ch) * S), rows * S];
     const x = p.getContext("2d", { willReadFrequently: true });
-    const font = (px) => `700 ${px}px "Alegreya Sans", sans-serif`;
     const fit = (lines) => {
-      x.font = font(100);
+      x.font = nameFont(100);
       const width = Math.max(...lines.map((l) => x.measureText(l).width / 100));
       return Math.min((p.width * 0.98) / width, (p.height * (lines.length > 1 ? 1.12 : 1.05)) / lines.length);
     };
     const [one, two] = [[text], twoLines(text)];
     const lines = fit(two) > fit(one) ? two : one;
-    x.font = font(fit(lines));
+    x.font = nameFont(fit(lines));
     x.textBaseline = "middle";
     lines.forEach((l, i) => x.fillText(l, 0, p.height * ((i + 0.5) / lines.length)));
 
